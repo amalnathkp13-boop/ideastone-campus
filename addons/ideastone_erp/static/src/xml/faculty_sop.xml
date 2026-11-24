@@ -19,7 +19,7 @@
         <t t-elif="page === 'alternate'" t-call="ideastone_erp.FacultySopAlternate"/>
         <t t-elif="page === 'lessons'" t-call="ideastone_erp.FacultySopLessons"/>
         <t t-elif="page === 'circulars'" t-call="ideastone_erp.FacultySopCirculars"/>
-        <p class="footer-note">VCET <t t-esc="d.is_hod ? 'HOD' : 'Faculty'"/> Workspace · <t t-esc="d.demo ? 'Sample college records' : 'Saved campus records'"/></p>
+        <p class="footer-note">Ideastone <t t-esc="d.is_hod ? 'HOD' : 'Faculty'"/> Workspace · <t t-esc="d.demo ? 'Sample college records' : 'Saved campus records'"/></p>
         <t t-if="state.modal" t-call="ideastone_erp.FacultySopDrawer"/>
       </t>
     </main>
@@ -28,7 +28,7 @@
   <t t-name="ideastone_erp.FacultySopHeader">
     <header class="pagehead">
       <div>
-        <div class="crumb">VCET Campus <span>/</span> My Task List <span>/</span> <t t-esc="title"/></div>
+        <div class="crumb">Ideastone Campus <span>/</span> My Task List <span>/</span> <t t-esc="title"/></div>
         <h1 t-esc="title"/><p class="subtitle" t-esc="description"/>
       </div>
       <div class="faculty-card">

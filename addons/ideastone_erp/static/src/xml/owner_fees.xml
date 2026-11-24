@@ -424,7 +424,7 @@
                 <strong>No departments match these filters.</strong>Try another department name, quota type or status.</div>
             </div>
             <div class="notice">
-              <span class="campus_page_sample"><strong>Sample data:</strong> Department names, fee amounts and statuses are illustrative only. Replace them with approved VCET fee schedules. </span>GQ/MQ amounts should be versioned by academic year and approval date.</div>
+              <span class="campus_page_sample"><strong>Sample data:</strong> Department names, fee amounts and statuses are illustrative only. Replace them with the college's approved fee schedules. </span>GQ/MQ amounts should be versioned by academic year and approval date.</div>
           </section>
           <section id="page-accounts" class="page" t-if="page === 'accounts'">
             <div class="title-row">

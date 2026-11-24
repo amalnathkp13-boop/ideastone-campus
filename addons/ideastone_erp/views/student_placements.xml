@@ -116,7 +116,7 @@
           </section>
         </aside>
       </div>
-      <footer class="placement-footer">VCET Campus ERP · Student self-service<t t-if="d['demo']"> · Sample data for UI preview</t></footer>
+      <footer class="placement-footer">Ideastone Campus ERP · Student self-service<t t-if="d['demo']"> · Sample data for UI preview</t></footer>
 
       <dialog class="placement-dialog" id="placement-profile" aria-labelledby="placement-profile-title">
         <header class="dialog-head"><h3 id="placement-profile-title">Placement profile</h3><button class="dialog-close" type="button" data-placement-close="" aria-label="Close placement profile">×</button></header>

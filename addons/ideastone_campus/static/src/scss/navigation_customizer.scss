@@ -83,8 +83,14 @@
     .campus_sidebar_collapsed {
         .student_sidebar { width: 72px; padding-inline: 8px; }
         .student_main_wrap { margin-left: 72px; }
-        .student_sidebar .student_brand { padding-inline: 0; }
-        .student_sidebar .student_brand img { width: 44px; height: 44px; margin: 0 auto; }
+        :is(.campus_brand, .student_brand) { padding-inline: 0; }
+        :is(.campus_brand, .student_brand) img {
+            content: url('/ideastone_campus/static/src/img/icons/android-chrome-192x192.png');
+            width: 44px;
+            height: 44px;
+            margin: 0 auto;
+            padding: 0;
+        }
         .student_sidebar .student_nav_link { justify-content: center; padding-inline: 0; }
         .student_sidebar .student_sidebar_bottom { text-align: center; padding-inline: 0; }
         .campus_sidebar_rail_icon { display: inline-block; }

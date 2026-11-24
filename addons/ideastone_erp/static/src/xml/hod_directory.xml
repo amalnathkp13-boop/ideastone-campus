@@ -3,7 +3,7 @@
   <t t-name="ideastone_erp.HodDirectory">
     <div class="hod-directory">
       <main class="directory-content">
-        <div class="crumb">VCET Campus / HOD workspace / <b>Staff &amp; Students</b></div>
+        <div class="crumb">Ideastone Campus / HOD workspace / <b>Staff &amp; Students</b></div>
         <div t-if="state.error" class="notice" role="alert">
           <t t-esc="state.error"/> <button type="button" class="directory-btn small" t-on-click="() => this.load()">Retry</button>
         </div>
@@ -76,7 +76,7 @@
           <div t-if="!staff" class="notice">
             Attendance comes from submitted class registers for the selected date. Profiles show read-only directory information.
           </div>
-          <div class="footer-note">VCET Campus ERP · HOD workspace · Powered by Ideastone<t t-if="data.demo"> · Sample data for UI demonstration</t></div>
+          <div class="footer-note">Ideastone Campus ERP · HOD workspace · Powered by Ideastone<t t-if="data.demo"> · Sample data for UI demonstration</t></div>
         </t>
         <dialog t-if="state.profile" t-ref="profileDialog" class="directory-modal" aria-labelledby="directory-profile-title"
           t-on-click="closeBackdrop" t-on-cancel="closeProfile" t-on-keydown="onProfileKeydown">

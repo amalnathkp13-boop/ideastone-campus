@@ -31,7 +31,7 @@ def pdf(subject, level, code):
     page = canvas.Canvas(out, pagesize=(595, 842))
     page.setTitle('SAMPLE ONLY - ' + code + ' - ' + level)
     page.setFont('Helvetica-Bold', 15)
-    page.drawString(42, 792, 'VCET - SAMPLE QUESTION PAPER')
+    page.drawString(42, 792, 'IDEASTONE CAMPUS - SAMPLE QUESTION PAPER')
     page.setFont('Helvetica', 11)
     lines = [subject.name, code + ' | ' + level.title() + ' set',
              'Duration: 3 hours | Total marks: 100', '', 'SECTION A - Answer all questions (2 x 10 = 20 marks)',

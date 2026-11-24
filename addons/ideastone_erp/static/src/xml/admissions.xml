@@ -5,7 +5,7 @@
       <div t-if="state.error" class="alert alert-danger" role="alert"><t t-esc="state.error"/><button type="button" class="btn" t-on-click="refresh">Retry</button></div>
       <t t-if="state.data &amp;&amp; !state.error">
         <div class="campus_page_header">
-          <div class="crumb campus_page_context"><span class="campus_page_trail">VCET Campus / Admissions / <t t-esc="view === 'overview' ? 'Overview' : meta.title"/></span><span><t t-esc="state.data.today"/> · <t t-esc="scope"/></span></div>
+          <div class="crumb campus_page_context"><span class="campus_page_trail">Ideastone Campus / Admissions / <t t-esc="view === 'overview' ? 'Overview' : meta.title"/></span><span><t t-esc="state.data.today"/> · <t t-esc="scope"/></span></div>
           <p t-if="state.data.is_demo" class="demo-note campus_page_sample">Demonstration college · Sample records for preview</p>
           <div class="heading campus_page_heading_parts"><div class="campus_page_title"><h1 t-esc="meta.title"/><p t-esc="meta.description"/></div><div class="actions campus_page_actions">
             <button class="btn icon-button" type="button" aria-label="Filters" title="Filter academic year and programme" t-on-click="filters" t-att-disabled="state.loading"><i class="fa fa-filter" aria-hidden="true"/></button>
@@ -49,7 +49,7 @@
             <t t-else=""><td t-esc="row.programme"/><td><span t-att-class="'status-badge ' + row.tone" t-esc="row.status"/></td><td t-esc="row.updated"/><td t-esc="row.owner"/><td><button class="textlink" type="button" t-on-click="() => this.open('applications',row.id)">Review ↗</button></td></t>
           </t>
         </tr><tr t-if="!state.data.rows.length"><td t-att-colspan="columns.length" class="empty">No records match this admissions scope. Create a record or adjust the filters.</td></tr></tbody></table></div><div t-if="view !== 'overview'" class="pagination"><span><t t-esc="state.data.total_rows ? state.page*30+1 : 0"/>–<t t-esc="Math.min((state.page+1)*30,state.data.total_rows)"/> of <t t-esc="number(state.data.total_rows)"/> records</span><div><button class="btn" type="button" t-att-disabled="!state.page || state.loading" t-on-click="() => this.paginate(-1)">Previous</button><button class="btn" type="button" t-att-disabled="!state.data.has_next || state.loading" t-on-click="() => this.paginate(1)">Next</button></div></div></section>
-        <footer class="footer">VCET Campus ERP · Admissions Intelligence · Powered by Ideastone · Saved college records</footer>
+        <footer class="footer">Ideastone Campus ERP · Admissions Intelligence · Powered by Ideastone · Saved college records</footer>
       </t>
     </main>
   </t>

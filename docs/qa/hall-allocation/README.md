@@ -1,6 +1,6 @@
 # HOD Hall Allocation
 
-The `codex/hod-hall-allocation` change adds Hall Allocation to the existing HOD navigation. Its client action is `ideastone_erp.action_hod_hall_allocation`. The main content follows `VCET_HOD_Hall_Allocation_Stepwise.html`, with Inter typography, colors and spacing from the VCET UI Design Consistency SOP. The shared sidebar and top bar retain their existing design.
+The `codex/hod-hall-allocation` change adds Hall Allocation to the existing HOD navigation. Its client action is `ideastone_erp.action_hod_hall_allocation`. The main content follows the supplied step-by-step HOD Hall Allocation reference, with Inter typography, colors and spacing from the campus UI design consistency guidelines. The shared sidebar and top bar retain their existing design.
 
 ## Operation
 

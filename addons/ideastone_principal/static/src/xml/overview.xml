@@ -1,7 +1,7 @@
 <templates xml:space="preserve">
   <t t-name="ideastone_principal.Overview">
     <t t-set="d" t-value="state.data.dashboard"/>
-    <div class="crumbrow"><span>VCET Campus / Principal workspace / Principal overview</span><span t-esc="state.data.today"/></div>
+    <div class="crumbrow"><span>Ideastone Campus / Principal workspace / Principal overview</span><span t-esc="state.data.today"/></div>
     <div class="pagehead"><div><h1>Principal overview</h1><p>Institutional performance, operational risks, and decisions requiring leadership attention.</p></div><div class="head-actions"><span class="chip">Saved records · Principal view</span><button class="btn" type="button" t-on-click="load">⟳ Refresh view</button></div></div>
     <section class="hero"><div><div class="eyebrow">YOUR CAMPUS, CONNECTED · PRINCIPAL WORKSPACE</div><h2 style="color:#fff !important">Welcome back, <t t-esc="state.data.user"/></h2><p style="color:#e2f0ff !important">A consolidated view of campus performance, academic progress, and pending institutional actions.</p></div><div class="hero-right"><strong t-esc="state.data.company"/><small><t t-esc="d.year"/> · <t t-esc="d.semester"/></small></div></section>
     <div class="metric-grid">

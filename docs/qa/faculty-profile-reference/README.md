@@ -90,8 +90,8 @@ names, evidence files, contacts and financial amounts are for interface testing.
   validation recorded no browser errors. Corrected development-time binding and
   scoped grid issues are recorded in `browser-verification.json`.
 
-Screenshots show each desktop page, selected phone layouts, and the phone upload
-form. Raw local logs are ignored by Git. The supplied source document is unchanged.
+[Phone supervision widgets](supervision-widgets-phone.png) show the narrow layout.
+Raw local logs are ignored by Git. The supplied source document is unchanged.
 
 ## Scrolling repair
 
@@ -107,8 +107,7 @@ at 1440, 768, 390 and 320 px, using an 800 px viewport height. Every page return
 to scroll offset zero without horizontal page overflow. Native keyboard scrolling
 and wheel input were exercised; wheel checks were observed after browser scroll
 animation settled. The user's visible preview tab was refreshed and independently
-returned from offset 1892.8 to zero. Screenshots were updated; `scroll-restored.png`
-shows that visible preview back at the profile heading.
+returned from offset 1892.8 to zero at the profile heading.
 
 This repair changes only scoped CSS and the client template. XML structure and
 Git whitespace checks pass; the earlier 156-test backend result is unchanged.

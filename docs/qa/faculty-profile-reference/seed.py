@@ -12,7 +12,7 @@ from odoo import fields
 
 assert env.cr.dbname == "faculty_profile_reference_preview"
 assert not env["res.users"].search_count([("login", "=", "faculty.profile.preview")])
-company = env["res.company"].create({"name": "VCET Faculty Profile Preview", "campus_demo": True,
+company = env["res.company"].create({"name": "Ideastone Faculty Profile Preview", "campus_demo": True,
     "currency_id": env.ref("base.INR").id, "country_id": env.ref("base.in").id})
 env = env(context=dict(env.context, allowed_company_ids=company.ids, no_reset_password=True, mail_create_nosubscribe=True, mail_notrack=True))
 today = fields.Date.today()

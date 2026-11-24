@@ -12,7 +12,7 @@ assert env.cr.dbname == "faculty_home_reference_preview", "Preview database only
 assert not env["res.users"].search_count([("login", "=", "faculty.home.preview")]), "Preview already seeded"
 env = env(context=dict(env.context, no_reset_password=True, mail_create_nosubscribe=True, mail_notrack=True))
 company = env.company
-company.write({"name": "VCET Faculty Home Preview", "campus_demo": True})
+company.write({"name": "Ideastone Faculty Home Preview", "campus_demo": True})
 teacher = env["res.users"].create({"name": "Andre Santos", "login": "faculty.home.preview",
     "password": os.environ["FACULTY_HOME_PREVIEW_PASSWORD"], "tz": "Asia/Kolkata", "company_id": company.id,
     "company_ids": [(6, 0, [company.id])], "groups_id": [(6, 0, [env.ref(key).id for key in [

@@ -172,7 +172,7 @@ git push -u origin feature/<short-name> # then open a PR on GitHub
 hostel capacity and allocations, transport, gate and visitor registers, counseling, circulars,
 feedback, service requests, placement, alumni, procurement reviews, goods inspections, asset custody,
 attendance imports and configurable payroll. It connects existing OpenEduCat/Odoo screens through a
-permission-aware workspace and persistent VCET navigation.
+permission-aware workspace and persistent campus navigation.
 
 For an existing database, back it up and run:
 

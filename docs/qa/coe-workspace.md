@@ -44,7 +44,7 @@ Verified on 2026-10-26:
 - Hall and invigilation record saved; department and Year III filters persisted while navigating to reports.
 - Department CSV downloaded; existing examination-officer marks form loaded without additional faculty permissions.
 
-Release screenshots and structured evidence are in `coe-evidence/`.
+Structured release evidence is in `coe-evidence/`.
 
 ## Department-first organization update
 
@@ -54,7 +54,7 @@ The four dashboard summary cards appear only on Overview. Filters use explicit c
 
 HOD progress is a limited projection of submitted, returned, approved and forwarded papers routed to the authenticated COE in the active college. Drafts, unselected PDFs and confidential HOD notes are excluded. Year grouping uses the submitted year of study first, then an explicit examination link, then matching scheduled dates, then an unambiguous subject/year allocation in the selected academic year. Ambiguous or unscheduled subjects remain under Needs year assignment. PDF permissions and the approval/receipt/dispatch workflow remain enforced by the existing methods.
 
-Validation: 18 backend tests passed. All 21 COE subpages were opened and refreshed in the browser; summary cards were present only on Overview. Rapid year changes, academic-year switching, reset, department → year → subject navigation, scoped refresh and department-summary CSV export were checked. See `coe-evidence/organization-checks.json` and the department/year/subject screenshots.
+Validation: 18 backend tests passed. All 21 COE subpages were opened and refreshed in the browser; summary cards were present only on Overview. Rapid year changes, academic-year switching, reset, department → year → subject navigation, scoped refresh and department-summary CSV export were checked. See `coe-evidence/organization-checks.json`.
 
 ## Samples for every COE page
 
@@ -62,7 +62,7 @@ Run `question-papers/seed_coe_all_pages.py` after the initial seed. It is guarde
 
 For all six sample departments and Years I–IV, it creates upcoming examination papers awaiting HOD review or revision, approved papers, received official PDFs and dispatched official PDFs. Recent and past examination rosters demonstrate partial entry, submission, approval/locking and publication through the existing marks workflow. Publication is restricted to the new fictional students. Revaluation, correction and incident examples cover open, review and resolved states. Recent operations audit entries ensure every group appears in the bounded audit register.
 
-The first run created 144 examinations, 96 question-paper submissions, 72 fictional students and 24 cases. Existing records were retained. The second run created no duplicates. The current COE sample academic year contains 181 examinations, 86 official papers and 27 cases, including 30 published fictional-roster examinations. All 21 COE pages were opened, and CSE Year I partial/published marks and received/dispatched paper registers were checked in the browser. See `coe-evidence/all-pages-samples.json`, `sample-page-checks.json` and the sample screenshots.
+The first run created 144 examinations, 96 question-paper submissions, 72 fictional students and 24 cases. Existing records were retained. The second run created no duplicates. The current COE sample academic year contains 181 examinations, 86 official papers and 27 cases, including 30 published fictional-roster examinations. All 21 COE pages were opened, and CSE Year I partial/published marks and received/dispatched paper registers were checked in the browser. See `coe-evidence/all-pages-samples.json` and `coe-evidence/sample-page-checks.json`.
 
 Filter intent is now persisted before refresh requests start, so navigating immediately after Reset cannot restore a stale department/year preference.
 

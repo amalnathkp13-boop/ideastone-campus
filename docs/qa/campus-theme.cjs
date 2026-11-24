@@ -28,7 +28,7 @@ async function assertCampusTheme(page) {
                 weight:style.fontWeight, color:style.color, tag:el.tagName, profile,
                 expectedSize, expectedWeight, expectedColor};
         });
-        const workspace = document.querySelector('.o_web_client:has(.campus_navigation),.campus_portal,.student_workspace,.parent_workspace,.vcet_login,.qp-faculty,.qp-hod,.coe-workspace');
+        const workspace = document.querySelector('.o_web_client:has(.campus_navigation),.campus_portal,.student_workspace,.parent_workspace,.campus_login,.qp-faculty,.qp-hod,.coe-workspace');
         const root = getComputedStyle(workspace || document.documentElement);
         const icon = [...document.querySelectorAll('.fa')].find(visible);
         const card = [...document.querySelectorAll('.academic_card,.student_panel,.profile_card,.timetable_card,.campus_panel,.sa_panel,.swa_panel,.coe-panel,.o_form_sheet')].find(visible);

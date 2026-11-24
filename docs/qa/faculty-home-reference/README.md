@@ -77,8 +77,6 @@ live counts naturally change as time passes or saved records change.
   department hierarchy, roster and all Back steps were verified in the browser.
 - No browser console errors were recorded during this verification.
 
-Detailed results are in `browser-verification.json`. Screenshots show the desktop
-overview, department cards and student roster, plus phone overview and roster.
-Those reference-alignment screenshots precede the navigation cleanup;
-`home-navigation-updated.png` shows the final two-item Home navigation after reload.
+Detailed results are in `browser-verification.json`. The browser also confirmed
+that both Home destinations remained available after reload.
 Raw local Odoo logs are ignored by Git.

@@ -5,6 +5,7 @@
          Change these in Settings → Companies after install. -->
     <record id="base.main_company" model="res.company">
       <field name="name">Ideastone Demo Engineering College</field>
+      <field name="logo" type="base64" file="ideastone_campus/static/src/img/ideastone-logo.png"/>
       <field name="street">NH-544, Perundurai Road</field>
       <field name="city">Erode</field>
       <field name="zip">638052</field>
@@ -20,7 +21,7 @@
     <!-- Browser window title -->
     <record id="web_window_title" model="ir.config_parameter">
       <field name="key">web.window_title</field>
-      <field name="value">VCET Campus ERP</field>
+      <field name="value">Ideastone Campus ERP</field>
     </record>
   </data>
 </odoo>

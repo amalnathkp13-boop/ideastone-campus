@@ -133,7 +133,7 @@ export class OwnerAttendance extends Component {
     exportOverview() {
         const headings = this.staff ? ["Department", "Scheduled", "Present", "Approved leave", "Unverified absence", "Delayed arrivals", "Missing punches"] : ["Department", "Students", "Attendance (%)", "Below limit", "Pending sessions"];
         this.csv([headings, ...this.rows.map(row => this.staff ? [row.name, row.scheduled, row.present, row.leave, row.absent, row.late, row.missing] :
-            [row.name, row.students, row.rate, row.below, row.pending])], `VCET-${this.state.mode}-attendance-${this.state.month}.csv`);
+            [row.name, row.students, row.rate, row.below, row.pending])], `Ideastone-${this.state.mode}-attendance-${this.state.month}.csv`);
     }
     exportStudent() {
         const person = this.detail.person;

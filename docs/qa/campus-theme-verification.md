@@ -34,7 +34,7 @@ distinct. Saved HOD records confirmed the colored review chips and table styling
 ## Regression checks
 
 - 27 student/parent backend tests: zero failures and errors.
-- 44 owner, VCET workspace, faculty leave and examination backend tests: zero
+- 44 owner, campus workspace, faculty leave and examination backend tests: zero
   failures and errors.
 - Ruff, all addon XML, manifest parsing, changed JavaScript syntax, SCSS compilation
   and `git diff --check` passed.

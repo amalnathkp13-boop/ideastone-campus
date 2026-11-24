@@ -1,6 +1,6 @@
 from . import test_workflows
 from . import test_portal
-from . import test_vcet_workspace
+from . import test_workspace_acceptance
 from . import test_owner_mvp
 from . import test_admin_overview_ui
 from . import test_green_card

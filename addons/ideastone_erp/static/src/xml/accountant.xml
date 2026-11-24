@@ -9,7 +9,7 @@
   <t t-name="ideastone_erp.AccountantOverview">
     <div class="campus_accountant_overview">
       <div t-if="!ownerHeader" class="accountant_topbar">
-        <div class="accountant_crumb campus_page_trail">VCET Campus <span>/</span> <strong>Accountant overview</strong></div>
+        <div class="accountant_crumb campus_page_trail">Ideastone Campus <span>/</span> <strong>Accountant overview</strong></div>
         <t t-call="ideastone_erp.AccountantHeaderActions"/>
       </div>
       <div class="accountant_content">
@@ -96,7 +96,7 @@
               <article class="accountant_insight accountant_insight_close"><span>Period-close readiness</span><strong>Prepare <small>the closing checklist</small></strong><p>Review pending fee follow-ups, transport allocations, fee circular records, and unresolved adjustments.</p></article>
             </div>
           </section>
-          <footer class="accountant_footer">VCET Campus ERP · Accountant workspace · Figures reflect saved records in the active college</footer>
+          <footer class="accountant_footer">Ideastone Campus ERP · Accountant workspace · Figures reflect saved records in the active college</footer>
         </t>
       </div>
     </div>

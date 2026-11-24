@@ -454,7 +454,7 @@ function close(){if($('#modal').open)$('#modal').close()}
 function menu(){}
 function download(obj,name){const u=URL.createObjectURL(obj),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 function guide(c){
-  const doc='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+c.title+' · VCET guide</title><style>body{max-width:760px;margin:32px auto;padding:0 20px;color:#0f172a;font:16px/1.6 Segoe UI,Arial,sans-serif}header{border-bottom:3px solid #4f46e5}pre{white-space:pre-wrap;background:#eef2ff;padding:16px}h2{margin-top:32px}</style><header><p>VCET Learning Studio · '+c.code+'</p><h1>'+c.title+'</h1><p>Offline study guide · '+c.mentor+'</p></header><main><h2>'+c.reading+'</h2>'+c.first.map(p=>'<p>'+esc(p)+'</p>').join('')+'<h2>'+c.video+'</h2><ol>'+c.transcript.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><h2>'+c.lesson+'</h2>'+c.body.map(p=>'<p>'+esc(p)+'</p>').join('')+'<pre>'+esc(c.example)+'</pre><h2>Check your understanding</h2><p>'+c.practice[0]+'</p><details><summary>Show explanation</summary>'+c.practice[3]+'</details><h2>'+c.task+'</h2><p>'+c.brief+'</p></main></html>';
+  const doc='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+c.title+' · Ideastone guide</title><style>body{max-width:760px;margin:32px auto;padding:0 20px;color:#0f172a;font:16px/1.6 Segoe UI,Arial,sans-serif}header{border-bottom:3px solid #4f46e5}pre{white-space:pre-wrap;background:#eef2ff;padding:16px}h2{margin-top:32px}</style><header><p>Ideastone Learning Studio · '+c.code+'</p><h1>'+c.title+'</h1><p>Offline study guide · '+c.mentor+'</p></header><main><h2>'+c.reading+'</h2>'+c.first.map(p=>'<p>'+esc(p)+'</p>').join('')+'<h2>'+c.video+'</h2><ol>'+c.transcript.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><h2>'+c.lesson+'</h2>'+c.body.map(p=>'<p>'+esc(p)+'</p>').join('')+'<pre>'+esc(c.example)+'</pre><h2>Check your understanding</h2><p>'+c.practice[0]+'</p><details><summary>Show explanation</summary>'+c.practice[3]+'</details><h2>'+c.task+'</h2><p>'+c.brief+'</p></main></html>';
   download(new Blob([doc],{type:'text/html'}),c.code+' study guide.html');if(!state.saved.includes(c.id)){state.saved.push(c.id);save()}toast('Study guide prepared for download.');
 }
 async function portable(){
@@ -473,7 +473,7 @@ async function portable(){
   for(const selector of ['#student_main','#nav','#modalbody','#dialogtitle','#toast'])clone.querySelector(selector).replaceChildren();
   clone.querySelector('#modal').removeAttribute('open');clone.querySelector('#save-status').hidden=true;
   clone.style.removeProperty('--campus');
-  download(new Blob(['<!doctype html>\n',clone.outerHTML],{type:'text/html'}),'VCET Learning Studio - offline.html');toast('Offline workspace prepared for download.');
+  download(new Blob(['<!doctype html>\n',clone.outerHTML],{type:'text/html'}),'Ideastone Learning Studio - offline.html');toast('Offline workspace prepared for download.');
 }
 function findResults(q){q=q.trim().toLowerCase();const rows=[];enrolled().forEach(c=>{if(!q||[c.title,c.code,c.mentor].join(' ').toLowerCase().includes(q))rows.push([c.title,c.code+' · Course','course/'+c.id]);if(q)activities(c).forEach((a,i)=>{if(a.toLowerCase().includes(q))rows.push([a,c.code+' · '+activityTypes[i],'lesson/'+c.id+'/'+i])})});return rows.map(([a,b,r])=>'<a class="itemlink" href="#'+r+'"><span class="icbox">'+icon('book')+'</span><span class="listcopy"><strong>'+esc(a)+'</strong><small>'+esc(b)+'</small></span>'+icon('chev')+'</a>').join('')||empty('No courses or activities found.')}
 function eventDialog(id){
@@ -498,7 +498,7 @@ function render(focus=false){
   else if(p==='explore')html=explore();
   else html=top('Page unavailable','Return to the learning dashboard.',link('Dashboard','dashboard','btn'));
   shell(p);$('#student_main').innerHTML=html+'<footer class="localfoot">'+icon('cloud')+''+(offlineMode?'Offline workspace · Learning record stored on this device':'Learning workspace · Personal study record saved to your student account')+'</footer>';
-  if(p==='files')refreshFiles();document.title=($('#student_main h1')?.textContent||'Dashboard')+' · VCET Learning Studio';
+  if(p==='files')refreshFiles();document.title=($('#student_main h1')?.textContent||'Dashboard')+' · Ideastone Learning Studio';
   if(focus){$('#student_main').focus({preventScroll:true});window.scrollTo(0,0)}
   if(!offlineMode&&window.parent!==window&&parentNavigationReady)window.parent.postMessage({type:'campus-lms-route',route:route.join('/')},location.origin);
 }
@@ -539,7 +539,7 @@ async function act(raw){
     case 'month':{const d=dateOf(monthStart);d.setMonth(d.getMonth()+Number(id));monthStart=dayKey(d);calendarDay=monthStart;render();break}
     case 'event':eventDialog(id);break;
     case 'room':dialog('Practice classroom','<div class="stack">'+tag('Recorded demonstration')+'<p>Preview the class on '+esc(c.video.toLowerCase())+'. This rehearsal uses the embedded recording and course discussion.</p><video controls playsinline poster="'+art(c)+'" src="'+media['lesson'+courses.indexOf(c)]+'"></video>'+btn('Open course discussion','discuss/'+id,'chat')+'</div>');break;
-    case 'ics':{const e=events().find(x=>x.id===id);const stamp=new Date(e.date+'T'+e.time+':00+05:30'),ical=d=>d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',clean=s=>s.replace(/[,;]/g,m=>'\\'+m);download(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//VCET//Learning Studio//EN','BEGIN:VEVENT','UID:'+e.id+'-'+e.date+'@vcet.demo','DTSTAMP:'+ical(new Date()),'DTSTART:'+ical(stamp),'DTEND:'+ical(new Date(+stamp+(e.kind==='Mentoring'?20:45)*60000)),'SUMMARY:'+clean(e.title),'LOCATION:'+clean(e.where),'END:VEVENT','END:VCALENDAR',''].join('\r\n')],{type:'text/calendar'}),e.id+'.ics');break}
+    case 'ics':{const e=events().find(x=>x.id===id);const stamp=new Date(e.date+'T'+e.time+':00+05:30'),ical=d=>d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',clean=s=>s.replace(/[,;]/g,m=>'\\'+m);download(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ideastone//Learning Studio//EN','BEGIN:VEVENT','UID:'+e.id+'-'+e.date+'@ideastone.example','DTSTAMP:'+ical(new Date()),'DTSTART:'+ical(stamp),'DTEND:'+ical(new Date(+stamp+(e.kind==='Mentoring'?20:45)*60000)),'SUMMARY:'+clean(e.title),'LOCATION:'+clean(e.where),'END:VEVENT','END:VCALENDAR',''].join('\r\n')],{type:'text/calendar'}),e.id+'.ics');break}
     case 'enrol':if(!state.enrolled.includes(id))state.enrolled.push(id);savedMessage('Elective added to My courses.');navigate('course/'+id);break;
     case 'filepick':$('#fileinput').click();break;
     case 'retryfiles':refreshFiles();break;
