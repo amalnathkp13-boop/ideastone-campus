@@ -148,7 +148,7 @@ class StudentServiceRequest(models.Model):
             return super().write(vals)
         self._portal_operator()
         managed._lock()
-        if {"portal_key", "portal_reference", "portal_type_id", "requester_id", "student_id", "company_id", "portal_attendance_id"}.intersection(vals):
+        if {"portal_key", "portal_reference", "portal_type_id", "requester_id", "student_id", "company_id", "portal_attendance_id", "portal_exam_session_id"}.intersection(vals):
             raise AccessError(_("Student request identity and submission evidence are fixed."))
         if "state" in vals:
             if set(vals) != {"state"}:

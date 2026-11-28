@@ -1,5 +1,6 @@
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
+import pytz
 from odoo.tools import html2plaintext, html_sanitize
 
 from odoo import api, fields, models
@@ -14,6 +15,29 @@ class StudentNoticePriority(models.Model):
 
 class StudentNoticesUI(models.AbstractModel):
     _inherit = "campus.student.portal"
+
+    def _calendar_holidays(self, student, year):
+        if not year:
+            return []
+        records = self._records("campus.calendar.event", [
+            ("company_id", "=", student.company_id.id), ("active", "=", True), ("category", "=", "holiday"),
+            ("status", "in", ["upcoming", "completed"]), ("date_start", "<=", year.end_date),
+            ("date_end", ">=", year.start_date),
+        ], order="date_start, id")
+        # Audience is a free-text staff field. Only explicit campus/student audiences are public here.
+        audiences = {"all campus", "students", "all students", "students and faculty", "students & faculty"}
+        zone = pytz.timezone(self.env.context.get("tz") or self.env.user.tz or "UTC")
+        holidays = []
+        for event in records:
+            if (event.audience or "").strip().casefold() not in audiences:
+                continue
+            start = zone.localize(datetime.combine(event.date_start, time.min)).astimezone(pytz.UTC)
+            end = zone.localize(datetime.combine(event.date_end + timedelta(days=1), time.min)).astimezone(pytz.UTC)
+            row = self._calendar_item("holiday-%s" % event.id, event.name, start.replace(tzinfo=None),
+                                      end.replace(tzinfo=None), "Holiday / observance", "deadline")
+            row.update(when=self._dates(event.date_start), end=self._dates(event.date_end))
+            holidays.append(row)
+        return holidays
 
     def _calendar_item(self, key, name, start, end, category, tone="academic", location=""):
         local_start = fields.Datetime.context_timestamp(self, start)
@@ -41,7 +65,10 @@ class StudentNoticesUI(models.AbstractModel):
         # Events are public website publications belonging to this college only.
         event_records = self._records("event.event", [("company_id", "=", student.company_id.id), ("active", "=", True),
             ("is_published", "=", True), ("date_end", ">=", now - timedelta(days=366)), ("date_begin", "<=", now + timedelta(days=1096))], limit=2000, order="date_begin, id")
-        calendar, events = [], []
+        placement = student.course_detail_ids.filtered(lambda row: row.id == data["placement"]["id"])
+        year = placement.academic_years_id or placement.academic_term_id.academic_year_id or placement.batch_id.campus_year_id
+        holidays = self._calendar_holidays(student, year)
+        calendar, events = list(holidays), []
         for event in event_records:
             category = event.event_type_id.name or "College event"
             label = category.lower()
@@ -60,7 +87,7 @@ class StudentNoticesUI(models.AbstractModel):
         data["notice_ui"] = {"notices": notices, "important": important, "categories": sorted({row["category"] for row in notices}),
                              "events": events, "event_categories": sorted({row["category"] for row in events}),
                              "periods": sorted({(row["period"], row["when"].split(',')[0][3:]) for row in events}),
-                             "calendar": calendar, "upcoming": upcoming[:4],
+                             "calendar": calendar, "holidays": holidays, "holiday_year": year.name, "upcoming": upcoming[:4],
                              "this_month": sum(item["start_day"][:7] <= data["today_iso"][:7] <= item["end_day"][:7] for item in calendar),
                              "next": next((item for item in upcoming if item["start_utc"] >= now.strftime("%Y%m%dT%H%M%SZ")), None)}
         return data

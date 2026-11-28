@@ -1,7 +1,7 @@
 {
     "name": "Ideastone Campus Operations",
     "summary": "Teaching, campus services, staff administration and institutional engagement",
-    "version": "17.0.1.0.47",
+    "version": "17.0.1.0.48",
     "category": "Education",
     "author": "Ideastone Technologies Pvt Ltd",
     "license": "OPL-1",
@@ -34,6 +34,8 @@
         "security/student_learning_studio.xml", "views/student_learning_studio.xml",
         "views/complaints.xml", "views/complaints_portal.xml",
         "security/college_calendar.xml", "views/college_calendar.xml", "views/owner_fees.xml", "views/faculty_library.xml", "views/hod_directory.xml",
+        "views/student_academic_records.xml", "views/student_exam_services.xml",
+        "security/student_issued_certificates.xml", "views/student_issued_certificates.xml",
     ],
     "demo": ["demo/college_calendar.xml"],
     "assets": {

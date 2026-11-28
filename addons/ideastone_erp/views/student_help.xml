@@ -1,7 +1,17 @@
 <odoo>
   <record id="student_feedback_category_form" model="ir.ui.view"><field name="name">Student feedback category</field><field name="model">campus.feedback</field><field name="inherit_id" ref="ideastone_erp.view_feedback_form"/><field name="arch" type="xml"><xpath expr="//field[@name='kind']" position="after"><field name="student_category" invisible="kind != 'student'"/></xpath></field></record>
   <record id="student_feedback_category_tree" model="ir.ui.view"><field name="name">Student feedback category list</field><field name="model">campus.feedback</field><field name="inherit_id" ref="ideastone_erp.view_feedback_tree"/><field name="arch" type="xml"><xpath expr="//field[@name='kind']" position="after"><field name="student_category" optional="hide"/></xpath></field></record>
-  <template id="student_help_workspace" inherit_id="ideastone_erp.student_workspace" name="Student Help and Feedback main content"><xpath expr="//t[@t-elif=&quot;section == 'help'&quot;][@t-call]" position="attributes"><attribute name="t-call">ideastone_erp.student_help_content</attribute></xpath></template>
+  <template id="student_help_workspace" inherit_id="ideastone_erp.student_workspace" name="Student Help and Feedback main content">
+    <xpath expr="//t[@t-elif=&quot;section == 'help'&quot;][@t-call]" position="attributes"><attribute name="t-call">ideastone_erp.student_help_content</attribute></xpath>
+    <xpath expr="//nav[hasclass('student_subnav')]/a[@t-else]" position="before">
+      <t t-elif="section == 'help'">
+        <a href="#student_main">Overview</a>
+        <a href="#student_help_manual">User manual</a>
+        <a href="#student_help_faq">FAQs</a>
+        <a href="#student_help_surveys">My feedback</a>
+      </t>
+    </xpath>
+  </template>
   <template id="student_help_content" name="Student Help and Feedback">
     <t t-set="u" t-value="d['help_ui']"/>
     <div class="help_view">
@@ -14,6 +24,21 @@
           <details class="faq"><summary>Where can I find fee receipts and payment status?<i class="fa fa-angle-down chev" aria-hidden="true"/></summary><div class="answer">Go to <a t-att-href="student_url_for('fees') + '#student_receipts'">Fees &amp; Payments</a> and open Payment history &amp; receipts. Use the posted ledger and receipt status to check your payments. If a payment is missing, contact the Accounts Office with the date, amount and transaction reference—never share an OTP or banking password.</div></details>
           <details class="faq"><summary>How do I request a bonafide certificate or transcript?<i class="fa fa-angle-down chev" aria-hidden="true"/></summary><div class="answer">Use <a t-att-href="student_url_for('requests') + '#student_request_new'">Requests &amp; Certificates → New request</a>, choose the appropriate document type, state the purpose and deadline, and submit any required supporting details. Submission does not mean the certificate has already been issued.</div></details>
         </section>
+        <section class="panel" id="student_help_surveys">
+          <h2>My feedback</h2><p class="intro">Questionnaires assigned to you by your college.</p>
+          <details class="faq" t-foreach="u['questionnaires']" t-as="survey">
+            <summary><t t-esc="survey['title']"/><span class="pill" t-esc="survey['status']"/></summary>
+            <div class="answer">
+              <p><t t-esc="survey['kind']"/> · <t t-esc="survey['questions']"/> questions</p>
+              <p>Assigned <t t-esc="survey['assigned']"/><t t-if="survey['deadline']"> · Due <t t-esc="survey['deadline']"/></t>
+                <t t-if="survey['submitted']"> · Submitted <t t-esc="survey['submitted']"/></t></p>
+              <a t-if="survey['url']" class="btn primary" t-att-href="survey['url']"><t t-esc="'Resume questionnaire' if survey['status'] == 'In progress' else 'Open questionnaire'"/></a>
+              <dl t-if="survey['answers']"><t t-foreach="survey['answers']" t-as="answer"><dt t-esc="answer[0]"/><dd t-esc="answer[1]"/></t></dl>
+            </div>
+          </details>
+          <p t-if="not u['questionnaires']" class="subtle">You have no assigned questionnaires.</p>
+          <a href="#student_help_feedback">Share institutional feedback</a>
+        </section>
         <section class="panel" id="student_help_feedback"><h2>Institutional feedback</h2><p class="intro">Share a suggestion about teaching, facilities, student services or campus life. Feedback is associated with your student account and may be visible to authorised college staff.</p><div class="feedbacknote">Please do not include passwords, OTPs, confidential payment credentials or unnecessary sensitive personal information.</div>
           <p class="period-note">Academic period: <strong t-esc="u['period']"/> · One institutional response per period.</p>
           <div t-if="u['feedback']" class="feedback-receipt" role="status"><strong>Thank you. Your feedback has been recorded.</strong><dl><dt>Category</dt><dd t-esc="u['feedback']['category']"/><dt>Overall experience</dt><dd><t t-esc="u['feedback']['score']"/> / 5</dd><dt>Submitted</dt><dd t-esc="u['feedback']['date']"/></dl><p class="saved-comments" t-esc="u['feedback']['comments']"/><p class="receipt-note">Authorised college staff can review this response. For an issue needing a reply, create a support request.</p></div>
@@ -22,6 +47,13 @@
             <div class="field"><label for="student_feedback_score">Overall experience</label><select id="student_feedback_score" name="score" required="required"><option value="">Select a rating</option><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Satisfactory</option><option value="2">2 — Needs improvement</option><option value="1">1 — Poor</option></select></div>
             <div class="field"><label for="student_feedback_comments">Comments or suggestions</label><textarea id="student_feedback_comments" name="comments" required="required" minlength="10" maxlength="5000" rows="4" placeholder="Tell us what is working well or what could be improved..."/></div><button class="btn primary" type="submit">Submit feedback</button>
           </form>
+        </section>
+        <section class="panel" id="student_help_manual">
+          <h2>Student user manual</h2><p class="intro">Choose a module to see how to use it.</p>
+          <details class="faq" t-foreach="d['navigation']" t-as="module" t-if="module[0] in u['manual']">
+            <summary><t t-esc="module[1]"/><i class="fa fa-angle-down chev" aria-hidden="true"/></summary>
+            <div class="answer"><p t-esc="u['manual'][module[0]]"/><a t-att-href="student_url_for(module[0])">Open <t t-esc="module[1]"/></a></div>
+          </details>
         </section>
       </div><div>
         <section class="panel"><h2>Contact college support</h2><p class="intro">For account access, portal errors or questions that need staff assistance, contact the appropriate office.</p>

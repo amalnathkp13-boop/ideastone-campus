@@ -1,0 +1,31 @@
+<odoo>
+  <record id="issued_certificate_registrar_access" model="ir.model.access">
+    <field name="name">Registrar certificate issuance</field>
+    <field name="model_id" ref="model_campus_student_issued_certificate"/>
+    <field name="group_id" ref="group_mvp_registrar"/>
+    <field name="perm_read" eval="True"/><field name="perm_create" eval="True"/><field name="perm_write" eval="True"/>
+  </record>
+  <record id="issued_certificate_coe_access" model="ir.model.access">
+    <field name="name">Examination cell certificate issuance</field>
+    <field name="model_id" ref="model_campus_student_issued_certificate"/>
+    <field name="group_id" ref="group_coe_admin"/>
+    <field name="perm_read" eval="True"/><field name="perm_create" eval="True"/><field name="perm_write" eval="True"/>
+  </record>
+  <record id="issued_certificate_college" model="ir.rule">
+    <field name="name">Student certificates within permitted colleges</field>
+    <field name="model_id" ref="model_campus_student_issued_certificate"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="issued_certificate_registrar_types" model="ir.rule">
+    <field name="name">Registrar can issue all certificate types</field>
+    <field name="model_id" ref="model_campus_student_issued_certificate"/>
+    <field name="groups" eval="[(4, ref('group_mvp_registrar'))]"/>
+    <field name="domain_force">[(1,'=',1)]</field>
+  </record>
+  <record id="issued_certificate_coe_types" model="ir.rule">
+    <field name="name">Examination cell can issue examination certificates</field>
+    <field name="model_id" ref="model_campus_student_issued_certificate"/>
+    <field name="groups" eval="[(4, ref('group_coe_admin'))]"/>
+    <field name="domain_force">[('kind','=','exam')]</field>
+  </record>
+</odoo>

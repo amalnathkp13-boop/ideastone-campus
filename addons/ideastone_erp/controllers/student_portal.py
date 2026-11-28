@@ -45,6 +45,13 @@ class StudentWorkspace(CampusPortal):
                 data["complaints"] = request.env["campus.complaints.ui"].get_page_data()
             if section == "placements":
                 placements = service._placement_overview(kw.get("enrolment"))
+            if section == "academics":
+                data["academic_records"] = service._academic_records(data)
+            if section == "help":
+                data["help_ui"]["questionnaires"] = service._student_questionnaires()
+            if section == "exams":
+                data["exam_applications"] = service._exam_application_data(kw.get("enrolment"))
+                data["exam_certificates"] = service._issued_certificates("exam")
         except AccessError as exc:
             data = None
             error, status = str(exc), 403 if request.httprequest.path != "/my/campus" else 200
@@ -75,6 +82,11 @@ class StudentWorkspace(CampusPortal):
         allowed = {"dashboard", "profile", "academics", "timetable", "attendance", "exams", "fees", "notices", "requests", "complaints", "on-duty", "library", "help", "account", "placements"}
         if placement_operation:
             return_to = "placements"
+        destinations = {"student_electives": ("academics", "#student_choice_electives"),
+                        "exam_apply": ("exams", "#student_exam_applications")}
+        fragment = ""
+        if operation in destinations:
+            return_to, fragment = destinations[operation]
         return_to = return_to if return_to in allowed else "dashboard"
         service = request.env["campus.student.portal"]
         try:
@@ -103,13 +115,18 @@ class StudentWorkspace(CampusPortal):
                 request.env["campus.complaints.ui"].act(payload.get("case_id"), payload.get("case_action"), payload)
             elif placement_operation:
                 service.with_company(student.company_id)._save_placement(operation, payload, kw.get("enrolment"))
+            elif operation == "student_electives":
+                service._submit_student_electives(kw.get("enrolment"), kw.get("registration_id"),
+                                                  request.httprequest.form.getlist("elective_ids"))
+            elif operation == "exam_apply":
+                service._apply_for_exam(kw.get("enrolment"), kw.get("session_id"))
             else:
                 service.with_company(student.company_id).act(operation, payload)
             query = {"saved": "1"}
         except (UserError, ValueError, TypeError) as exc:
             query = {"form_error": str(exc)}
         query.update({key: kw[key] for key in ["enrolment", "date_from", "date_to"] if kw.get(key)})
-        return self._private(request.redirect("/my/campus/student/" + return_to + "?" + urlencode(query)))
+        return self._private(request.redirect("/my/campus/student/" + return_to + "?" + urlencode(query) + fragment))
 
     @http.route("/my/campus/student/download/<string:kind>/<int:record_id>", type="http", auth="user", methods=["GET"])
     def student_download(self, kind, record_id, **kw):

@@ -1,0 +1,81 @@
+<odoo>
+  <record id="student_education_instruction_medium" model="ir.ui.view">
+    <field name="name">campus.student.education.instruction.medium</field>
+    <field name="model">campus.student.education</field>
+    <field name="inherit_id" ref="ideastone_erp.view_student_education_form"/>
+    <field name="arch" type="xml">
+      <field name="institution" position="after"><field name="instruction_medium"/></field>
+      <field name="deadline" position="after"><field name="state" help="Completed qualifications appear in the student's previous academic information."/></field>
+    </field>
+  </record>
+
+  <template id="student_academic_records_navigation" inherit_id="ideastone_erp.student_workspace">
+    <xpath expr="//nav[hasclass('student_subnav')]//a[@href='#student_materials']" position="after">
+      <a href="#student_staff_subjects">Staff &amp; Subjects</a>
+      <a href="#student_previous_academic_info">My Previous Academic Info</a>
+      <a href="#student_choice_electives">Student Choice Electives</a>
+    </xpath>
+  </template>
+
+  <template id="student_academic_records_pages" inherit_id="ideastone_erp.student_academics_content">
+    <xpath expr="//div[hasclass('student_academics_view')]" position="before">
+      <t t-set="records" t-value="d['academic_records']"/>
+    </xpath>
+    <xpath expr="//section[@id='student_academics_overview']//a[@href='#student_materials']" position="after">
+      <a class="academic_list_row" href="#student_staff_subjects"><span class="academic_list_icon"><i class="fa fa-users" aria-hidden="true"/></span><span class="academic_list_copy"><strong>Staff &amp; Subjects</strong><small>Teaching staff for your subjects</small></span><i class="fa fa-arrow-right academic_link" aria-hidden="true"/></a>
+      <a class="academic_list_row" href="#student_previous_academic_info"><span class="academic_list_icon"><i class="fa fa-graduation-cap" aria-hidden="true"/></span><span class="academic_list_copy"><strong>My Previous Academic Info</strong><small>Qualifications and marks recorded by the college</small></span><i class="fa fa-arrow-right academic_link" aria-hidden="true"/></a>
+      <a class="academic_list_row" href="#student_choice_electives"><span class="academic_list_icon"><i class="fa fa-list-ul" aria-hidden="true"/></span><span class="academic_list_copy"><strong>Student Choice Electives</strong><small>Available subjects and your registration status</small></span><i class="fa fa-arrow-right academic_link" aria-hidden="true"/></a>
+    </xpath>
+    <xpath expr="//section[@id='student_materials']" position="after">
+      <section class="academic_page" id="student_staff_subjects" data-academic-page="staff-subjects" hidden="hidden">
+        <a class="academic_back" href="#student_academics_overview"><i class="fa fa-arrow-left" aria-hidden="true"/> Academics</a>
+        <div class="academic_page_head"><div><h1>Staff &amp; Subjects</h1><p>Teaching staff listed on your confirmed timetable for the selected period.</p></div></div>
+        <div class="academic_card"><div class="academic_card_head"><h2>Teaching staff</h2></div>
+          <div class="academic_list_row" t-foreach="records['staff']" t-as="row">
+            <span class="academic_list_icon"><i class="fa fa-book" aria-hidden="true"/></span>
+            <span class="academic_list_copy"><strong><t t-esc="row['code']"/> · <t t-esc="row['name']"/></strong><small t-esc="row['faculty'] or 'No confirmed teaching allocation in this period'"/></span>
+          </div>
+          <p class="academic_empty" t-if="not records['staff']">No subjects are recorded for this placement.</p>
+        </div>
+      </section>
+      <section class="academic_page" id="student_previous_academic_info" data-academic-page="previous-info" hidden="hidden">
+        <a class="academic_back" href="#student_academics_overview"><i class="fa fa-arrow-left" aria-hidden="true"/> Academics</a>
+        <div class="academic_page_head"><div><h1>My Previous Academic Info</h1><p>Prior qualifications recorded and completed by your college.</p></div></div>
+        <div class="academic_stack">
+          <article class="academic_card" t-foreach="records['education']" t-as="row">
+            <div class="academic_card_head"><h2 t-esc="row['qualification']"/><span class="academic_status neutral" t-esc="row['year']"/></div>
+            <dl class="academic_rows"><dt>Institution</dt><dd t-esc="row['institution']"/>
+              <dt>Board / university</dt><dd t-esc="row['board'] or 'Not recorded'"/>
+              <dt>Medium of instruction</dt><dd t-esc="row['medium'] or 'Not recorded'"/>
+              <dt>Passing year</dt><dd t-esc="row['year']"/><dt>Marks</dt><dd><t t-if="row['score'] is not None"><t t-esc="'%g' % row['score']"/> / <t t-esc="'%g' % row['maximum']"/></t><t t-else="">Not recorded</t></dd>
+            </dl>
+          </article>
+          <div class="academic_card" t-if="not records['education']"><p class="academic_empty">No previous academic qualifications have been completed on your college record.</p></div>
+        </div>
+      </section>
+      <section class="academic_page" id="student_choice_electives" data-academic-page="electives" hidden="hidden">
+        <a class="academic_back" href="#student_academics_overview"><i class="fa fa-arrow-left" aria-hidden="true"/> Academics</a>
+        <div class="academic_page_head"><div><h1>Student Choice Electives</h1><p>Review elective subjects and submit choices when your department opens a registration.</p></div></div>
+        <div class="academic_detail_grid">
+          <section class="academic_card"><div class="academic_card_head"><h2>Electives offered</h2></div>
+            <div class="academic_list_row" t-foreach="records['offerings']" t-as="row"><span class="academic_list_icon"><i class="fa fa-book" aria-hidden="true"/></span><span class="academic_list_copy"><strong t-esc="row['name']"/><small t-esc="row['code']"/></span></div>
+            <p class="academic_empty" t-if="not records['offerings']">No elective subjects are listed for this placement.</p>
+          </section>
+          <div class="academic_stack"><section class="academic_card"><div class="academic_card_head"><h2>Enrolled electives</h2></div><div t-foreach="records['enrolled']" t-as="name" class="academic_list_row"><span class="academic_list_copy"><strong t-esc="name"/></span></div><p class="academic_empty" t-if="not records['enrolled']">No electives are recorded on this enrolment.</p></section>
+            <section class="academic_card" t-if="not records['registrations']"><div class="academic_card_head"><h2>My registrations</h2></div><p class="academic_empty">Your department has not opened a registration for this placement.</p></section>
+            <article class="academic_card" t-foreach="records['registrations']" t-as="reg">
+              <div class="academic_card_head"><h2 t-esc="reg['name']"/><span t-att-class="'academic_status ' + ('good' if reg['status'] == 'approved' else 'amber' if reg['status'] == 'submitted' else 'neutral')" t-esc="reg['status'].capitalize()"/></div>
+              <form t-if="reg['editable']" action="/my/campus/student/action" method="post">
+                <t t-call="ideastone_erp.student_action_fields"/><input type="hidden" name="operation" value="student_electives"/><input type="hidden" name="return_to" value="academics"/><input type="hidden" name="registration_id" t-att-value="reg['id']"/>
+                <fieldset><legend class="h6">Choose electives</legend>
+                  <label class="academic_list_row" t-foreach="records['offerings']" t-as="row"><input type="checkbox" name="elective_ids" t-att-value="row['id']" t-att-checked="row['id'] in reg['choice_ids']"/><span class="academic_list_copy" t-esc="row['name']"/></label>
+                </fieldset><button class="academic_button" type="submit">Submit choices</button>
+              </form>
+              <p t-else="" class="academic_notice" t-esc="', '.join(reg['choices']) or 'No choices recorded.'"/>
+            </article>
+          </div>
+        </div>
+      </section>
+    </xpath>
+  </template>
+</odoo>

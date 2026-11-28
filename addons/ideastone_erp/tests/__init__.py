@@ -31,3 +31,5 @@ from . import test_accountant_circulars
 from . import test_complaints
 from . import test_currency_display
 from . import test_hall_allocation
+from . import test_student_academic_records
+from . import test_student_issued_certificates

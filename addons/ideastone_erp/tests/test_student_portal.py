@@ -29,6 +29,34 @@ class TestStudentPortal(OwnerMVPFixture, TransactionCase):
         payload.update(changes)
         return payload
 
+    def test_exam_applications_require_released_papers_and_are_idempotent(self):
+        placement = self.student.course_detail_ids
+        exam = self.exam()
+        session = exam.session_id
+        exam.campus_exam_kind = "university"
+        session.write({"portal_apply_from": self.today, "portal_apply_until": self.today, "state": "schedule"})
+        self.assertFalse(self.portal._exam_application_data(placement.id)["open"])
+        with self.assertRaises(AccessError):
+            self.portal._apply_for_exam(placement.id, session.id)
+        exam.with_user(self.examiner).action_campus_release_schedule()
+        self.assertEqual([g["id"] for g in self.portal.snapshot()["exam_ui"]["semester"]], [session.id])
+        windows = self.portal._exam_application_data(placement.id)["open"]
+        self.assertEqual([row["id"] for row in windows], [session.id])
+        self.portal._apply_for_exam(placement.id, session.id)
+        self.portal._apply_for_exam(placement.id, session.id)
+        data = self.portal._exam_application_data(placement.id)
+        self.assertFalse(data["open"])
+        self.assertEqual(len(data["history"]), 1)
+        rec = self.env["campus.service.request"].search([("portal_exam_session_id", "=", session.id)])
+        self.assertEqual((rec.state, rec.requester_id, rec.student_id), ("submitted", self.student_user, self.student))
+        with self.assertRaises(AccessError):
+            self.portal._apply_for_exam(self.other.course_detail_ids.id, session.id)
+        self.assertFalse(self.portal.with_user(self.other_user)._exam_application_data(None)["history"])
+        session.portal_apply_until = self.today + timedelta(days=1)
+        session.portal_apply_from = self.today + timedelta(days=1)
+        with self.assertRaises(AccessError):
+            self.portal.with_user(self.other_user)._apply_for_exam(None, session.id)
+
     def test_placements_require_published_results_and_keep_profiles_and_applications_private(self):
         enrolment = self.student.course_detail_ids
         exam = self.exam().with_user(self.teacher)
@@ -175,6 +203,67 @@ class TestStudentPortal(OwnerMVPFixture, TransactionCase):
         self.env["campus.student.portal"].with_user(self.other_user).act("feedback", {"period": period, "score": 3})
         self.assertEqual(self.env["campus.feedback"].search([("respondent_id", "=", self.other_user.id)]).student_category, "other")
 
+    def test_holidays_follow_student_audience_college_and_academic_year(self):
+        events = self.env["campus.calendar.event"]
+        base = {"category": "holiday", "status": "upcoming", "audience": "Students",
+                "date_start": self.year.start_date, "date_end": self.year.start_date + timedelta(days=1)}
+        holiday = events.create(dict(base, name="QA student holiday"))
+        hidden = events.create([
+            dict(base, name="Planning", status="planning"),
+            dict(base, name="Staff only", audience="Faculty and staff"),
+            dict(base, name="Past year", date_start=self.year.start_date - timedelta(days=2),
+                 date_end=self.year.start_date - timedelta(days=1)),
+            dict(base, name="Other campus", company_id=self.env["res.company"].create({"name": "QA other holiday campus"}).id),
+        ])
+        for tz in ("Asia/Kolkata", "America/Los_Angeles"):
+            notices = self.portal.with_context(tz=tz).snapshot()["notice_ui"]
+            rows = {row["key"]: row for row in notices["holidays"]}
+            item = rows["holiday-%s" % holiday.id]
+            self.assertEqual((item["start_day"], item["end_day"]), (str(holiday.date_start), str(holiday.date_end)))
+            self.assertIn(item, notices["calendar"])
+            self.assertFalse(set(rows).intersection("holiday-%s" % row.id for row in hidden))
+
+    def test_feedback_questionnaires_show_only_own_invitation_and_answers(self):
+        survey = self.env["survey.survey"].create({
+            "title": "QA orientation feedback", "survey_type": "survey", "user_id": self.owner.id,
+            "access_mode": "token", "users_login_required": True, "questions_layout": "one_page",
+        })
+        question = self.env["survey.question"].create({
+            "survey_id": survey.id, "title": "What worked well?", "question_type": "text_box",
+        })
+        own = survey._create_answer(user=self.student_user, check_attempts=False)
+        other = survey._create_answer(user=self.other_user, check_attempts=False)
+        rows = self.portal._student_questionnaires()
+        self.assertIn(own.get_start_url(), [row["url"] for row in rows])
+        self.assertNotIn(other.get_start_url(), [row["url"] for row in rows])
+        own._mark_in_progress()
+        own._save_lines(question, "The library tour")
+        own._mark_done()
+        row = next(row for row in self.portal._student_questionnaires() if row["title"] == survey.title)
+        self.assertEqual(row["status"], "Submitted")
+        self.assertFalse(row["url"])
+        self.assertEqual(row["answers"], [(question.title, "The library tour")])
+        other.deadline = datetime.now() - timedelta(days=1)
+        other_portal = self.portal.with_user(self.other_user)
+        row = next(row for row in other_portal._student_questionnaires() if row["title"] == survey.title)
+        self.assertEqual(row["status"], "Closed")
+        self.assertFalse(row["url"])
+        self.assertFalse(row["answers"])
+
+    def test_student_manual_links_follow_visible_navigation(self):
+        data = self.portal.snapshot()
+        self.portal.act("feedback", {"period": data["help_ui"]["period"], "score": 4})
+        data = self.portal.snapshot()
+        data["navigation"] = [item for item in data["navigation"] if item[0] != "library"]
+
+        def render():
+            return str(self.env["ir.ui.view"]._render_template("ideastone_erp.student_help_content", {
+                "d": data, "student_url_for": lambda section: "/my/campus/student/" + section}))
+        self.assertIn("Student user manual", render())
+        self.assertNotIn("/my/campus/student/library", render())
+        data["navigation"].append(("library", "Library", "book"))
+        self.assertIn("/my/campus/student/library", render())
+
     def test_attendance_matches_college_policy_and_cancellation(self):
         session = self.session()
         sheet = self.sheet(session)
@@ -196,6 +285,7 @@ class TestStudentPortal(OwnerMVPFixture, TransactionCase):
 
     def test_unreleased_schedules_and_unpublished_marks_are_private(self):
         exam = self.exam()
+        exam.session_id.portal_online_exam = True
         self.assertFalse(self.portal.snapshot()["exams"])
         with self.assertRaises(AccessError):
             exam.with_user(self.teacher).action_campus_release_schedule()
@@ -211,6 +301,7 @@ class TestStudentPortal(OwnerMVPFixture, TransactionCase):
         results = self.portal.snapshot()["results"]
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["marks"], 75)
+        self.assertTrue(results[0]["online"])
         self.assertEqual(results[0]["grade"], "P")
         self.assertEqual(results[0]["rate"], 75.0)
         self.assertEqual(results[0]["tone"], "good")
