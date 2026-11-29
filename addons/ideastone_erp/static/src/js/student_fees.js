@@ -1,12 +1,12 @@
 // Reuse the student shell and enhance only the fee content and its view links.
 (() => {
     const view = () => document.querySelector('.fee_view');
-    const pages = {'#student_fees_overview': 'overview', '#student_semester_payments': 'pay', '#student_fee_ledger': 'details', '#student_receipts': 'history', '#student_fee_aid': 'aid'};
+    const pages = {'#student_fees_overview': 'overview', '#student_yearly_payments': 'pay', '#student_semester_payments': 'pay', '#student_fee_ledger': 'details', '#student_receipts': 'history', '#student_fee_aid': 'aid'};
     const labels = {overview: 'Fees & Payments', pay: 'Pay fees', details: 'Fee details', history: 'Payment history & receipts', aid: 'Scholarships & concessions'};
     function showPage() {
         const fees = view();
-        if (!fees) return;
-        const active = pages[location.hash] || 'overview';
+        if (!fees || fees.hasAttribute('data-student-payment-checkout')) return;
+        const active = pages[location.hash] || 'pay';
         fees.querySelectorAll('[data-fee-page]').forEach(page => { page.hidden = page.dataset.feePage !== active; });
         const workspace = fees.closest('#campus_student_workspace');
         const crumb = workspace?.querySelector('.student_breadcrumb > span:first-child');

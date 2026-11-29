@@ -30,6 +30,9 @@ class StudentWorkspace(CampusPortal):
 
     @http.route("/my/campus/student/<string:section>", type="http", auth="user", website=True, methods=["GET"])
     def student_page(self, section="dashboard", **kw):
+        return self._render_student_page(section, kw)
+
+    def _render_student_page(self, section, kw, checkout=None):
         service = request.env["campus.student.portal"]
         if section == "timetable" and not kw.get("date_from") and not kw.get("date_to"):
             today = fields.Date.context_today(service)
@@ -39,7 +42,8 @@ class StudentWorkspace(CampusPortal):
         data, error, placements = None, "", None
         status = 200
         try:
-            data = service.snapshot(kw.get("enrolment"), kw.get("date_from"), kw.get("date_to"))
+            scoped_service = service.with_context(campus_fee_inr=True) if section == "fees" else service
+            data = scoped_service.snapshot(kw.get("enrolment"), kw.get("date_from"), kw.get("date_to"))
             if section not in {item[0] for item in data["navigation"]}:
                 return request.not_found()
             if section == "complaints":
@@ -51,7 +55,9 @@ class StudentWorkspace(CampusPortal):
             if section == "help":
                 data["help_ui"]["questionnaires"] = service._student_questionnaires()
             if section == "fees":
-                data["semester_payments"] = service._semester_payments()
+                data["yearly_payments"] = scoped_service._yearly_payments()
+                student = service._identity()
+                data["legacy_fees"] = bool(service._invoices(student) - scoped_service._invoices(student))
             if section == "exams":
                 data["exam_applications"] = service._exam_application_data(kw.get("enrolment"))
                 data["exam_certificates"] = service._issued_certificates("exam")
@@ -65,6 +71,7 @@ class StudentWorkspace(CampusPortal):
         suffix = "?" + urlencode(filters) if filters else ""
         company = service._identity().company_id if data else request.env.company
         amount_formatter = format_invoice_amount if section == "fees" else format_amount
+        currency = request.env.ref("base.INR") if section == "fees" else company.currency_id
 
         def student_url_for(page):
             if page == "timetable" and section != "timetable" and filters.get("enrolment"):
@@ -74,10 +81,11 @@ class StudentWorkspace(CampusPortal):
             "portal_data": data, "portal_error": error, "section": section,
             "placement_data": placements,
             "checkout_unavailable": section == "fees" and kw.get("checkout") == "unavailable",
-            "fee_currency_symbol": company.currency_id.symbol,
+            "fee_checkout": checkout,
+            "fee_currency_symbol": currency.symbol,
             "saved": bool(kw.get("saved")), "form_error": str(kw.get("form_error") or "")[:500],
             "student_url_for": student_url_for,
-            "money": lambda amount, currency=None: amount_formatter(request.env, amount, currency or company.currency_id),
+            "money": lambda amount, record_currency=None: amount_formatter(request.env, amount, record_currency or currency),
             "notice_body": lambda text: Markup(text), "enrolment_value": kw.get("enrolment", ""),
         }, status=status)
         return self._private(response)
@@ -85,7 +93,7 @@ class StudentWorkspace(CampusPortal):
     @http.route("/my/campus/student/fees/checkout/<int:invoice_id>", type="http",
                 auth="user", website=True, methods=["GET"])
     def student_fee_checkout(self, invoice_id):
-        service = request.env["campus.student.portal"]
+        service = request.env["campus.student.portal"].with_context(campus_fee_inr=True)
         try:
             student = service._identity()
             invoice = service._invoices(student).filtered(lambda item: item.id == invoice_id)
@@ -93,10 +101,18 @@ class StudentWorkspace(CampusPortal):
             return request.not_found()
         if not invoice:
             return request.not_found()
-        if (not invoice._has_to_be_paid() or service._checkout_pending(invoice.transaction_ids)
-                or not service._checkout_providers(invoice, student.partner_id)):
-            return self._private(request.redirect("/my/campus/student/fees?checkout=unavailable#student_semester_payments"))
-        return self._private(request.redirect(invoice.get_portal_url()))
+        if not invoice._has_to_be_paid() or service._checkout_pending(invoice.transaction_ids):
+            return self._private(request.redirect("/my/campus/student/fees?checkout=unavailable#student_yearly_payments"))
+        providers, methods = service._checkout_options(invoice, student.partner_id)
+        checkout = {
+            "invoice": invoice,
+            "lines": service._fee_lines(invoice),
+            "providers": providers,
+            "methods": methods,
+            "no_charge_demo": bool(providers) and all(provider.code == "demo" for provider in providers),
+            "access_token": invoice._portal_ensure_token() if methods else None,
+        }
+        return self._render_student_page("fees", {}, checkout)
 
     @http.route("/my/campus/student/action", type="http", auth="user", website=True, methods=["POST"], csrf=True)
     def student_action(self, operation="", return_to="dashboard", **kw):

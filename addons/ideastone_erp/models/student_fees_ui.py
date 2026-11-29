@@ -1,19 +1,23 @@
 from datetime import datetime, timedelta
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class StudentFeesUI(models.AbstractModel):
     _inherit = "campus.student.portal"
 
-    def _checkout_providers(self, invoice, partner):
-        providers = self.env["payment.provider"].sudo()._get_compatible_providers(
+    def _checkout_options(self, invoice, partner):
+        provider_model = self.env["payment.provider"].sudo()
+        method_model = self.env["payment.method"].sudo()
+        if invoice.currency_id != self.env.ref("base.INR"):
+            return provider_model.browse(), method_model.browse()
+        providers = provider_model._get_compatible_providers(
             invoice.company_id.id, partner.id, invoice.amount_residual, currency_id=invoice.currency_id.id
-        ).filtered("is_published")
-        methods = self.env["payment.method"].sudo()._get_compatible_payment_methods(
+        ).filtered(lambda provider: provider.is_published and (invoice.company_id.campus_demo or provider.state == "enabled"))
+        methods = method_model._get_compatible_payment_methods(
             providers.ids, partner.id, currency_id=invoice.currency_id.id
         )
-        return providers.filtered(lambda provider: bool(provider.payment_method_ids & methods))
+        return providers.filtered(lambda provider: bool(provider.payment_method_ids & methods)), methods
 
     def _checkout_pending(self, transactions):
         recent = fields.Datetime.now() - timedelta(minutes=15)
@@ -21,7 +25,7 @@ class StudentFeesUI(models.AbstractModel):
                                      or tx.state == "done" and not tx.is_post_processed
                                      or tx.state == "draft" and tx.create_date >= recent)
 
-    def _semester_payments(self):
+    def _yearly_payments(self):
         student = self._identity()
         invoices = self._invoices(student)
         assessments = self.env["op.student.fees.details"].sudo().search([
@@ -38,13 +42,14 @@ class StudentFeesUI(models.AbstractModel):
                 attempts_by_invoice.setdefault(invoice_id, []).append(transaction.id)
         groups = {}
         today = fields.Date.context_today(self)
+        category_names = dict(invoices._fields["campus_fee_category"]._description_selection(self.env))
         for invoice in invoices:
             term = invoice.campus_fee_term_id or old_terms.get(invoice.id)
             year = invoice.campus_year_id or (term and term.academic_year_id)
-            key = (year.id if year else 0, term.id if term else 0, invoice.currency_id.id)
-            group = groups.setdefault(key, {"year": year.name if year else "Academic year not assigned",
-                "semester": term.name if term else "Fees without a semester", "currency": invoice.currency_id,
-                "assessed": 0, "settled": 0, "due": 0, "rows": []})
+            key = (year.id if year else 0, invoice.currency_id.id)
+            group = groups.setdefault(key, {"year": year.name if year else _("Academic year not assigned"),
+                "start": year.start_date if year else fields.Date.to_date("0001-01-01"),
+                "currency": invoice.currency_id, "assessed": 0, "settled": 0, "due": 0, "rows": []})
             attempts = transactions.browse(attempts_by_invoice.get(invoice.id, []))
             pending = bool(self._checkout_pending(attempts))
             latest = attempts[:1]
@@ -53,17 +58,23 @@ class StudentFeesUI(models.AbstractModel):
             group["assessed"] += invoice.amount_total
             group["settled"] += invoice.amount_total - due
             group["due"] += due
+            lines = self._fee_lines(invoice)
             group["rows"].append({
                 "id": invoice.id, "name": invoice.name, "due_date": self._dates(invoice.invoice_date_due),
                 "balance": due, "paid": invoice.amount_total - due,
-                "lines": [{"name": line.name, "total": line.price_total} for line in invoice.invoice_line_ids.filtered(
-                    lambda line: line.display_type == "product")],
+                "label": category_names.get(invoice.campus_fee_category) or (lines[0]["name"] if lines else _("College fee")),
+                "lines": lines,
                 "checkout": not pending and due > 0 and invoice._has_to_be_paid()
-                    and bool(self._checkout_providers(invoice, student.partner_id)),
+                    and bool(self._checkout_options(invoice, student.partner_id)[1]),
                 "status": "Confirming payment" if pending else "Paid" if due <= 0 else "Overdue" if overdue else "Amount due",
                 "last_attempt": {"cancel": "Cancelled", "error": "Unsuccessful"}.get(latest.state) if latest else False,
             })
-        return list(groups.values())
+        return sorted(groups.values(), key=lambda group: group["start"], reverse=True)
+
+    @staticmethod
+    def _fee_lines(invoice):
+        return [{"name": line.name, "total": line.price_total}
+                for line in invoice.invoice_line_ids.filtered(lambda line: line.display_type == "product")]
 
     @api.model
     def _fee_ui_projection(self, fees):

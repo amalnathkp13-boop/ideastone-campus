@@ -134,17 +134,35 @@
   .fee-head h3 { overflow-wrap:anywhere; }
   .panel-head { flex-wrap:wrap; }
   .pagehead > .btn { margin-top:5px; max-width:100%; white-space:normal; }
-  .semester-totals { margin-bottom:12px; }
-  .semester-invoice { padding:12px 0; border-bottom:1px solid var(--line); }
-  .semester-invoice:last-child { border-bottom:0; }
-  .semester-invoice .due-row { padding:0 0 8px; border-bottom:0; flex-wrap:wrap; }
-  .semester-invoice .due-value { margin-left:auto; }
-  .semester-invoice summary { width:fit-content; cursor:pointer; color:#145ebd; }
-  .semester-lines { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px 14px; margin:13px 0 0; padding:12px; background:#f3f7fc; border-radius:10px; }
-  .semester-lines dt { overflow-wrap:anywhere; }
-  .semester-lines dd { margin:0; text-align:right; }
+  .annual-heading { margin:0; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .annual-heading > div:last-child { text-align:right; }
+  .annual-heading strong { display:block; margin-top:4px; font-size:21px; }
+  .annual-invoice { padding:14px 0; border-bottom:1px solid var(--line); }
+  .annual-invoice:last-child { border-bottom:0; padding-bottom:0; }
+  .annual-invoice .due-row { padding:0 0 6px; border-bottom:0; flex-wrap:wrap; }
+  .annual-invoice .due-value { margin-left:auto; }
+  .annual-invoice summary { width:fit-content; cursor:pointer; color:#145ebd; }
+  .fee-lines { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px 14px; margin:13px 0 0; padding:14px; background:#f3f7fc; border-radius:10px; }
+  .fee-lines dt { overflow-wrap:anywhere; font-weight:500; }
+  .fee-lines dd { margin:0; text-align:right; font-weight:650; }
+  .checkout-back { display:inline-flex; align-items:center; gap:7px; margin-bottom:12px; color:#145ebd; text-decoration:none; }
+  .checkout-grid { display:grid; grid-template-columns:minmax(0,1.24fr) minmax(0,1fr); gap:18px; align-items:start; max-width:1040px; }
+  .checkout-grid .panel { margin:0; }
+  .checkout-demo { display:flex; align-items:flex-start; gap:8px; padding:11px 12px; background:#edf5ff; border-radius:8px; color:#295c89; font-size:12px; }
+  .checkout-demo i { margin-top:2px; }
+  #o_payment_methods h4 { color:var(--muted); text-transform:none !important; font-size:12px !important; }
+  #o_payment_methods ul { display:grid; gap:9px; }
+  #o_payment_methods li { padding:12px !important; border:1px solid var(--line); border-radius:10px; }
+  #o_payment_methods li:has(input[type=radio]:checked) { border-color:#1769e8; background:#f1f7ff; }
+  #o_payment_methods label { font-weight:650; cursor:pointer; }
+  #o_payment_methods .form-check-input[type=radio] { width:16px; height:16px; cursor:pointer; }
+  #o_payment_methods .form-check-input:checked, #o_payment_form button[name=o_payment_submit_button] { background-color:var(--blue); border-color:var(--blue); color:#fff; }
+  #o_payment_form button[name=o_payment_submit_button] { margin-top:8px; min-height:42px; width:100% !important; }
+  .checkout-total { display:flex; justify-content:space-between; gap:10px; margin:16px 0 10px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+  .checkout-total strong { font-size:19px; text-align:right; }
 }
 @media(max-width:1150px) { .fee_view { .fee-summary,.grid2 { grid-template-columns:1fr; } .fee-heads,.resource-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } } }
 @media(max-width:850px) { .fee_view { .fee-heads,.resource-cards { grid-template-columns:1fr; } .balance-meta { gap:16px; flex-wrap:wrap; } .pagehead { display:block; } .pagehead .pill { margin-top:12px; white-space:normal; } .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .filters { grid-template-columns:1fr 1fr; } .filter-actions { grid-column:1/-1; } .filter-actions .btn { flex:1; } } }
+@media(max-width:850px) { .fee_checkout_view { .checkout-grid { grid-template-columns:1fr; } } }
 @media(max-width:480px) { .fee_view { .mini-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .mini-stat { padding:13px; } .mini-stat .amount { font-size:20px; } .mini-stat .status-amount { font-size:17px; } .balance-card .amount { font-size:29px; } .timeline-row { grid-template-columns:76px 16px minmax(0,1fr); gap:9px; } .filters { grid-template-columns:1fr; } .pagehead h1 { font-size:29px; } .panel { padding:17px; } .kpis { gap:9px; } .kpi { padding:13px; } .kpi .value { font-size:18px; } .due-row { flex-wrap:wrap; } .due-value { margin-left:auto; } } }
 @media print { .fee_view { .btn,.filters { display:none; } .panel { break-inside:avoid; box-shadow:none; } } }

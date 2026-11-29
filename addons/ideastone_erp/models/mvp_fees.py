@@ -4,6 +4,10 @@ from odoo import _, api, fields, models
 
 FINANCE = ("ideastone_erp.group_mvp_accountant",)
 METHODS = [("cash", "Cash"), ("upi", "UPI"), ("bank", "Bank transfer"), ("card", "Card"), ("other", "Other")]
+FEE_CATEGORIES = [
+    ("annual", "Annual college fee"), ("exam", "Exam fee"), ("library", "Library fine"),
+    ("degree", "Degree certificate"), ("other", "Other college charge"),
+]
 
 
 class FeeHead(models.Model):
@@ -191,10 +195,11 @@ class FeeInvoice(models.Model):
     campus_course_id = fields.Many2one("op.course", ondelete="restrict", index=True)
     campus_year_id = fields.Many2one("op.academic.year", ondelete="restrict", index=True)
     campus_fee_term_id = fields.Many2one("op.academic.term", string="Fee semester", ondelete="restrict")
+    campus_fee_category = fields.Selection(FEE_CATEGORIES, string="Student fee category", index=True)
 
     def write(self, vals):
         posted = self.filtered(lambda r: r.campus_student_id and r.state == "posted")
-        if posted and ({"invoice_line_ids", "line_ids", "partner_id", "currency_id", "company_id", "campus_student_id", "campus_year_id", "campus_course_id", "campus_fee_term_id", "invoice_date", "invoice_date_due", "date", "move_type", "journal_id", "invoice_payment_term_id", "fiscal_position_id"}.intersection(vals) or vals.get("state") == "draft"):
+        if posted and ({"invoice_line_ids", "line_ids", "partner_id", "currency_id", "company_id", "campus_student_id", "campus_year_id", "campus_course_id", "campus_fee_term_id", "campus_fee_category", "invoice_date", "invoice_date_due", "date", "move_type", "journal_id", "invoice_payment_term_id", "fiscal_position_id"}.intersection(vals) or vals.get("state") == "draft"):
             raise ValidationError(_("Posted college invoices are retained unchanged. Use a credit note or reversal for corrections."))
         if vals.get("state") == "draft" and self.filtered(lambda r: r.payment_id.campus_receipt_number):
             raise ValidationError(_("A college receipt journal entry must be reversed, never reset to draft."))
@@ -395,7 +400,7 @@ class OnlineFeePayment(models.Model):
                 and payment.payment_type == "inbound" and invoice in payment.reconciled_invoice_ids):
             code = self.payment_method_id.code
             if code not in {"card", "upi"}:
-                code = "bank" if code in {"bank_transfer", "wire_transfer"} else "other"
+                code = "bank" if code in {"bank_transfer", "wire_transfer", "netbanking", "net_banking"} else "other"
             payment._campus_issue_receipt(invoice, code, self.reference)
         return payment
 

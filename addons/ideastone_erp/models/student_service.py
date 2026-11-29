@@ -131,8 +131,11 @@ class StudentPortal(models.AbstractModel):
         ], limit=500)
 
     def _invoices(self, student):
-        return self._records("account.move", [("company_id", "=", student.company_id.id), ("state", "=", "posted"), ("move_type", "=", "out_invoice"),
-            "|", ("campus_student_id", "=", student.id), "&", ("campus_student_id", "=", False), ("partner_id", "=", student.partner_id.id)], limit=2000, order="invoice_date desc, id desc")
+        domain = [("company_id", "=", student.company_id.id), ("state", "=", "posted"), ("move_type", "=", "out_invoice"),
+            "|", ("campus_student_id", "=", student.id), "&", ("campus_student_id", "=", False), ("partner_id", "=", student.partner_id.id)]
+        if self.env.context.get("campus_fee_inr"):
+            domain.append(("currency_id", "=", self.env.ref("base.INR").id))
+        return self._records("account.move", domain, limit=2000, order="invoice_date desc, id desc")
 
     def _requests(self, student):
         return self._records("campus.service.request", [("student_id", "=", student.id), ("company_id", "=", student.company_id.id), ("requester_id", "=", self.env.uid), ("portal_type_id", "!=", False)], limit=1000, order="id desc")
@@ -320,7 +323,10 @@ class StudentPortal(models.AbstractModel):
         marks = self._records("op.result.line", [("student_id", "=", student.id), ("company_id", "=", company.id), ("exam_id.state", "=", "done"),
             "|", ("exam_id.campus_managed", "=", False), "&", ("exam_id.campus_state", "=", "published"), ("campus_entered", "=", True)] + ([("exam_id.batch_id", "=", placement.batch_id.id)] if placement else []), order="id desc")
         invoices = self._invoices(student)
-        payments = self._records("account.payment", [("company_id", "=", company.id), ("campus_invoice_id", "in", invoices.ids), ("campus_receipt_number", "!=", False)], order="date desc, id desc")
+        payment_domain = [("company_id", "=", company.id), ("campus_invoice_id", "in", invoices.ids), ("campus_receipt_number", "!=", False)]
+        if self.env.context.get("campus_fee_inr"):
+            payment_domain.append(("currency_id", "=", self.env.ref("base.INR").id))
+        payments = self._records("account.payment", payment_domain, order="date desc, id desc")
         assessed, due = sum(invoices.mapped("amount_total")), sum(invoices.mapped("amount_residual"))
         notices = self._notice_records(student)
         reads = self.env["campus.student.notice.read"].sudo().search([("student_id", "=", student.id), ("notice_id", "in", notices.ids)]).notice_id

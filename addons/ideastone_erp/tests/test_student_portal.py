@@ -339,21 +339,26 @@ class TestStudentPortal(OwnerMVPFixture, TransactionCase):
         self.assertEqual(corrected["fee_ui"]["posted_count"], 0)
         self.assertEqual(corrected["fee_ui"]["payments"][0]["status"], "Reversed")
 
-    def test_semester_payments_use_posted_owned_balances_and_fee_lines(self):
+    def test_yearly_payments_group_posted_owned_charges_and_exclude_other_currencies(self):
         fee = self.fee(self.student)
         fee.get_invoice()
-        fee.invoice_id.campus_fee_term_id = self.term
-        self.assertFalse(self.portal._semester_payments())
+        fee.invoice_id.write({"campus_fee_term_id": self.term.id, "campus_fee_category": "annual"})
+        self.assertFalse(self.portal._yearly_payments())
         fee.action_campus_post()
         self.payment(fee.invoice_id, 300)
-        legacy = self.fee(self.student, 250)
-        legacy.action_campus_post()
+        library = self.fee(self.student, 250)
+        library.get_invoice()
+        library.invoice_id.campus_fee_category = "library"
+        library.action_campus_post()
         self.fee(self.other, 900).action_campus_post()
-        periods = {row["semester"]: row for row in self.portal._semester_payments()}
-        current = periods[self.term.name]
-        self.assertEqual((current["assessed"], current["settled"], current["due"]), (500, 300, 200))
-        self.assertEqual(current["rows"][0]["lines"], [{"name": self.product.name, "total": 500}])
-        self.assertEqual(periods["Fees without a semester"]["due"], 250)
+        periods = self.portal._yearly_payments()
+        self.assertEqual([(period["year"], period["due"]) for period in periods], [(self.year.name, 450)])
+        charges = {row["label"]: row for row in periods[0]["rows"]}
+        self.assertEqual(charges["Annual college fee"]["paid"], 300)
+        self.assertEqual(charges["Annual college fee"]["lines"], [{"name": self.product.name, "total": 500}])
+        self.assertEqual(charges["Library fine"]["balance"], 250)
+        if self.env.company.currency_id != self.env.ref("base.INR"):
+            self.assertFalse(self.portal.with_context(campus_fee_inr=True)._yearly_payments())
 
     def test_notice_audience_and_durable_acknowledgement(self):
         model = self.env["campus.circular"].with_user(self.owner)
