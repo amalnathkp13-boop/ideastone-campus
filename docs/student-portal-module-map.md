@@ -19,9 +19,9 @@ This map covers the modules enabled for the student account used in the IMPRES p
 | My Academics | Online Exam Result | Examinations & Results → My results → Online exam results |
 | My Academics | Student Choice Electives | Academics → Student Choice Electives |
 | Special Events | My Feedback | Help & Feedback → My feedback (assigned questionnaires and answers) |
-| Special Events | Download My Certificate | Requests & Certificates → Certificates & documents → My issued certificates |
+| Special Events | Download My Certificate | Student Services → Certificates & documents → My issued certificates |
 | Library | OPAC | Library → Catalogue |
-| Services | Bonafide Request | Requests & Certificates → Certificates & documents → Bonafide certificate |
+| Services | Bonafide Request | Student Services → Certificates & documents → Bonafide certificate |
 | Help | User Manual | Help & Feedback → User manual |
 
 Class Rep. Activities, Fee Info, My Institution and Grievance appeared as headings with no enabled child entries for this login. Ideastone also provides its own Fees & Payments, Complaints and other student services.

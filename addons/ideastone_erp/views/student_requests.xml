@@ -14,7 +14,7 @@
     <t t-set="u" t-value="d['request_ui']"/>
     <div class="requests_view">
       <section id="student_requests_overview" data-requests-page="overview">
-        <div class="pagehead"><div><h1>Requests &amp; Certificates</h1><p>Submit student-service requests, track progress and access approved certificates.</p></div><span class="pill violet">Student services</span></div>
+        <div class="pagehead"><div><h1>Student Services</h1><p>Submit service requests, track progress and access approved certificates.</p></div><a class="btn" href="/my/campus/student/help">Help &amp; Feedback</a></div>
         <div class="kpis">
           <article class="kpi"><span class="kicon"><i class="fa fa-envelope-o" aria-hidden="true"/></span><div class="kpi-label">Requests submitted</div><p class="value" t-esc="u['total']"/><div class="foot">Recorded requests for your account</div></article>
           <article class="kpi amber"><span class="kicon"><i class="fa fa-clock-o" aria-hidden="true"/></span><div class="kpi-label">Awaiting review</div><p class="value" t-esc="u['review']"/><div class="foot">Open requests and information follow-ups</div></article>

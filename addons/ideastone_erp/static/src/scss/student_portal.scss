@@ -180,3 +180,12 @@
 @media(max-width: 1250px) { .student_dashboard { .student_dashboard_grid { grid-template-columns: minmax(0, 1fr); } .student_dashboard_right { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .student_assistant { grid-row: span 2; } } }
 @media(max-width: 800px) { .student_dashboard { .student_stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .student_dashboard_pair, .student_dashboard_right { grid-template-columns: minmax(0, 1fr); } .student_assistant { grid-row: auto; } .student_panel { padding: 15px; } .student_notice_row { grid-template-columns: 8px 75px minmax(0, 1fr); } .student_notice_tag { display: none; } .student_request_wide { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; } .student_request_wide > a { grid-column: 2; } } }
 @media(max-width: 440px) { .student_dashboard { .student_stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .student_stat { padding: 14px; } .student_stat strong { font-size: 21px; } .student_stat_pill { white-space: normal; } .student_notice_row { gap: 7px; } .student_notice_date { font-size: 10px; } } }
+// Let record text wrap inside its own scrollable table instead of widening the workspace.
+.student_workspace .student_main {
+  :is(.academic_table_wrap, .exam_table_wrap, .attendance_table_wrap,
+      .requests_view .table-wrap, .fee_view .table-wrap) :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+}

@@ -119,7 +119,10 @@ async function save(page, control) {
         await page.locator('[data-exam-reset]').click();
         assert.equal(await page.locator('.exam_result_row:visible').count(),initial.results.length);
         await page.setViewportSize({width:390,height:844});
-        assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),'Examinations page overflows phone viewport');
+        for (const label of ['My results','Question papers','Exam applications','Exam certificates']) {
+            await page.locator('.student_subnav').getByRole('link',{name:label,exact:true}).click();
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),`${label} overflows phone viewport`);
+        }
         await page.setViewportSize({width:1440,height:1000});
         await visit(page,'academics');
         assert.equal(await page.locator('.academic_metric:visible').count(),3);
@@ -132,6 +135,13 @@ async function save(page, control) {
         await page.locator('.student_subnav').getByRole('link',{name:'Learning materials',exact:true}).click();
         assert.equal(await page.locator('.academic_resources .academic_resource:visible').count(),initial.materials.length);
         assert.equal(await page.locator('.academic_resources .academic_status.good').first().evaluate(element=>getComputedStyle(element).color),'rgb(14, 134, 100)');
+        await page.setViewportSize({width:390,height:844});
+        for (const label of ['Staff & Subjects','My Previous Academic Info','Student Choice Electives']) {
+            await page.locator('.student_subnav').getByRole('link',{name:label,exact:true}).click();
+            await page.getByRole('heading',{name:label,exact:true,level:1}).waitFor();
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),`${label} overflows phone viewport`);
+        }
+        await page.setViewportSize({width:1440,height:1000});
         await visit(page,'timetable');
         assert.equal(await page.locator('.timetable_stat:visible').count(),4);
         assert.equal(await page.locator('.timetable_class:visible').count(),initial.timetable.week.length);
@@ -184,6 +194,11 @@ async function save(page, control) {
         await page.screenshot({path:path.join(out,'student-hourly-attendance-1440.png'),fullPage:true});
         await page.locator('.student_subnav').getByRole('link',{name:'Attendance calendar',exact:true}).click();
         assert(await page.locator('.attendance_month_grid .attendance_day').count() >= 35);
+        await page.setViewportSize({width:390,height:844});
+        assert.equal(await page.locator('.attendance_month_grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),7);
+        assert(await page.locator('.attendance_calendar_scroll:visible').evaluate(el=>el.scrollWidth>el.clientWidth));
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        await page.setViewportSize({width:1440,height:1000});
         await page.setViewportSize({width:390,height:844});
         assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),'Attendance page overflows phone viewport');
         await page.setViewportSize({width:1440,height:1000});
@@ -260,6 +275,8 @@ async function save(page, control) {
         assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),'Calendar overflows phone viewport');
         await page.setViewportSize({width:1440,height:1000});
         await visit(page,'requests');
+        await page.getByRole('heading',{name:'Student Services',exact:true,level:1}).waitFor();
+        assert.equal(await page.locator('.requests_view').getByRole('link',{name:'Help & Feedback',exact:true}).getAttribute('href'),'/my/campus/student/help');
         await page.locator('.student_subnav').getByRole('link',{name:'New request',exact:true}).click();
         const kind=initial.request_types.find(item=>item.code==='bonafide') || initial.request_types[0];
         await page.locator('#student_request_type').selectOption(String(kind.id));
@@ -379,6 +396,8 @@ async function save(page, control) {
         await assertCampusTheme(page);
         await page.screenshot({path:path.join(out,'student-help-feedback-1440.png'),fullPage:true});
         await visit(page,'fees');
+        assert(await page.locator('#student_yearly_payments').isVisible());
+        assert.match(await page.locator('#student_yearly_payments').innerText(),/₹/);
         const receipts=(await snapshot(page)).fees.payments;
         assert.equal(receipts.length,2);
         await page.locator('.student_subnav').getByRole('link',{name:'Fee details',exact:true}).click();

@@ -90,7 +90,7 @@
   .exam_insight ul { padding-left: 18px; margin: 12px 0 0; color: #4e5b7e; font-size: 12px; line-height: 1.8; }
   .exam_reminder_title { margin: 17px 0 0 !important; }
   .exam_table_wrap { width: 100%; overflow-x: auto; }
-  .exam_table_wrap table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  .exam_table_wrap table { width: 100%; min-width: 34rem; border-collapse: collapse; }
   .exam_table_wrap thead { background: #f3f7fc; }
   .exam_table_wrap th { font-size: 12px; color: #526f90; text-align: left; font-weight: 750; padding: 14px 13px; border-bottom: 1px solid #dce5f0; }
   .exam_table_wrap td { padding: 14px 13px; border-bottom: 1px solid #e8eef5; font-size: 12px; color: var(--exam-ink); }

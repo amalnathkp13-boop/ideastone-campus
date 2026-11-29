@@ -2,7 +2,7 @@ from odoo import api, fields, models
 
 STUDENT_MANUAL = {
     "dashboard": "Start here to see your next class and recent updates.",
-    "profile": "Check your personal details and enrolment. Use Requests & Certificates for an official record correction.",
+    "profile": "Check your personal details and enrolment. Use Student Services for an official record correction.",
     "academics": "Select your enrolment to check your subjects and the staff assigned to teach them.",
     "lms": "Open a course to see its learning materials and activities.",
     "timetable": "Choose a week to find your scheduled classes and rooms.",
