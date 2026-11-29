@@ -1,14 +1,14 @@
 {
     "name": "Ideastone Campus Operations",
     "summary": "Teaching, campus services, staff administration and institutional engagement",
-    "version": "17.0.1.0.48",
+    "version": "17.0.1.0.49",
     "category": "Education",
     "author": "Ideastone Technologies Pvt Ltd",
     "license": "OPL-1",
     "depends": [
         "ideastone_lms", "hr_attendance", "hr_holidays", "purchase_stock",
         "maintenance", "crm", "survey", "website_event", "website_forum",
-        "payment", "portal", "website",
+        "account_payment", "portal", "website",
     ],
     "data": [
         "security/groups.xml", "security/directory.xml", "security/ir.model.access.csv", "security/rules.xml",

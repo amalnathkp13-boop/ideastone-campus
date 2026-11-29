@@ -1,8 +1,8 @@
 // Reuse the student shell and enhance only the fee content and its view links.
 (() => {
     const view = () => document.querySelector('.fee_view');
-    const pages = {'#student_fees_overview': 'overview', '#student_fee_ledger': 'details', '#student_receipts': 'history', '#student_fee_aid': 'aid'};
-    const labels = {overview: 'Fees & Payments', details: 'Fee details', history: 'Payment history & receipts', aid: 'Scholarships & concessions'};
+    const pages = {'#student_fees_overview': 'overview', '#student_semester_payments': 'pay', '#student_fee_ledger': 'details', '#student_receipts': 'history', '#student_fee_aid': 'aid'};
+    const labels = {overview: 'Fees & Payments', pay: 'Pay fees', details: 'Fee details', history: 'Payment history & receipts', aid: 'Scholarships & concessions'};
     function showPage() {
         const fees = view();
         if (!fees) return;

@@ -133,6 +133,16 @@
   .notice > div, .timeline-body, .due-row > div { min-width:0; overflow-wrap:anywhere; }
   .fee-head h3 { overflow-wrap:anywhere; }
   .panel-head { flex-wrap:wrap; }
+  .pagehead > .btn { margin-top:5px; max-width:100%; white-space:normal; }
+  .semester-totals { margin-bottom:12px; }
+  .semester-invoice { padding:12px 0; border-bottom:1px solid var(--line); }
+  .semester-invoice:last-child { border-bottom:0; }
+  .semester-invoice .due-row { padding:0 0 8px; border-bottom:0; flex-wrap:wrap; }
+  .semester-invoice .due-value { margin-left:auto; }
+  .semester-invoice summary { width:fit-content; cursor:pointer; color:#145ebd; }
+  .semester-lines { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px 14px; margin:13px 0 0; padding:12px; background:#f3f7fc; border-radius:10px; }
+  .semester-lines dt { overflow-wrap:anywhere; }
+  .semester-lines dd { margin:0; text-align:right; }
 }
 @media(max-width:1150px) { .fee_view { .fee-summary,.grid2 { grid-template-columns:1fr; } .fee-heads,.resource-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } } }
 @media(max-width:850px) { .fee_view { .fee-heads,.resource-cards { grid-template-columns:1fr; } .balance-meta { gap:16px; flex-wrap:wrap; } .pagehead { display:block; } .pagehead .pill { margin-top:12px; white-space:normal; } .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .filters { grid-template-columns:1fr 1fr; } .filter-actions { grid-column:1/-1; } .filter-actions .btn { flex:1; } } }

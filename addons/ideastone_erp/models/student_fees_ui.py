@@ -1,10 +1,69 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from odoo import api, models
+from odoo import api, fields, models
 
 
 class StudentFeesUI(models.AbstractModel):
     _inherit = "campus.student.portal"
+
+    def _checkout_providers(self, invoice, partner):
+        providers = self.env["payment.provider"].sudo()._get_compatible_providers(
+            invoice.company_id.id, partner.id, invoice.amount_residual, currency_id=invoice.currency_id.id
+        ).filtered("is_published")
+        methods = self.env["payment.method"].sudo()._get_compatible_payment_methods(
+            providers.ids, partner.id, currency_id=invoice.currency_id.id
+        )
+        return providers.filtered(lambda provider: bool(provider.payment_method_ids & methods))
+
+    def _checkout_pending(self, transactions):
+        recent = fields.Datetime.now() - timedelta(minutes=15)
+        return transactions.filtered(lambda tx: tx.state in ("pending", "authorized")
+                                     or tx.state == "done" and not tx.is_post_processed
+                                     or tx.state == "draft" and tx.create_date >= recent)
+
+    def _semester_payments(self):
+        student = self._identity()
+        invoices = self._invoices(student)
+        assessments = self.env["op.student.fees.details"].sudo().search([
+            ("invoice_id", "in", invoices.ids), ("student_id", "=", student.id), ("company_id", "=", student.company_id.id),
+        ])
+        old_terms = {item.invoice_id.id: item.fees_line_id.fees_id.campus_term_id for item in assessments
+                     if item.fees_line_id.fees_id.campus_term_id}
+        transactions = self.env["payment.transaction"].sudo().search([
+            ("invoice_ids", "in", invoices.ids), ("company_id", "=", student.company_id.id),
+        ], order="create_date desc, id desc")
+        attempts_by_invoice = {}
+        for transaction in transactions:
+            for invoice_id in transaction.invoice_ids.ids:
+                attempts_by_invoice.setdefault(invoice_id, []).append(transaction.id)
+        groups = {}
+        today = fields.Date.context_today(self)
+        for invoice in invoices:
+            term = invoice.campus_fee_term_id or old_terms.get(invoice.id)
+            year = invoice.campus_year_id or (term and term.academic_year_id)
+            key = (year.id if year else 0, term.id if term else 0, invoice.currency_id.id)
+            group = groups.setdefault(key, {"year": year.name if year else "Academic year not assigned",
+                "semester": term.name if term else "Fees without a semester", "currency": invoice.currency_id,
+                "assessed": 0, "settled": 0, "due": 0, "rows": []})
+            attempts = transactions.browse(attempts_by_invoice.get(invoice.id, []))
+            pending = bool(self._checkout_pending(attempts))
+            latest = attempts[:1]
+            due = invoice.amount_residual
+            overdue = bool(due and invoice.invoice_date_due and invoice.invoice_date_due < today)
+            group["assessed"] += invoice.amount_total
+            group["settled"] += invoice.amount_total - due
+            group["due"] += due
+            group["rows"].append({
+                "id": invoice.id, "name": invoice.name, "due_date": self._dates(invoice.invoice_date_due),
+                "balance": due, "paid": invoice.amount_total - due,
+                "lines": [{"name": line.name, "total": line.price_total} for line in invoice.invoice_line_ids.filtered(
+                    lambda line: line.display_type == "product")],
+                "checkout": not pending and due > 0 and invoice._has_to_be_paid()
+                    and bool(self._checkout_providers(invoice, student.partner_id)),
+                "status": "Confirming payment" if pending else "Paid" if due <= 0 else "Overdue" if overdue else "Amount due",
+                "last_attempt": {"cancel": "Cancelled", "error": "Unsuccessful"}.get(latest.state) if latest else False,
+            })
+        return list(groups.values())
 
     @api.model
     def _fee_ui_projection(self, fees):

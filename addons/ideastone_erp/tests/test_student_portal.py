@@ -317,6 +317,7 @@ class TestStudentPortal(OwnerMVPFixture, TransactionCase):
         data = self.portal.snapshot()
         self.assertEqual(data["fees"]["assessed"], 500)
         self.assertEqual(data["fees"]["paid"], 300)
+
         self.assertEqual(data["fees"]["due"], 200)
         self.assertEqual(len(data["fees"]["payments"]), 1)
         self.assertEqual(data["fee_ui"]["status"], "Partially paid")
@@ -337,6 +338,22 @@ class TestStudentPortal(OwnerMVPFixture, TransactionCase):
         self.assertEqual(corrected["fee_ui"]["posted_total"], 0)
         self.assertEqual(corrected["fee_ui"]["posted_count"], 0)
         self.assertEqual(corrected["fee_ui"]["payments"][0]["status"], "Reversed")
+
+    def test_semester_payments_use_posted_owned_balances_and_fee_lines(self):
+        fee = self.fee(self.student)
+        fee.get_invoice()
+        fee.invoice_id.campus_fee_term_id = self.term
+        self.assertFalse(self.portal._semester_payments())
+        fee.action_campus_post()
+        self.payment(fee.invoice_id, 300)
+        legacy = self.fee(self.student, 250)
+        legacy.action_campus_post()
+        self.fee(self.other, 900).action_campus_post()
+        periods = {row["semester"]: row for row in self.portal._semester_payments()}
+        current = periods[self.term.name]
+        self.assertEqual((current["assessed"], current["settled"], current["due"]), (500, 300, 200))
+        self.assertEqual(current["rows"][0]["lines"], [{"name": self.product.name, "total": 500}])
+        self.assertEqual(periods["Fees without a semester"]["due"], 250)
 
     def test_notice_audience_and_durable_acknowledgement(self):
         model = self.env["campus.circular"].with_user(self.owner)

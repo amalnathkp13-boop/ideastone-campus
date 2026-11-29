@@ -154,7 +154,7 @@ class StudentFee(models.Model):
                 "move_type": "out_invoice", "partner_id": rec.student_id.partner_id.id, "company_id": rec.company_id.id,
                 "invoice_date": fields.Date.context_today(rec), "invoice_date_due": rec.date,
                 "campus_student_id": rec.student_id.id, "campus_year_id": rec.campus_year_id.id,
-                "campus_course_id": rec.course_id.id,
+                "campus_course_id": rec.course_id.id, "campus_fee_term_id": rec.fees_line_id.fees_id.campus_term_id.id,
                 "invoice_line_ids": [(0, 0, {"product_id": rec.product_id.id, "name": rec.product_id.name,
                     "quantity": 1, "price_unit": rec.amount, "discount": rec.campus_concession * 100 / rec.amount if rec.amount else 0})],
             })
@@ -190,22 +190,27 @@ class FeeInvoice(models.Model):
     campus_student_id = fields.Many2one("op.student", ondelete="restrict", index=True)
     campus_course_id = fields.Many2one("op.course", ondelete="restrict", index=True)
     campus_year_id = fields.Many2one("op.academic.year", ondelete="restrict", index=True)
+    campus_fee_term_id = fields.Many2one("op.academic.term", string="Fee semester", ondelete="restrict")
 
     def write(self, vals):
         posted = self.filtered(lambda r: r.campus_student_id and r.state == "posted")
-        if posted and ({"invoice_line_ids", "line_ids", "partner_id", "currency_id", "company_id", "campus_student_id", "campus_year_id", "campus_course_id", "invoice_date", "invoice_date_due", "date", "move_type", "journal_id", "invoice_payment_term_id", "fiscal_position_id"}.intersection(vals) or vals.get("state") == "draft"):
+        if posted and ({"invoice_line_ids", "line_ids", "partner_id", "currency_id", "company_id", "campus_student_id", "campus_year_id", "campus_course_id", "campus_fee_term_id", "invoice_date", "invoice_date_due", "date", "move_type", "journal_id", "invoice_payment_term_id", "fiscal_position_id"}.intersection(vals) or vals.get("state") == "draft"):
             raise ValidationError(_("Posted college invoices are retained unchanged. Use a credit note or reversal for corrections."))
         if vals.get("state") == "draft" and self.filtered(lambda r: r.payment_id.campus_receipt_number):
             raise ValidationError(_("A college receipt journal entry must be reversed, never reset to draft."))
         return super().write(vals)
 
-    @api.constrains("campus_student_id", "campus_year_id", "campus_course_id", "company_id", "currency_id")
+    @api.constrains("campus_student_id", "campus_year_id", "campus_course_id", "campus_fee_term_id", "company_id", "currency_id")
     def _check_college_invoice_scope(self):
         for rec in self.filtered("campus_student_id"):
             if any(r.company_id and r.company_id != rec.company_id for r in (rec.campus_student_id | self.env["op.student"])):
                 raise ValidationError(_("Invoice and student must belong to the same college."))
             if rec.currency_id != rec.company_id.currency_id:
                 raise ValidationError(_("College MVP invoices use the college currency."))
+            term = rec.campus_fee_term_id
+            if term and (term.academic_year_id != rec.campus_year_id or term.company_id != rec.company_id
+                         or (term.campus_course_id and term.campus_course_id != rec.campus_course_id)):
+                raise ValidationError(_("The fee semester must match the invoice's college, academic year and programme."))
 
     def unlink(self):
         if self.filtered("campus_student_id"):
@@ -378,6 +383,21 @@ class FeePayment(models.Model):
         if self.filtered("campus_receipt_number"):
             raise ValidationError(_("Receipts must be retained, including reversed payments."))
         return super().unlink()
+
+
+class OnlineFeePayment(models.Model):
+    _inherit = "payment.transaction"
+
+    def _create_payment(self, **extra_create_values):
+        payment = super()._create_payment(**extra_create_values)
+        invoice = self.invoice_ids
+        if (len(invoice) == 1 and invoice.campus_student_id and payment.company_id == invoice.company_id
+                and payment.payment_type == "inbound" and invoice in payment.reconciled_invoice_ids):
+            code = self.payment_method_id.code
+            if code not in {"card", "upi"}:
+                code = "bank" if code in {"bank_transfer", "wire_transfer"} else "other"
+            payment._campus_issue_receipt(invoice, code, self.reference)
+        return payment
 
 
 class FeeCollectionJournal(models.Model):

@@ -6,6 +6,7 @@ from markupsafe import Markup
 from odoo.addons.ideastone_campus.currency_display import format_amount
 from odoo.exceptions import AccessError, UserError
 from odoo.http import content_disposition, request
+from odoo.tools.misc import format_amount as format_invoice_amount
 
 from odoo import fields, http
 
@@ -49,6 +50,8 @@ class StudentWorkspace(CampusPortal):
                 data["academic_records"] = service._academic_records(data)
             if section == "help":
                 data["help_ui"]["questionnaires"] = service._student_questionnaires()
+            if section == "fees":
+                data["semester_payments"] = service._semester_payments()
             if section == "exams":
                 data["exam_applications"] = service._exam_application_data(kw.get("enrolment"))
                 data["exam_certificates"] = service._issued_certificates("exam")
@@ -61,6 +64,7 @@ class StudentWorkspace(CampusPortal):
         filters = data["filters"] if data else {}
         suffix = "?" + urlencode(filters) if filters else ""
         company = service._identity().company_id if data else request.env.company
+        amount_formatter = format_invoice_amount if section == "fees" else format_amount
 
         def student_url_for(page):
             if page == "timetable" and section != "timetable" and filters.get("enrolment"):
@@ -69,12 +73,30 @@ class StudentWorkspace(CampusPortal):
         response = request.render("ideastone_erp.student_workspace", {
             "portal_data": data, "portal_error": error, "section": section,
             "placement_data": placements,
+            "checkout_unavailable": section == "fees" and kw.get("checkout") == "unavailable",
+            "fee_currency_symbol": company.currency_id.symbol,
             "saved": bool(kw.get("saved")), "form_error": str(kw.get("form_error") or "")[:500],
             "student_url_for": student_url_for,
-            "money": lambda amount: format_amount(request.env, amount, company.currency_id),
+            "money": lambda amount, currency=None: amount_formatter(request.env, amount, currency or company.currency_id),
             "notice_body": lambda text: Markup(text), "enrolment_value": kw.get("enrolment", ""),
         }, status=status)
         return self._private(response)
+
+    @http.route("/my/campus/student/fees/checkout/<int:invoice_id>", type="http",
+                auth="user", website=True, methods=["GET"])
+    def student_fee_checkout(self, invoice_id):
+        service = request.env["campus.student.portal"]
+        try:
+            student = service._identity()
+            invoice = service._invoices(student).filtered(lambda item: item.id == invoice_id)
+        except AccessError:
+            return request.not_found()
+        if not invoice:
+            return request.not_found()
+        if (not invoice._has_to_be_paid() or service._checkout_pending(invoice.transaction_ids)
+                or not service._checkout_providers(invoice, student.partner_id)):
+            return self._private(request.redirect("/my/campus/student/fees?checkout=unavailable#student_semester_payments"))
+        return self._private(request.redirect(invoice.get_portal_url()))
 
     @http.route("/my/campus/student/action", type="http", auth="user", website=True, methods=["POST"], csrf=True)
     def student_action(self, operation="", return_to="dashboard", **kw):
@@ -130,6 +152,8 @@ class StudentWorkspace(CampusPortal):
 
     @http.route("/my/campus/student/download/<string:kind>/<int:record_id>", type="http", auth="user", methods=["GET"])
     def student_download(self, kind, record_id, **kw):
+        if kind == "receipt":
+            request.update_context(campus_record_currency=True)
         try:
             data, name, mimetype = request.env["campus.student.portal"]._download(kind, record_id)
         except (AccessError, UserError):
