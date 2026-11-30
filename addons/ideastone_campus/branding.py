@@ -105,16 +105,35 @@ def _rename_library_samples(env):
             faculty.campus_staff_code = "CAMPUS-F-042"
 
 
+def _is_sample(company):
+    """Only demonstration and preview colleges may lose a legacy college name."""
+    name = (company.name or "").lower()
+    if company.name == DEMO_COMPANY or "preview" in name or "demo" in name:
+        return True
+    company.env.flush_all()
+    cr = company.env.cr
+    # ideastone_erp defines the flag and may not be loaded yet during this module's upgrade.
+    cr.execute("SELECT 1 FROM information_schema.columns WHERE table_name = 'res_company' AND column_name = 'campus_demo'")
+    if not cr.fetchone():
+        return False
+    cr.execute("SELECT campus_demo FROM res_company WHERE id = %s", [company.id])
+    row = cr.fetchone()
+    return bool(row and row[0])
+
+
 def apply_branding(env):
+    companies = env["res.company"].with_context(active_test=False, bin_size=False)
+    # A real college whose own name matches the legacy pattern keeps its name, logo and website.
+    protected = companies.search([]).filtered(
+        lambda company: LEGACY_NAME.search(company.name or "") and not _is_sample(company))
     config = env["ir.config_parameter"].sudo()
     title = config.get_param("web.window_title") or ""
-    if not title or title == "Ideastone Campus" or LEGACY_NAME.search(title):
+    if not title or title == "Ideastone Campus" or (LEGACY_NAME.search(title) and not protected):
         config.set_param("web.window_title", TITLE)
 
     logo = _asset("ideastone-logo.png")
-    companies = env["res.company"].with_context(active_test=False, bin_size=False)
     project_companies = companies.browse()
-    for company in companies.search([]):
+    for company in companies.search([]) - protected:
         old_name = company.name
         name = LEGACY_NAME.sub("Ideastone", old_name)
         project_default = old_name == DEMO_COMPANY or name != old_name
@@ -137,6 +156,8 @@ def apply_branding(env):
     if "website" in env:
         favicon = _asset("icons/favicon.ico")
         for website in env["website"].with_context(bin_size=False).search([]):
+            if website.company_id in protected:
+                continue
             values = {}
             name = LEGACY_NAME.sub("Ideastone", website.name)
             project_default = name != website.name or website.company_id in project_companies
