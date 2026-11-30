@@ -4,7 +4,7 @@
       <p t-if="state.loading" class="task_loading" role="status">Loading your assigned responsibilities…</p>
       <div t-if="state.error" class="task_error" role="alert"><span t-esc="state.error"/><button t-on-click="load">Retry</button></div>
       <t t-if="d">
-        <header class="task_title"><div><p>VCET Campus <span>/</span> My Task List <span>/</span> <t t-esc="title"/></p><h1 t-esc="title"/><p class="task_subtitle">Select your teaching session, record attendance and review before submitting.</p></div><span class="task_workspace"><i class="fa fa-user-o"/> <t t-esc="d.user"/><small t-esc="d.is_hod ? 'HOD · Teaching responsibilities' : 'Faculty Workspace'"/></span></header>
+        <header class="task_title"><div><p>Ideastone Campus <span>/</span> My Task List <span>/</span> <t t-esc="title"/></p><h1 t-esc="title"/><p class="task_subtitle">Select your teaching session, record attendance and review before submitting.</p></div><span class="task_workspace"><i class="fa fa-user-o"/> <t t-esc="d.user"/><small t-esc="d.is_hod ? 'HOD · Teaching responsibilities' : 'Faculty Workspace'"/></span></header>
 
           <section class="task_card task_intro"><div><small>MY TEACHING RESPONSIBILITIES</small><h2>Select an assigned teaching hour, then record attendance</h2><p>Choose subject → mark exceptions → validate and submit.</p></div><span class="task_status present" t-esc="d.can_save ? 'Can mark assigned session' : d.sheet_state === 'done' ? 'Submitted · Locked' : 'View assigned sessions'"/></section>
           <nav class="task_card task_stages" aria-label="Attendance workflow steps"><button t-foreach="[{id: 1, name: 'Select Class &amp; Hour', note: 'Schedule preselected'}, {id: 2, name: 'Mark Attendance', note: 'Mark all, then exceptions'}, {id: 3, name: 'Review &amp; Submit', note: 'Validate before confirming'}]" t-as="stage" t-key="stage.id" t-att-class="{active: state.step === stage.id, done: state.step &gt; stage.id}" t-on-click="() => this.setStep(stage.id)"><b t-esc="stage.id"/><span><strong t-esc="stage.name"/><small t-esc="stage.note"/></span></button></nav>
@@ -207,7 +207,7 @@
             <button class="btn" type="button" t-on-click="reviewShortages">Review Shortages</button>
           </div>
         </section>
-        <p class="footer-note">VCET Faculty Workspace · <t t-esc="d.demo ? 'Sample college records' : 'Saved campus records'"/></p>
+        <p class="footer-note">Ideastone Faculty Workspace · <t t-esc="d.demo ? 'Sample college records' : 'Saved campus records'"/></p>
         <dialog class="drawer mentor-drawer" aria-label="Student Performance" t-ref="mentorDialog"
                 t-on-close="() => this.state.profile = null" t-on-keydown="mentorDrawerKey">
           <t t-if="state.profile">

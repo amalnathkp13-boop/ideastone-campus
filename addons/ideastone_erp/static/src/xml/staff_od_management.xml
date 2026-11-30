@@ -41,7 +41,7 @@
               <section class="od-panel od-pending"><div class="od-panel-head"><h2><i class="fa fa-calendar" aria-hidden="true"/> Pending Actions &amp; Dates</h2><button type="button" class="od-text-btn" t-if="pendingRows.length" t-on-click="() => this.state.pendingAll = !this.state.pendingAll" t-att-aria-expanded="state.pendingAll"><t t-esc="state.pendingAll ? 'Show Less' : 'View All'"/></button></div><div><article t-foreach="pendingActions" t-as="pendingItem" t-key="pendingItem.id" class="od-pending-row"><span class="od-pending-date"><t t-esc="datePart(pendingItem.date_from, 'day')"/><small t-esc="datePart(pendingItem.date_from, 'month')"/></span><div class="od-pending-copy"><button type="button" class="od-text-btn" t-on-click="() => this.openMentorRequest(pendingItem)"><t t-esc="pendingItem.reference"/> · <t t-esc="pendingItem.student"/></button><span><t t-esc="pendingItem.name"/> · Awaiting mentor review</span></div><span t-att-class="'status ' + dueStatus(pendingItem).tone" t-esc="dueStatus(pendingItem).label"/></article><p t-if="!pendingRows.length" class="od-empty">No pending actions for this class.</p></div><p class="od-pending-footer"><t t-esc="pendingRows.length"/> request(s) require mentor review.<t t-if="pendingRows.length"> Next event: <t t-esc="formatDate(pendingRows[0].date_from)"/>.</t></p></section>
             </div>
           </div>
-          <footer class="od-footer">VCET Campus ERP · Faculty workspace · OD Management</footer>
+          <footer class="od-footer">Ideastone Campus ERP · Faculty workspace · OD Management</footer>
         </div>
       </t>
 

@@ -6,6 +6,17 @@ from odoo.tools.misc import format_amount as original_format_amount
 
 @tagged("post_install", "-at_install")
 class TestCurrencyDisplay(TransactionCase):
+    def test_fee_checkout_uses_record_currency(self):
+        usd = self.env.ref("base.USD").with_context(campus_record_currency=True)
+        self.assertEqual(usd.format(1500), original_format_amount(usd.env, 1500, usd))
+        self.assertEqual(usd.env["ir.http"].get_currencies()[usd.id]["symbol"], "$")
+        formatted = usd.env["ir.qweb.field.monetary"].value_to_html(1500, {"display_currency": usd})
+        self.assertIn("$", formatted)
+        self.assertNotIn("₹", formatted)
+        tax = usd.env["account.tax"]
+        untaxed = tax._convert_to_tax_base_line_dict(None, currency=usd, price_unit=1500, quantity=1)
+        self.assertIn("$", tax._prepare_tax_totals([untaxed], usd)["formatted_amount_total"])
+
     def test_shared_native_and_report_display_preserves_currency_and_numbers(self):
         usd = self.env.ref("base.USD")
         source = usd.read(["name", "symbol", "rounding", "position", "rate"])[0]

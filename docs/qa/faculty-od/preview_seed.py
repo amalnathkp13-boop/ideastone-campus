@@ -11,7 +11,7 @@ from odoo.tests import new_test_user
 from odoo import fields
 
 assert env.cr.dbname == 'campus_faculty_od_preview', 'Isolated OD preview database required'
-company = env['res.company'].create({'name': 'VCET · OD Preview', 'currency_id': env.ref('base.INR').id})
+company = env['res.company'].create({'name': 'Ideastone · OD Preview', 'currency_id': env.ref('base.INR').id})
 env = env(context=dict(env.context, allowed_company_ids=[company.id], tz='Asia/Kolkata', no_reset_password=True,
                        mail_create_nosubscribe=True, mail_notrack=True, tracking_disable=True))
 today = fields.Date.context_today(env['res.users'].with_context(tz='Asia/Kolkata'))

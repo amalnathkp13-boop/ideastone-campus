@@ -1,8 +1,8 @@
 // Local enhancements for the published student notice and calendar content.
 (() => {
     const view = () => document.querySelector('.notices_view');
-    const pages = {'#student_notices_overview':'overview', '#student_notice_list':'notices', '#student_college_events':'events', '#student_academic_calendar':'calendar'};
-    const labels = {overview:'Notices & Calendar', notices:'Notices & Circulars', events:'College Events', calendar:'Academic Calendar'};
+    const pages = {'#student_notices_overview':'overview', '#student_notice_list':'notices', '#student_college_events':'events', '#student_academic_calendar':'calendar', '#student_holidays':'holidays'};
+    const labels = {overview:'Notices & Calendar', notices:'Notices & Circulars', events:'College Events', calendar:'Academic Calendar', holidays:'Holidays'};
     const isoDay = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
     function showPage() {
         const root = view();

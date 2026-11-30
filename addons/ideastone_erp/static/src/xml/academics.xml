@@ -6,7 +6,7 @@
         <div t-if="state.error" class="academic-error" role="alert"><span t-esc="state.error"/><button type="button" class="refresh" t-on-click="load">Retry</button></div>
         <t t-if="d">
           <div class="campus_page_header">
-            <div class="breadcrumb-row campus_page_context"><div class="breadcrumb campus_page_trail">VCET Campus / <strong t-esc="moduleTitle"/><t t-if="view !== 'overview'"> / <strong t-esc="title"/></t></div><div class="owner"><t t-esc="d.today"/> · <strong t-esc="workspaceRole"/></div></div>
+            <div class="breadcrumb-row campus_page_context"><div class="breadcrumb campus_page_trail">Ideastone Campus / <strong t-esc="moduleTitle"/><t t-if="view !== 'overview'"> / <strong t-esc="title"/></t></div><div class="owner"><t t-esc="d.today"/> · <strong t-esc="workspaceRole"/></div></div>
             <div class="page-head campus_page_heading_parts"><div class="campus_page_title"><h1 t-esc="title"/><p class="subtitle" t-esc="subtitle"/></div>
               <button t-if="view === 'overview'" type="button" class="refresh campus_page_actions" t-on-click="load" t-att-disabled="state.loading">⟳ &#160;Refresh</button>
               <div t-else="" class="years-actions campus_page_actions"><button type="button" class="filter-icon" aria-label="Show filters" title="Filters" t-att-aria-expanded="state.filtersOpen ? 'true' : 'false'" t-on-click="() => state.filtersOpen = !state.filtersOpen"><t t-call="ideastone_erp.AcademicFilterIcon"/></button><button t-if="d.can_edit &amp;&amp; d.create[view]" type="button" class="primary-btn" t-on-click="() => this.open()">＋ <t t-esc="addLabel"/></button><button type="button" class="academic-reload" aria-label="Refresh academic records" title="Refresh records" t-on-click="load" t-att-disabled="state.loading">⟳</button></div>
@@ -24,7 +24,7 @@
             <t t-elif="view === 'sections'"><t t-call="ideastone_erp.AcademicSections"/></t>
             <t t-elif="view === 'curriculum'"><t t-call="ideastone_erp.AcademicCurriculum"/></t>
           </t>
-          <div class="footer-note">VCET Campus ERP · <t t-esc="workspaceRole"/> workspace · Powered by Ideastone</div>
+          <div class="footer-note">Ideastone Campus ERP · <t t-esc="workspaceRole"/> workspace · Powered by Ideastone</div>
         </t>
       </div>
     </main>

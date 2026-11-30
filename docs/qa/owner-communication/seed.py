@@ -10,7 +10,7 @@ from odoo.tests import new_test_user
 assert env.cr.dbname == "campus_owner_communication_preview"  # noqa: F821
 password = os.environ["OWNER_COMMUNICATION_PREVIEW_PASSWORD"]
 company = env["res.company"].browse(13)  # noqa: F821
-assert company.exists() and company.name == "VCET Question Paper Preview College"
+assert company.exists() and company.name == "Ideastone Question Paper Preview College"
 env = env(context=dict(env.context, allowed_company_ids=[company.id], no_reset_password=True, mail_create_nosubscribe=True, mail_notrack=True))  # noqa: F821
 owner = env["res.users"].search([("login", "=", "owner.communication.preview@example.test")], limit=1)
 if not owner:

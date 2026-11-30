@@ -87,7 +87,7 @@ Final validation on 2 November 2026:
 - Desktop (1440px), tablet (768px), phone (390px) and small phone (320px) were
   checked. The page fits the viewport; wide registers scroll inside their panels.
 
-Screenshots are in `proof/`. The preview uses synthetic data in its own database;
+The preview uses synthetic data in its own database;
 the existing ERP database was not upgraded or reseeded. No PR was created.
 
 Finance currency follow-up: Principal Finance oversight now returns `INR` / `₹`
@@ -96,4 +96,3 @@ currency are retained. A regression test using a USD college verifies the
 Principal override, unchanged Owner currency and equal financial totals; it
 passed with zero failures/errors. Browser checks confirmed no dollar symbols on
 Financial overview, Invoices & dues or Overdue follow-up after reloading.
-`proof/principal-finance-rupees.jpg` records the local preview.

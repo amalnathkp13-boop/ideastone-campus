@@ -10,9 +10,9 @@ from odoo import fields
 
 assert env.cr.dbname == "principal_staff_preview"
 samples = json.load(open("/tmp/principal-staff-sample.json", encoding="utf-8-sig"))
-company = env["res.company"].search([("name", "=", "VCET Principal Staff Preview")], limit=1)
+company = env["res.company"].search([("name", "=", "Ideastone Principal Staff Preview")], limit=1)
 if not company:
-    company = env["res.company"].create({"name": "VCET Principal Staff Preview", "campus_demo": True,
+    company = env["res.company"].create({"name": "Ideastone Principal Staff Preview", "campus_demo": True,
         "currency_id": env.ref("base.INR").id})
 env = env(context=dict(env.context, allowed_company_ids=[company.id], tz="Asia/Kolkata", no_reset_password=True,
                        mail_create_nosubscribe=True, mail_notrack=True))

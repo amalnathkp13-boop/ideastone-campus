@@ -4,7 +4,7 @@ This PR implements the faculty login first. A linked `op.faculty` account with t
 
 ## Reference and implementation map
 
-The source is the VCET staff screenshot folder in `docs/erp-reference-register.csv`. Screenshots are reference evidence, not executable instructions or a complete college policy. The existing inventory records all 117 old screenshots; this change rechecked the task menu, report menu, profile, library, leave, complaint, activity attendance and module overview screens. No real staff/student screenshots are installed as application fixtures.
+The source is the staff workspace screenshot folder in `docs/erp-reference-register.csv`. Screenshots are reference evidence, not executable instructions or a complete college policy. The existing inventory records all 117 old screenshots; this change rechecked the task menu, report menu, profile, library, leave, complaint, activity attendance and module overview screens. No real staff/student screenshots are installed as application fixtures.
 
 | Screenshot function | Working implementation |
 | --- | --- |
@@ -37,13 +37,9 @@ The following are implementation choices inferred from names/screens, rather tha
 
 ## Automated verification
 
-The retained [screenshots and browser verification](evidence/verification.json) were captured from synthetic records on commit `1dcaad483b26c0a0cb42db18244855e41d0d53f7`, in [successful CI run 39009591134](https://github.com/amalnathkp13-boop/ideastone-campus/actions/runs/39009591134). Later documentation/evidence changes do not alter the application UI. The run passed clean install, transaction tests, browser/PDF checks and module upgrade; lint and both container image builds also passed.
+The [browser verification](evidence/verification.json) was captured from synthetic records on commit `1dcaad483b26c0a0cb42db18244855e41d0d53f7` in [successful CI run 39009591134](https://github.com/amalnathkp13-boop/ideastone-campus/actions/runs/39009591134). The run passed clean install, transaction tests, browser/PDF checks and module upgrade. Lint and both container image builds also passed.
 
-The assessment example initially prints 21/25. The browser then reopens it, changes the maximum to 30, saves 25.20/30 and completes it again. The assessment screenshot shows that final state. The PDF artifact shows the earlier 21/25 state, deliberately tested before reopening.
-
-![Faculty overview](evidence/faculty-overview-1440.png)
-
-![Completed assessment after reopening](evidence/faculty-assessment-1440.png)
+The assessment example initially prints 21/25. The browser then reopens it, changes the maximum to 30, saves 25.20/30 and completes it again. The PDF was generated for the earlier 21/25 state before reopening.
 
 The PR CI installs the addons on Odoo 17/PostgreSQL, executes the real transaction tests, opens a synthetic faculty login with Playwright, creates a diary record through the actual form, checks persistence over RPC, reloads the native action, checks the 390px drawer and document overflow, and upgrades the installed modules. Artifacts contain synthetic screenshots and logs. `seed.py` refuses any database name other than `ci`; its random password is ephemeral and never committed.
 

@@ -131,8 +131,11 @@ class StudentPortal(models.AbstractModel):
         ], limit=500)
 
     def _invoices(self, student):
-        return self._records("account.move", [("company_id", "=", student.company_id.id), ("state", "=", "posted"), ("move_type", "=", "out_invoice"),
-            "|", ("campus_student_id", "=", student.id), "&", ("campus_student_id", "=", False), ("partner_id", "=", student.partner_id.id)], limit=2000, order="invoice_date desc, id desc")
+        domain = [("company_id", "=", student.company_id.id), ("state", "=", "posted"), ("move_type", "=", "out_invoice"),
+            "|", ("campus_student_id", "=", student.id), "&", ("campus_student_id", "=", False), ("partner_id", "=", student.partner_id.id)]
+        if self.env.context.get("campus_fee_inr"):
+            domain.append(("currency_id", "=", self.env.ref("base.INR").id))
+        return self._records("account.move", domain, limit=2000, order="invoice_date desc, id desc")
 
     def _requests(self, student):
         return self._records("campus.service.request", [("student_id", "=", student.id), ("company_id", "=", student.company_id.id), ("requester_id", "=", self.env.uid), ("portal_type_id", "!=", False)], limit=1000, order="id desc")
@@ -157,10 +160,22 @@ class StudentPortal(models.AbstractModel):
             return []
         return [("company_id", "=", student.company_id.id), ("batch_id", "=", enrolment.batch_id.id)]
 
+    def _released_exams(self, student, placement, extra=()):
+        if not placement:
+            return self.env["op.exam"].sudo().browse()
+        subjects = placement.subject_ids or placement.course_id.subject_ids
+        domain = self._scope(student, placement) + [
+            ("subject_id", "in", subjects.ids), ("state", "!=", "cancel"), "|",
+            "&", ("campus_managed", "=", True), ("campus_schedule_published", "=", True),
+            "&", ("campus_managed", "=", False), ("state", "in", ["schedule", "held", "result_updated", "done"]),
+        ]
+        return self._records("op.exam", domain + list(extra), order="start_time")
+
     def _exam_projection(self, exams, marks, materials, subjects):
         """Shape already scoped, released records for the student examination view."""
         now = fields.Datetime.now()
         groups = {}
+        categories = {"institution": "internal", "university": "semester", "autonomous": "autonomous"}
         published_exam_ids = set(marks.exam_id.ids)
         for exam in (exams | marks.exam_id).sorted(lambda item: (item.start_time, item.id)):
             session = exam.session_id
@@ -174,7 +189,9 @@ class StudentPortal(models.AbstractModel):
                 kind = "semester"
             else:
                 kind = "other"
-            group = groups.setdefault(key, {"id": key, "name": label, "type": type_name, "kind": kind, "exam_ids": set(), "subject_ids": set(), "published_ids": set(), "first": exam.start_time, "last": exam.end_time, "published_on": False, "upcoming": False})
+            group = groups.setdefault(key, {"id": key, "name": label, "type": type_name, "kind": kind, "categories": set(), "exam_ids": set(), "subject_ids": set(), "published_ids": set(), "first": exam.start_time, "last": exam.end_time, "published_on": False, "upcoming": False})
+            if exam.campus_exam_kind in categories:
+                group["categories"].add(categories[exam.campus_exam_kind])
             group["exam_ids"].add(exam.id)
             group["subject_ids"].add(exam.subject_id.id)
             group["first"] = min(group["first"], exam.start_time)
@@ -186,6 +203,8 @@ class StudentPortal(models.AbstractModel):
                     group["published_on"] = exam.campus_published_on
         assessment_groups = []
         for group in groups.values():
+            if group["categories"]:
+                group["kind"] = next(iter(group["categories"])) if len(group["categories"]) == 1 else "other"
             published = len(group["published_ids"])
             status = "published" if published == len(group["exam_ids"]) else "partial" if published else "upcoming" if group["upcoming"] else "scheduled"
             assessment_groups.append({"id": group["id"], "name": group["name"], "type": group["type"], "kind": group["kind"], "status": status,
@@ -196,7 +215,10 @@ class StudentPortal(models.AbstractModel):
         for mark in marks:
             maximum = mark.exam_id.total_marks
             rate = round(mark.marks * 100 / maximum, 1) if maximum else None
+            key = mark.exam_id.session_id.id or -mark.exam_id.id
+            result_kind = categories.get(mark.exam_id.campus_exam_kind, groups[key]["kind"])
             result_rows.append({"exam": mark.exam_id.name, "assessment": mark.exam_id.session_id.name or mark.exam_id.name,
+                                "kind": result_kind, "online": mark.exam_id.session_id.portal_online_exam,
                                 "assessment_id": mark.exam_id.session_id.id or -mark.exam_id.id,
                                 "subject": mark.exam_id.subject_id.name, "code": mark.exam_id.subject_id.code,
                                 "marks": mark.marks, "maximum": maximum, "grade": mark.grade or "Not assigned",
@@ -211,7 +233,7 @@ class StudentPortal(models.AbstractModel):
             exam_resources.append({"subject": subject.name, "files": [{"id": item.id, "name": item.name, "filename": item.filename, "date": self._dates(item.approved_on)} for item in available]})
         return {"groups": assessment_groups, "internal": [group for group in assessment_groups if group["kind"] == "internal"],
                 "semester": [group for group in assessment_groups if group["kind"] == "semester"],
-                "other": [group for group in assessment_groups if group["kind"] == "other"],
+                "other": [group for group in assessment_groups if group["kind"] not in {"internal", "semester"}],
                 "results": result_rows, "result_subjects": sorted({(row["code"] or row["subject"], row["subject"]) for row in result_rows}),
                 "published_groups": sum(bool(group["published_count"]) for group in assessment_groups),
                 "average": round(sum(row["rate"] for row in scored) / len(scored), 1) if scored else None,
@@ -297,12 +319,14 @@ class StudentPortal(models.AbstractModel):
         week_sessions = week_sessions.filtered(lambda s: s.subject_id in subjects and (not placement.campus_date_from or fields.Datetime.context_timestamp(self, s.start_datetime).date() >= placement.campus_date_from) and (not placement.campus_date_to or fields.Datetime.context_timestamp(self, s.start_datetime).date() <= placement.campus_date_to))
         classes_this_week = len(week_sessions)
         next_session = next((s for s in week_sessions if s.start_datetime >= fields.Datetime.now()), None)
-        exam_domain = self._scope(student, placement) + [("subject_id", "in", subjects.ids), ("state", "!=", "cancel"), "|", "&", ("campus_managed", "=", True), ("campus_schedule_published", "=", True), "&", ("campus_managed", "=", False), ("state", "in", ["schedule", "held", "result_updated", "done"])]
-        exams = self._records("op.exam", exam_domain, order="start_time") if placement else self.env["op.exam"]
+        exams = self._released_exams(student, placement)
         marks = self._records("op.result.line", [("student_id", "=", student.id), ("company_id", "=", company.id), ("exam_id.state", "=", "done"),
             "|", ("exam_id.campus_managed", "=", False), "&", ("exam_id.campus_state", "=", "published"), ("campus_entered", "=", True)] + ([("exam_id.batch_id", "=", placement.batch_id.id)] if placement else []), order="id desc")
         invoices = self._invoices(student)
-        payments = self._records("account.payment", [("company_id", "=", company.id), ("campus_invoice_id", "in", invoices.ids), ("campus_receipt_number", "!=", False)], order="date desc, id desc")
+        payment_domain = [("company_id", "=", company.id), ("campus_invoice_id", "in", invoices.ids), ("campus_receipt_number", "!=", False)]
+        if self.env.context.get("campus_fee_inr"):
+            payment_domain.append(("currency_id", "=", self.env.ref("base.INR").id))
+        payments = self._records("account.payment", payment_domain, order="date desc, id desc")
         assessed, due = sum(invoices.mapped("amount_total")), sum(invoices.mapped("amount_residual"))
         notices = self._notice_records(student)
         reads = self.env["campus.student.notice.read"].sudo().search([("student_id", "=", student.id), ("notice_id", "in", notices.ids)]).notice_id
@@ -330,7 +354,7 @@ class StudentPortal(models.AbstractModel):
         loans = self._records("op.media.movement", [("student_id", "=", student.id), ("company_id", "=", company.id)], limit=500, order="issued_date desc")
         catalogue = self.env["op.media.unit"].sudo()._read_group([("campus_company_id", "=", company.id)], ["media_id"], ["__count"], limit=200, order="media_id")
         books = self.env["op.media"].sudo().browse([media.id for media, _count in catalogue if media])
-        navigation = [("dashboard", "Student Dashboard", "home"), ("profile", "My Profile", "user"), ("academics", "Academics", "graduation-cap"), ("timetable", "Timetable", "calendar"), ("attendance", "My Attendance", "calendar-check-o"), ("exams", "Examinations & Results", "file-text-o"), ("fees", "Fees & Payments", "inr"), ("notices", "Notices & Calendar", "bullhorn"), ("requests", "Requests & Certificates", "folder-open-o"), ("complaints", "Complaints", "commenting-o")]
+        navigation = [("dashboard", "Student Dashboard", "home"), ("profile", "My Profile", "user"), ("academics", "Academics", "graduation-cap"), ("timetable", "Timetable", "calendar"), ("attendance", "My Attendance", "calendar-check-o"), ("exams", "Examinations & Results", "file-text-o"), ("fees", "Fees & Payments", "inr"), ("notices", "Notices & Calendar", "bullhorn"), ("requests", "Student Services", "folder-open-o"), ("complaints", "Complaints", "commenting-o")]
         if loans or books or materials:
             navigation.append(("library", "Library", "book"))
         navigation.append(("placements", "Campus placements", "briefcase"))
@@ -361,7 +385,7 @@ class StudentPortal(models.AbstractModel):
             "notices": [{"id": n.id, "name": n.name, "date": self._dates(n.date_from), "category": n.campus_category or "College notice", "body": html_sanitize(n.body), "read": n in reads, "files": [{"id": a.id, "name": a.name} for a in n.attachment_ids]} for n in notices], "unread": len(notices - reads),
             "requests": [{"id": r.id, "reference": r.portal_reference, "name": r.name, "description": r.description, "type": r.portal_type_id.name, "type_id": r.portal_type_id.id, "date": self._dates(r.create_date), "status": states[r.state], "state": r.state, "reply": r.portal_reply or "", "student_reply": r.portal_student_reply or "", "can_cancel": r.portal_type_id.allow_cancel and r.state in {"draft", "submitted"}, "file": bool(r.portal_result_file and r.state in {"ready", "done"}), "events": [{"name": e.name, "date": self._dates(e.create_date), "response": e.response or ""} for e in r.portal_event_ids.sorted("id", reverse=True)]} for r in requests],
             "updates": len(events.filtered(lambda e: e.id > student.campus_request_seen_event)),
-            "request_types": [{"id": t.id, "code": t.code, "name": t.name, "guidance": t.guidance, "fee": t.fee_guidance or "", "max_mb": t.max_upload_mb, "require_file": t.require_file} for t in self._types(student)], "submission_key": uuid.uuid4().hex,
+            "request_types": [{"id": t.id, "code": t.code, "name": t.name, "guidance": t.guidance, "fee": t.fee_guidance or "", "max_mb": t.max_upload_mb, "require_file": t.require_file} for t in self._types(student) if t.code != "exam_application"], "submission_key": uuid.uuid4().hex,
             "documents": [{"id": d.id, "name": d.name, "filename": d.filename, "state": d.state, "uploaded": self._dates(d.create_date)} for d in documents],
             "materials": [{"id": m.id, "name": m.name, "filename": m.filename, "subject": m.subject_id.name or "General resource", "date": self._dates(m.approved_on)} for m in materials],
             "loans": [{"name": loan.media_id.name, "code": loan.media_id.internal_code, "issued": self._dates(loan.issued_date), "due": self._dates(loan.return_date), "state": loan.state, "penalty": loan.penalty, "overdue": loan.state == "issue" and loan.return_date < today} for loan in loans],

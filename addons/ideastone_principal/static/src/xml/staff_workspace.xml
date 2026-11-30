@@ -18,11 +18,11 @@
     <xpath expr="//header[hasclass('headingrow')]/span[hasclass('countpill')]" position="replace"><span class="countpill"><t t-esc="filteredRows.length"/> staff</span></xpath>
     <xpath expr="//td[@t-esc='person.department_code']" position="attributes"><attribute name="t-esc">person.department</attribute></xpath>
     <xpath expr="//div[hasclass('profile-actions')]" position="replace"/>
-    <xpath expr="//footer" position="replace"><footer class="foot">VCET Campus ERP · Principal workspace · Powered by Ideastone</footer></xpath>
+    <xpath expr="//footer" position="replace"><footer class="foot">Ideastone Campus ERP · Principal workspace · Powered by Ideastone</footer></xpath>
   </t>
   <t t-name="ideastone_principal.StaffWorkspace">
     <main class="campus_principal_staff"><div class="content">
-      <div class="crumbrow"><span>VCET Campus / Faculty &amp; Staff / <strong t-esc="view === 'payroll' ? 'Staff Attendance &amp; Payroll' : 'New staff applications'"/></span><span><t t-esc="state.data?.today"/> · <strong>Principal</strong></span></div>
+      <div class="crumbrow"><span>Ideastone Campus / Faculty &amp; Staff / <strong t-esc="view === 'payroll' ? 'Staff Attendance &amp; Payroll' : 'New staff applications'"/></span><span><t t-esc="state.data?.today"/> · <strong>Principal</strong></span></div>
       <p t-if="state.error" class="staff-error" role="alert"><t t-esc="state.error"/> <button class="btn" t-on-click="load">Retry</button></p>
       <p t-if="state.loading" role="status">Loading saved staff records…</p>
       <t t-if="state.data &amp;&amp; view === 'applications'">
@@ -50,7 +50,7 @@
         </section><div class="payroll-right"><section class="payroll-card"><h2 class="payroll-panel-title">Staff punching trend</h2><p class="payroll-muted">On-time vs late first punches across the week</p><div class="salary-chart" role="img" aria-label="Weekday late first punch counts"><div class="salary-bar-col" t-foreach="trend" t-as="point" t-key="point.day"><strong><t t-esc="point.late"/> late</strong><div class="salary-bar" t-att-class="{current:point.late === Math.max(...trend.map(p => p.late))}" t-att-style="'--bar-height:' + point.height + 'px'" t-att-title="point.label + ': ' + point.late + ' late, ' + point.on_time + ' on time'"/><small t-esc="point.label"/></div></div><p class="payroll-muted" t-esc="trendText"/></section>
           <section class="payroll-card"><h2 class="payroll-panel-title">Attendance signals</h2><div class="payroll-insights"><div class="payroll-insight"><span class="payroll-insight-icon">◷</span><div><b>Late arrival cluster</b><p>Review weekdays and departments with higher late-punch counts.</p></div></div><div class="payroll-insight tax"><span class="payroll-insight-icon">₹</span><div><b>Deduction review</b><p>Verify approved late permissions and attendance exceptions before finalizing deductions.</p></div></div><div class="payroll-insight info"><span class="payroll-insight-icon">↗</span><div><b>Repeated late punches</b><p><t t-esc="state.data.repeated"/> staff have 3+ late arrivals in the selected period. Apply campus attendance policy consistently.</p></div></div></div></section>
         </div></div>
-      </t><footer t-if="view === 'payroll'" class="foot">VCET Campus ERP · Principal workspace · Powered by Ideastone</footer>
+      </t><footer t-if="view === 'payroll'" class="foot">Ideastone Campus ERP · Principal workspace · Powered by Ideastone</footer>
     </div>
     <div t-if="state.modal" class="staff-overlay" t-on-click="closeOverlay"><section class="application-dialog" role="dialog" aria-modal="true" aria-labelledby="staff-dialog-title" t-ref="modal"><header><h2 id="staff-dialog-title" t-esc="state.modal === 'details' ? 'Application details' : decisionTitle"/><button class="btn" aria-label="Close application popup" t-on-click="close" t-att-disabled="state.busy">✕</button></header>
       <p t-if="state.modalError" role="alert" class="staff-error" t-esc="state.modalError"/>

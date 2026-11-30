@@ -62,7 +62,7 @@ def pdf(subject, code, level):
     page = canvas.Canvas(output, pagesize=(595, 842))
     page.setTitle('SAMPLE ONLY - ' + code + ' - ' + level)
     page.setFont('Helvetica-Bold', 15)
-    page.drawString(42, 790, 'VCET - SAMPLE QUESTION PAPER')
+    page.drawString(42, 790, 'IDEASTONE CAMPUS - SAMPLE QUESTION PAPER')
     page.setFont('Helvetica', 11)
     lines = [subject.name[:85], code + ' | ' + level.title() + ' set', 'Duration: 3 hours | Total: 100 marks', '',
         '1. Explain the fundamental principles from Units I and II. (20 marks)',

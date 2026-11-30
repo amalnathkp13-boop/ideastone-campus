@@ -3,7 +3,7 @@
 <main class="campus_transport_workspace" t-ref="transportWorkspace">
   <nav class="subnav" aria-label="Transport billing views"><span class="section">Transport billing</span><button t-foreach="screens" t-as="screen" t-key="screen.key" type="button" t-att-class="state.screen === screen.key ? 'active' : ''" t-att-aria-current="state.screen === screen.key ? 'page' : undefined" t-on-click="() => this.go(screen.key)" t-esc="screen.tab"/></nav>
   <div class="content">
-    <div class="crumb campus_page_trail">VCET Campus <span>/</span> Transport billing <span>/</span> <t t-esc="state.screen === 'overview' ? 'Overview' : config.tab"/></div>
+    <div class="crumb campus_page_trail">Ideastone Campus <span>/</span> Transport billing <span>/</span> <t t-esc="state.screen === 'overview' ? 'Overview' : config.tab"/></div>
     <div class="headingrow"><div><h1 t-esc="config.title"/><p t-esc="config.subtitle"/></div>
       <button t-if="state.screen === 'overview'" type="button" class="primary" t-on-click="() => this.go('routes')">＋ Manage fleet</button>
       <button t-elif="state.screen === 'routes'" type="button" class="primary" t-on-click="() => this.open('fleet')">＋ Add bus</button>
@@ -54,7 +54,7 @@
         <article t-if="state.screen === 'drivers'" class="panel spaced"><h2>Payroll control</h2><p class="sub">Suggested workflow for the accountant</p><div class="detailgrid"><div class="detail"><label>1 · Prepare</label><strong>Review attendance</strong></div><div class="detail"><label>2 · Approve</label><strong>Verify allowances</strong></div><div class="detail"><label>3 · Pay</label><strong>Record bank reference</strong></div></div></article>
       </t>
     </t>
-    <footer class="foot">VCET Campus ERP · Accountant workspace · Powered by Ideastone</footer>
+    <footer class="foot">Ideastone Campus ERP · Accountant workspace · Powered by Ideastone</footer>
   </div>
 </main>
 </t>

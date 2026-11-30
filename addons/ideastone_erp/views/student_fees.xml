@@ -1,16 +1,98 @@
 <odoo>
+  <record id="student_fee_invoice_semester" model="ir.ui.view">
+    <field name="name">account.move.student.fee.category</field>
+    <field name="model">account.move</field>
+    <field name="inherit_id" ref="account.view_move_form"/>
+    <field name="arch" type="xml">
+      <field name="invoice_date" position="after">
+        <field name="campus_student_id" invisible="move_type != 'out_invoice'"
+               readonly="state != 'draft'" domain="[('company_id', '=', company_id)]"
+               groups="ideastone_erp.group_mvp_accountant"/>
+        <field name="campus_course_id" invisible="not campus_student_id" readonly="state != 'draft'"
+               groups="ideastone_erp.group_mvp_accountant"/>
+        <field name="campus_year_id" invisible="not campus_student_id" readonly="state != 'draft'"
+               groups="ideastone_erp.group_mvp_accountant"/>
+        <field name="campus_fee_category" invisible="not campus_student_id" readonly="state != 'draft'"
+               groups="ideastone_erp.group_mvp_accountant"/>
+      </field>
+    </field>
+  </record>
   <template id="student_fees_workspace" inherit_id="ideastone_erp.student_workspace" name="Student fees content and navigation">
     <xpath expr="//t[@t-elif=&quot;section == 'fees'&quot;][@t-call]" position="attributes"><attribute name="t-call">ideastone_erp.student_fees_content</attribute></xpath>
-    <xpath expr="//nav[hasclass('student_subnav')]/t[@t-elif=&quot;section == 'fees'&quot;]" position="replace"><t t-elif="section == 'fees'"><a href="#student_fees_overview">Overview</a><a href="#student_fee_ledger">Fee details</a><a href="#student_receipts">Payment history &amp; receipts</a><a href="#student_fee_aid">Scholarships &amp; concessions</a></t></xpath>
+    <xpath expr="//nav[hasclass('student_subnav')]/t[@t-elif=&quot;section == 'fees'&quot;]" position="replace">
+      <t t-elif="section == 'fees'">
+        <t t-set="fees_path" t-value="'/my/campus/student/fees' if fee_checkout else ''"/>
+        <a t-att-href="fees_path + '#student_yearly_payments'">Pay fees</a>
+        <a t-att-href="fees_path + '#student_fees_overview'">Overview</a>
+        <a t-att-href="fees_path + '#student_fee_ledger'">Fee details</a>
+        <a t-att-href="fees_path + '#student_receipts'">Payment history &amp; receipts</a>
+        <a t-att-href="fees_path + '#student_fee_aid'">Scholarships &amp; concessions</a>
+      </t>
+    </xpath>
   </template>
   <template id="student_fees_content" name="Student Fees and Payments">
     <t t-set="f" t-value="d['fees']"/><t t-set="u" t-value="d['fee_ui']"/>
-    <div class="fee_view">
-      <section id="student_fees_overview" data-fee-page="overview">
-        <div class="pagehead"><div><h1>Fees &amp; Payments</h1><p>Understand your assessed fees, due dates, posted payments and official receipts in one place.</p></div><span class="pill"><i class="fa fa-calendar-o" aria-hidden="true"/> <t t-esc="d['placement']['year']"/> · <t t-esc="d['placement']['section']"/></span></div>
-        <div class="fee-summary"><article class="balance-card" t-att-data-currency="f['symbol']"><div class="label">Outstanding balance · Posted college ledger</div><div class="amount" t-esc="money(f['due']) if f['recorded'] else 'Not recorded'"/><p>Review your fee ledger and due dates. Pay only through payment methods officially approved by the college.</p><div class="balance-meta"><div><span>Total assessed</span><strong t-esc="money(f['assessed']) if f['recorded'] else 'Not recorded'"/></div><div><span>Settled / paid</span><strong t-esc="money(f['paid']) if f['recorded'] else 'Not recorded'"/></div><div><span>Next due date</span><strong t-esc="u['next_due']"/></div></div></article><div class="mini-stats"><article class="mini-stat"><div class="label">Current academic year</div><div class="amount" t-esc="d['placement']['year']"/><div class="foot">Academic period on record</div></article><article class="mini-stat"><div class="label">Payment status</div><div t-att-class="'amount status-amount tone-' + u['tone']" t-esc="u['status']"/><div class="foot" t-esc="'Balance remains outstanding' if f['due'] else 'No outstanding balance in the posted ledger' if f['recorded'] else 'Awaiting a posted fee assessment'"/></article><article class="mini-stat"><div class="label">Receipts available</div><div class="amount" t-esc="len(u['payments'])"/><div class="foot">Official receipt documents, including reversals</div></article><article class="mini-stat"><div class="label">Pending verification</div><div class="amount status-amount">Not tracked</div><div class="foot">Contact accounts for unposted payment attempts</div></article></div></div>
+    <div t-if="fee_checkout" class="fee_view fee_checkout_view" data-student-payment-checkout="">
+      <t t-call="ideastone_erp.student_fee_checkout_content"/>
+    </div>
+    <div t-else="" class="fee_view">
+      <section id="student_fees_overview" data-fee-page="overview" hidden="hidden">
+        <div class="pagehead"><div><h1>Fees &amp; Payments</h1><p>Understand your assessed fees, due dates, posted payments and official receipts in one place.</p></div><a class="btn primary" href="#student_semester_payments"><i class="fa fa-credit-card" aria-hidden="true"/> Pay fees</a></div>
+        <div class="fee-summary"><article class="balance-card" t-att-data-currency="fee_currency_symbol or f['symbol']"><div class="label">Outstanding balance · Posted college ledger</div><div class="amount" t-esc="money(f['due']) if f['recorded'] else 'Not recorded'"/><p>Review your fee ledger and due dates. Pay only through payment methods officially approved by the college.</p><div class="balance-meta"><div><span>Total assessed</span><strong t-esc="money(f['assessed']) if f['recorded'] else 'Not recorded'"/></div><div><span>Settled / paid</span><strong t-esc="money(f['paid']) if f['recorded'] else 'Not recorded'"/></div><div><span>Next due date</span><strong t-esc="u['next_due']"/></div></div></article><div class="mini-stats"><article class="mini-stat"><div class="label">Current academic year</div><div class="amount" t-esc="d['placement']['year']"/><div class="foot">Academic period on record</div></article><article class="mini-stat"><div class="label">Payment status</div><div t-att-class="'amount status-amount tone-' + u['tone']" t-esc="u['status']"/><div class="foot" t-esc="'Balance remains outstanding' if f['due'] else 'No outstanding balance in the posted ledger' if f['recorded'] else 'Awaiting a posted fee assessment'"/></article><article class="mini-stat"><div class="label">Receipts available</div><div class="amount" t-esc="len(u['payments'])"/><div class="foot">Official receipt documents, including reversals</div></article><article class="mini-stat"><div class="label">Pending verification</div><div class="amount status-amount" t-esc="sum(1 for period in d.get('semester_payments', []) for row in period['rows'] if row['status'] == 'Confirming payment')"/><div class="foot">Online attempts awaiting confirmation</div></article></div></div>
         <section class="panel"><div class="panel-head"><div><h2>Fee breakdown</h2><p class="section-note">Posted invoices and their actual settled amounts. Each card represents an invoice.</p></div><a class="btn" href="#student_fee_ledger">View fee details →</a></div><div t-if="u['invoices']" class="fee-heads"><article t-foreach="u['invoices'][:5]" t-as="i" class="fee-head"><div class="head-top"><h3 t-esc="i['heads'] or i['name']"/><span t-att-class="'badge tone-' + i['tone']" t-esc="i['status']"/></div><div class="fee-amount" t-esc="money(i['total'])"/><div class="status-line"><t t-esc="money(i['paid'])"/> settled · <t t-esc="money(i['balance'])"/> balance</div><div class="track"><span t-att-style="'width: ' + str(i['progress']) + '%'"/></div><p><t t-esc="i['name']"/> · <t t-esc="i['year']"/></p></article><article class="fee-head adjustments"><div class="head-top"><h3>Fee adjustments</h3><span t-att-class="'badge ' + ('done' if u['concession'] else 'neutral')" t-esc="'Posted' if u['concession'] else 'If applicable'"/></div><div class="fee-amount" t-esc="money(u['concession'])"/><div class="status-line">Invoice discounts / concessions</div><p>Already reflected in net assessed amounts. Scholarship awards are not inferred from invoice discounts.</p></article></div><p t-else="" class="empty-state">No posted fee ledger is recorded for your account.</p></section>
         <div class="grid2"><section class="panel"><div class="panel-head"><h2>Upcoming dues</h2><a class="btn" href="#student_fee_ledger">View all</a></div><div t-foreach="u['dues'][:4]" t-as="i" class="due-row"><div><div class="due-title" t-esc="i['heads'] or i['name']"/><div class="due-sub">Due <t t-esc="i['due_date'] or 'date not assigned'"/> · <t t-esc="i['year']"/></div></div><div class="due-value"><t t-esc="money(i['balance'])"/><small><span t-att-class="'badge ' + ('tone-bad' if i['overdue'] else 'pending')" t-esc="'Overdue' if i['overdue'] else 'Outstanding'"/></small></div></div><p t-if="not u['dues']" class="empty-state" t-esc="'No outstanding dues are recorded.' if f['recorded'] else 'Dues will appear after the accounts office posts a fee assessment.'"/></section><section class="panel"><div class="panel-head"><h2>Recent payment activity</h2><a class="btn" href="#student_receipts">View history →</a></div><div class="timeline"><article t-foreach="u['payments'][:3]" t-as="p" class="timeline-row"><div class="timeline-date" t-esc="p['date']"/><div t-att-class="'timeline-dot ' + ('reversed' if p['status'] == 'Reversed' else '')"/><div class="timeline-body"><strong><t t-esc="p['method_label']"/> payment <t t-esc="p['status'].lower()"/></strong><p><t t-esc="money(p['amount'])"/> · Receipt <t t-esc="p['reference']"/></p></div></article></div><p t-if="not u['payments']" class="empty-state">No official payment receipts have been recorded.</p></section></div>
+        <t t-call="ideastone_erp.student_fee_payment_notice"/>
+      </section>
+
+      <section id="student_yearly_payments" data-fee-page="pay">
+        <div class="pagehead">
+          <div><h1>Pay fees</h1><p>Find your annual college fee and other charges by academic year.</p></div>
+          <a class="btn" href="#student_receipts"><i class="fa fa-file-text-o" aria-hidden="true"/> Receipts</a>
+        </div>
+        <div t-if="checkout_unavailable" class="notice" role="status">
+          <div><strong>Checkout is currently unavailable</strong><p>Review the latest balance and payment status below.</p></div>
+        </div>
+        <div t-if="d.get('legacy_fees')" class="notice" role="status">
+          <div><strong>Earlier charges in another currency</strong><p>Contact the accounts office for those balances and receipts.</p></div>
+        </div>
+        <section t-foreach="d.get('yearly_payments', [])" t-as="period" class="panel" data-yearly-fees="">
+          <div class="panel-head annual-heading">
+            <div><div class="subtle small">Academic year</div><h2 t-esc="period['year']"/></div>
+            <div><div class="subtle small">Total outstanding</div><strong t-esc="money(period['due'], period['currency'])"/></div>
+          </div>
+          <div t-foreach="period['rows']" t-as="invoice" class="annual-invoice">
+            <div class="due-row">
+              <div>
+                <div class="due-title" t-esc="invoice['label']"/>
+                <div t-if="invoice['due_date']" class="due-sub">Due <t t-esc="invoice['due_date']"/></div>
+              </div>
+              <div class="due-value">
+                <t t-esc="money(invoice['balance'], period['currency'])"/>
+                <small><span t-att-class="'badge ' + ('tone-bad' if invoice['status'] == 'Overdue' else 'done' if invoice['status'] == 'Paid' else 'pending')"
+                             t-esc="invoice['status']"/></small>
+              </div>
+              <a t-if="invoice['checkout']" class="btn primary" data-student-full-page=""
+                 t-att-href="'/my/campus/student/fees/checkout/%s' % invoice['id']"
+                 t-att-aria-label="'Pay ' + invoice['label']">Pay now <i class="fa fa-arrow-right" aria-hidden="true"/></a>
+              <a t-elif="invoice['status'] == 'Paid'" class="btn" href="#student_receipts">View receipts</a>
+              <span t-elif="invoice['status'] == 'Confirming payment'" class="subtle small">Check again after confirmation</span>
+              <a t-else="" class="btn" t-att-href="student_url_for('help')">Contact accounts</a>
+            </div>
+            <div t-if="invoice['last_attempt'] and invoice['status'] != 'Confirming payment' and invoice['balance']" class="due-sub">
+              Previous online attempt <t t-esc="invoice['last_attempt'].lower()"/>
+            </div>
+            <details t-if="invoice['lines']">
+              <summary>Fee breakdown</summary>
+              <dl class="fee-lines">
+                <t t-foreach="invoice['lines']" t-as="line"><dt t-esc="line['name']"/><dd t-esc="money(line['total'], period['currency'])"/></t>
+                <dt>Already settled</dt><dd t-esc="money(invoice['paid'], period['currency'])"/>
+              </dl>
+            </details>
+          </div>
+        </section>
+        <section t-if="not d.get('yearly_payments')" class="panel">
+          <p class="empty-state">Fee charges appear here after the accounts office posts an invoice to your account.</p>
+        </section>
         <t t-call="ideastone_erp.student_fee_payment_notice"/>
       </section>
 
@@ -21,5 +103,56 @@
       <section id="student_fee_aid" data-fee-page="aid" hidden="hidden"><div class="pagehead"><div><h1>Scholarships &amp; concessions</h1><p>Review posted fee adjustments and find guidance on financial assistance.</p></div><span class="pill violet">Student financial support</span></div><div class="grid2"><section class="panel"><div class="panel-head"><div><h2>My assistance applications</h2><p class="section-note">Only verified awards posted to the ledger reduce the payable fee.</p></div><a class="btn primary" t-att-href="student_url_for('requests')">Ask about assistance</a></div><div class="empty-state"><span class="empty-icon"><i class="fa fa-folder-open-o" aria-hidden="true"/></span>Scholarship application tracking is not configured in this portal. Contact the scholarship cell for available schemes, eligibility and application status.</div><h3>Posted discounts &amp; concessions</h3><div t-foreach="u['adjustments']" t-as="i" class="due-row"><div><div class="due-title" t-esc="i['heads'] or i['name']"/><div class="due-sub"><t t-esc="i['year']"/> · <t t-esc="i['name']"/></div></div><div class="due-value"><t t-esc="money(i['concession'])"/><small><span class="badge done">Posted in invoice</span></small></div></div><p t-if="not u['adjustments']" class="empty-state">No invoice discounts or concessions are posted.</p></section><section class="panel"><div class="panel-head"><h2>Application process</h2><span class="pill amber">General guidance</span></div><div class="timeline"><article class="timeline-row"><div class="timeline-date">Step 1</div><div class="timeline-dot"/><div class="timeline-body"><strong>Confirm the scheme</strong><p>Ask the scholarship cell about eligibility and current deadlines.</p></div></article><article class="timeline-row"><div class="timeline-date">Step 2</div><div class="timeline-dot guide"/><div class="timeline-body"><strong>Prepare supporting documents</strong><p>Submit only documents required by the official scheme.</p></div></article><article class="timeline-row"><div class="timeline-date">Step 3</div><div class="timeline-dot neutral"/><div class="timeline-body"><strong>College verification</strong><p>The scholarship cell or accounts office verifies the application.</p></div></article><article class="timeline-row"><div class="timeline-date">Step 4</div><div class="timeline-dot neutral"/><div class="timeline-body"><strong>Decision and ledger update</strong><p>Approved adjustments appear after official posting.</p></div></article></div></section></div><section class="panel"><div class="panel-head"><h2>Documents checklist</h2><span class="subtle small">Requirements vary by scheme</span></div><div class="resource-cards"><article class="resource-card"><span class="resource-icon"><i class="fa fa-id-card-o" aria-hidden="true"/></span><h3>Student identity</h3><p>College ID, enrolment details and valid identity documents if requested.</p><span class="badge done">Basic information</span></article><article class="resource-card"><span class="resource-icon"><i class="fa fa-money" aria-hidden="true"/></span><h3>Income evidence</h3><p>A current income certificate or other proof required by the scholarship authority.</p><span class="badge pending">Check requirement</span></article><article class="resource-card"><span class="resource-icon"><i class="fa fa-check" aria-hidden="true"/></span><h3>Academic / bank details</h3><p>Marksheets, bank proof or scheme-specific forms where applicable.</p><span class="badge pending">Check requirement</span></article></div></section><div class="notice"><span class="notice-icon"><i class="fa fa-info" aria-hidden="true"/></span><div><strong>Important</strong><p>Eligibility, deadlines, documents and benefit amounts depend on official scheme notifications. Invoice discounts do not establish scholarship approval.</p></div></div></section>
     </div>
   </template>
-  <template id="student_fee_payment_notice"><div class="notice"><span class="notice-icon"><i class="fa fa-info" aria-hidden="true"/></span><div><strong>Payment safety &amp; records</strong><p>Online payment is not enabled through an approved college gateway. Contact the accounts office to pay. Posted payments and accounting adjustments determine your ledger balance; keep official receipts for your records.</p></div></div></template>
+  <template id="student_fee_checkout_content" name="Student fee checkout">
+    <t t-set="invoice" t-value="fee_checkout['invoice']"/>
+    <div class="pagehead">
+      <div><a class="checkout-back" href="/my/campus/student/fees#student_yearly_payments"><i class="fa fa-angle-left" aria-hidden="true"/> All fees</a>
+        <h1>Pay <t t-esc="dict(invoice._fields['campus_fee_category']._description_selection(invoice.env)).get(invoice.campus_fee_category, 'college fee').lower()"/></h1>
+        <p><t t-esc="invoice.campus_year_id.name or 'College fees'"/> · <t t-esc="invoice.name"/></p>
+      </div>
+    </div>
+    <div class="checkout-grid">
+      <section class="panel checkout-methods">
+        <div class="panel-head"><h2>Payment method</h2></div>
+        <p t-if="fee_checkout['no_charge_demo']" class="checkout-demo"><i class="fa fa-info-circle" aria-hidden="true"/> Demo checkout. No money will be charged.</p>
+        <t t-if="fee_checkout['methods']">
+          <input t-if="fee_checkout['no_charge_demo']" type="hidden" id="customer_input" value="Ideastone local demo"/>
+          <input t-if="fee_checkout['no_charge_demo']" type="hidden" id="simulated_payment_state" value="done"/>
+          <t t-call="payment.form">
+            <t t-set="campus_fee_demo" t-value="fee_checkout['no_charge_demo']"/>
+            <t t-set="amount" t-value="invoice.amount_residual"/>
+            <t t-set="currency" t-value="invoice.currency_id"/>
+            <t t-set="partner_id" t-value="request.env.user.partner_id.id"/>
+            <t t-set="providers_sudo" t-value="fee_checkout['providers']"/>
+            <t t-set="payment_methods_sudo" t-value="fee_checkout['methods']"/>
+            <t t-set="tokens_sudo" t-value="False"/>
+            <t t-set="allow_token_selection" t-value="False"/>
+            <t t-set="show_tokenize_input_mapping" t-value="{provider.id: False for provider in providers_sudo}"/>
+            <t t-set="transaction_route" t-value="'/invoice/transaction/%s' % invoice.id"/>
+            <t t-set="landing_route" t-value="'/my/campus/student/fees#student_yearly_payments'"/>
+            <t t-set="access_token" t-value="fee_checkout['access_token']"/>
+            <t t-set="submit_button_label" t-value="'Pay ' + money(invoice.amount_residual, invoice.currency_id)"/>
+          </t>
+        </t>
+        <div t-else="" class="notice"><div><strong>Online payment is unavailable</strong><p>Contact the accounts office to pay this charge.</p></div></div>
+      </section>
+      <aside class="panel checkout-summary" aria-label="Payment summary">
+        <div class="panel-head"><h2>Payment summary</h2></div>
+        <dl class="fee-lines">
+          <t t-foreach="fee_checkout['lines']" t-as="line"><dt t-esc="line['name']"/><dd t-esc="money(line['total'], invoice.currency_id)"/></t>
+          <t t-if="invoice.amount_residual != invoice.amount_total">
+            <dt>Already settled</dt><dd t-esc="money(invoice.amount_total - invoice.amount_residual, invoice.currency_id)"/>
+          </t>
+        </dl>
+        <div class="checkout-total"><span>Amount to pay</span><strong t-esc="money(invoice.amount_residual, invoice.currency_id)"/></div>
+        <p class="subtle small">Your receipt appears once payment is confirmed.</p>
+      </aside>
+    </div>
+  </template>
+  <template id="student_fee_demo_payment_method" inherit_id="payment.method_form">
+    <xpath expr="//t[@t-set='inline_form_xml_id']" position="attributes">
+      <attribute name="t-value">False if campus_fee_demo and provider_sudo.code == 'demo' else provider_sudo.inline_form_view_id.xml_id</attribute>
+    </xpath>
+  </template>
+  <template id="student_fee_payment_notice"><div class="notice"><span class="notice-icon"><i class="fa fa-info" aria-hidden="true"/></span><div><strong>Payment confirmation and receipts</strong><p>Checkout offers the methods enabled by your college. After payment is confirmed and posted, the ledger updates and your receipt appears in Payment history &amp; receipts.</p></div></div></template>
 </odoo>

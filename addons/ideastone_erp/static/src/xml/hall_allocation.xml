@@ -13,7 +13,7 @@
         <main id="campus_main" class="campus_hall_allocation" t-ref="main" t-on-keydown="keys">
             <div class="ha-content">
                 <header class="ha-heading">
-                    <div><div class="ha-crumb">VCET Campus / HOD workspace</div><h1>Hall Allocation Request</h1><p>Reserve a venue for department programmes and track allocation approvals.</p></div>
+                    <div><div class="ha-crumb">Ideastone Campus / HOD workspace</div><h1>Hall Allocation Request</h1><p>Reserve a venue for department programmes and track allocation approvals.</p></div>
                     <div class="ha-heading-actions">
                         <span t-if="state.data?.demo" class="ha-demo">● Sample data</span>
                         <button t-if="state.stage !== 'history'" type="button" class="ha-button" t-on-click="history" t-att-disabled="state.loading || state.saving">My requests</button>
@@ -102,7 +102,7 @@
                             <tr t-if="!filteredRequests.length"><td colspan="7" class="ha-empty">No requests match this status.</td></tr></tbody>
                         </table></div>
                     </section>
-                    <footer class="ha-footer">VCET Campus ERP · HOD workspace · Powered by Ideastone</footer>
+                    <footer class="ha-footer">Ideastone Campus ERP · HOD workspace · Powered by Ideastone</footer>
                     <dialog t-if="state.dialog" class="ha-dialog" t-ref="dialog" t-on-close="closeDialog" t-on-click="backdrop" aria-labelledby="ha-dialog-title">
                         <div class="ha-dialog-head"><h2 id="ha-dialog-title" t-esc="state.dialog.hall ? state.dialog.hall.name + ' · Schedule' : 'Allocation request · ' + state.dialog.request.reference"/><button type="button" class="ha-dialog-close" aria-label="Close" t-on-click="closeDialog">×</button></div>
                         <div class="ha-dialog-body">

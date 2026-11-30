@@ -1,7 +1,9 @@
-"""Install-time hook: Indian localisation defaults + environment-specific SSO URLs."""
+"""Install-time localisation, SSO, and branding defaults."""
 
 import logging
 import os
+
+from .branding import apply_branding
 
 _logger = logging.getLogger(__name__)
 
@@ -9,6 +11,7 @@ _logger = logging.getLogger(__name__)
 def post_init_hook(env):
     _localise(env)
     _configure_sso(env)
+    apply_branding(env)
 
 
 def _localise(env):

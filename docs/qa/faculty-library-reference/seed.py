@@ -21,19 +21,19 @@ def record(model, key, values):
     return result
 
 
-company = record("res.company", "college", {"name": "VCET Question Paper Preview College", "campus_demo": True,
+company = record("res.company", "college", {"name": "Ideastone Question Paper Preview College", "campus_demo": True,
     "currency_id": env.ref("base.INR").id, "country_id": env.ref("base.in").id})
 env = env(context=dict(env.context, allowed_company_ids=[company.id]))
 department = record("op.department", "department", {"name": "Electronics & Communication (ECE)", "code": "FL-ECE", "company_id": company.id})
 existing = env.ref("faculty_library_preview.user", raise_if_not_found=False)
 user = existing or record("res.users", "user", {"name": "Andre Santos", "login": "faculty.library.preview",
-    "password": os.environ["FACULTY_LIBRARY_PREVIEW_PASSWORD"], "email": "andre.santos@vcet.example", "tz": "Asia/Kolkata",
+    "password": os.environ["FACULTY_LIBRARY_PREVIEW_PASSWORD"], "email": "andre.santos@campus.example", "tz": "Asia/Kolkata",
     "company_id": company.id, "company_ids": [(6, 0, [company.id])],
     "groups_id": [(6, 0, [env.ref("openeducat_core.group_op_faculty").id, env.ref("openeducat_attendance.group_op_attendance_user").id,
                          env.ref("openeducat_exam.group_op_exam_user").id])]})
-partner = record("res.partner", "partner", {"name": "Andre Santos", "user_id": user.id, "company_id": company.id, "email": "andre.santos@vcet.example"})
+partner = record("res.partner", "partner", {"name": "Andre Santos", "user_id": user.id, "company_id": company.id, "email": "andre.santos@campus.example"})
 faculty = record("op.faculty", "faculty", {"first_name": "Andre", "last_name": "Santos", "gender": "male", "birth_date": "1988-01-01",
-    "partner_id": partner.id, "main_department_id": department.id, "company_id": company.id, "campus_staff_code": "VCET-F-042"})
+    "partner_id": partner.id, "main_department_id": department.id, "company_id": company.id, "campus_staff_code": "CAMPUS-F-042"})
 policy = record("op.library.card.type", "policy", {"name": "Faculty standard borrowing", "allow_media": 5, "duration": 14, "penalty_amt_per_day": 1})
 card = record("op.library.card", "card", {"type": "faculty", "faculty_id": faculty.id, "partner_id": partner.id, "library_card_type_id": policy.id})
 collection = record("op.media.type", "collection", {"name": "Main Library", "code": "FAC-LIB"})

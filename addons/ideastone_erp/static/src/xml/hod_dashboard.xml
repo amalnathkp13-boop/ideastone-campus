@@ -3,7 +3,7 @@
     <div class="content">
       <div class="heading-row">
         <div>
-          <div class="crumb">VCET Campus / HOD workspace</div>
+          <div class="crumb">Ideastone Campus / HOD workspace</div>
           <h1>Department dashboard</h1>
           <div class="subtitle"><t t-if="d"><t t-esc="d.department"/> · </t>Department-wide academic, faculty and operational overview</div>
         </div>
@@ -150,7 +150,7 @@
             </div></div>
           </section>
         </div>
-        <div class="footer">VCET Campus ERP · HOD workspace · Powered by Ideastone · <t t-esc="d.sample ? 'Sample department records' : 'Saved department records'"/></div>
+        <div class="footer">Ideastone Campus ERP · HOD workspace · Powered by Ideastone · <t t-esc="d.sample ? 'Sample department records' : 'Saved department records'"/></div>
       </t>
     </div>
   </t>

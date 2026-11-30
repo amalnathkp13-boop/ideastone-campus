@@ -2,7 +2,7 @@
 (() => {
     const view = () => document.querySelector('.requests_view');
     const pages = {'#student_requests_overview':'overview', '#student_request_new':'new', '#student_request_history':'mine', '#student_certificates':'certificates'};
-    const labels = {overview:'Requests & Certificates', new:'New request', mine:'My requests', certificates:'Certificates & documents'};
+    const labels = {overview:'Student Services', new:'New request', mine:'My requests', certificates:'Certificates & documents'};
     function showPage() {
         const root=view(); if (!root) return;
         const detail=location.hash.match(/^#student_request_detail_(\d+)$/);

@@ -32,7 +32,7 @@ Branch: `codex/sidebar-navigation-customization`, based on main `a0bc5a2`, carry
 the earlier local shared typography changes.
 
 - 23 selected backend tests passed: four new navigation-preference tests plus
-  the existing VCET workspace regression suite. These cover account/role/company
+  the existing campus workspace regression suite. These cover account/role/company
   isolation, malformed input, anonymous access, concurrent-edit revisions, field
   access, and preserved role memberships.
 - `node docs/qa/navigation-state.cjs` passed: order, reset, duplicate IDs, newly

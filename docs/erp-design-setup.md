@@ -1,8 +1,8 @@
-# VCET design and deployment
+# Ideastone Campus design and deployment
 
 ## Design source
 
-The user-provided `Logo/VCET_Staff_Profile_Complete.html` defines the visual system. The supplied wide VCET PNG is used directly as an original college asset. Its source was inspected; its browser-local sample data was not imported. Old ERP screenshots informed fields and workflows only. No ImpresERP code or assets were copied.
+The supplied staff-profile reference defines the visual system. Ideastone Campus uses the supplied Ideastone Technologies wordmark. Old ERP screenshots informed fields and workflows only. No ImpresERP code, assets, or browser-local sample data were imported.
 
 | Token | Value |
 |---|---|

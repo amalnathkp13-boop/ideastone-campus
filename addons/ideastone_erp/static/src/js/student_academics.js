@@ -7,6 +7,9 @@
         "#student_subjects": "subjects",
         "#student_assignments": "assignments",
         "#student_materials": "materials",
+        "#student_staff_subjects": "staff-subjects",
+        "#student_previous_academic_info": "previous-info",
+        "#student_choice_electives": "electives",
     };
     const labels = {
         overview: "Academics",
@@ -14,6 +17,9 @@
         subjects: "Subjects",
         assignments: "Assignments & feedback",
         materials: "Learning materials",
+        "staff-subjects": "Staff & Subjects",
+        "previous-info": "My Previous Academic Info",
+        electives: "Student Choice Electives",
     };
     function showPage() {
         const academic = view();

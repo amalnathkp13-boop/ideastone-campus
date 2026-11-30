@@ -9,7 +9,7 @@ from odoo import fields
 assert env.cr.dbname == "owner_fees_reference_preview"  # noqa: F821
 assert not env["res.users"].search_count([("login", "=", "owner.fees.preview")]), "Preview already seeded"  # noqa: F821
 sample = json.loads(Path("/tmp/owner-fees-reference-records.json").read_text())
-company = env["res.company"].create({"name": "VCET Fees Reference Preview", "currency_id": env.ref("base.INR").id,  # noqa: F821
+company = env["res.company"].create({"name": "Ideastone Fees Reference Preview", "currency_id": env.ref("base.INR").id,  # noqa: F821
     "country_id": env.ref("base.in").id, "campus_demo": True,  # noqa: F821
     "external_report_layout_id": env.ref("web.external_layout_standard").id, "font": "Roboto"})  # noqa: F821
 env = env(context=dict(env.context, allowed_company_ids=[company.id], no_reset_password=True, mail_create_nosubscribe=True, mail_notrack=True))  # noqa: F821
@@ -37,7 +37,7 @@ env["account.journal"].create({"name": "Sample Supplier Bills", "code": "FPUR", 
 cash.inbound_payment_method_line_ids.payment_account_id = cash_account
 bank.inbound_payment_method_line_ids.payment_account_id = outstanding
 bank.outbound_payment_method_line_ids.payment_account_id = bank_account
-env["ir.sequence"].create({"name": "Sample college receipts", "code": "campus.receipt", "prefix": "VCET-FEE/%(year)s/", "padding": 5, "company_id": company.id})  # noqa: F821
+env["ir.sequence"].create({"name": "Sample college receipts", "code": "campus.receipt", "prefix": "CAMPUS-FEE/%(year)s/", "padding": 5, "company_id": company.id})  # noqa: F821
 heads = {}
 frequencies = {"Semester": "semester", "Annual": "annual", "Monthly": "monthly", "One-time": "once", "Per exam": "exam", "Term": "term"}
 for row in sample["heads"]:

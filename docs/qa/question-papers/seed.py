@@ -16,7 +16,7 @@ env['auth.oauth.provider'].search([]).write({'enabled': False})
 env['ir.config_parameter'].sudo().set_param('web.base.url.freeze', 'True')
 env['ir.config_parameter'].sudo().set_param('web.base.url', 'http://localhost:18072')
 company = env.company
-company.name = 'VCET Question Paper Preview College'
+company.name = 'Ideastone Question Paper Preview College'
 if env['res.users'].search([('login', '=', 'exam.faculty.preview')]):
     raise RuntimeError('Preview already seeded; do not overwrite review history')
 dept = env['op.department'].create({'name': 'Electronics & Communication Engineering', 'code': 'QP-ECE'})
@@ -43,7 +43,7 @@ def pdf(subject, level):
     out = io.BytesIO()
     page = canvas.Canvas(out)
     page.setTitle('SYNTHETIC PREVIEW — ' + subject.name)
-    for index, line in enumerate(['VCET — SYNTHETIC PREVIEW PAPER', subject.name + ' · ' + level.title(),
+    for index, line in enumerate(['IDEASTONE CAMPUS — SYNTHETIC PREVIEW PAPER', subject.name + ' · ' + level.title(),
             'CAT II | Duration: 3 hours | Total: 100 marks', '1. Explain the core concepts of this subject. (20 marks)',
             '2. Solve a representative application problem. (20 marks)', '3. Compare two approaches with examples. (20 marks)',
             '4. Analyze a design scenario. (20 marks)', '5. Evaluate a practical case study. (20 marks)',
