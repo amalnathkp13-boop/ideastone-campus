@@ -92,8 +92,21 @@
     .procurement-request-fields { border-block: 1px solid var(--ui-border, #e1e9f2); padding-block: 8px; }
     .procurement-request-fields .o_group { margin-block: 4px; }
     .o_notebook .o_list_renderer { overflow-x: auto; }
+    .procurement-request-lines .o_list_table { min-width: 28rem; }
+    .procurement-request-lines th[data-name="unit_price"] { min-width: 140px; }
     .alert-info { background: #eaf3ff; color: #275487; border-color: #d5e3f4; }
     .o_group { margin-top: 16px; margin-bottom: 24px; } .o_notebook_headers { margin: 20px 0; }
     .procurement-documents { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
     .o_list_table td { padding-top: 12px; padding-bottom: 12px; }
+}
+
+.campus_procurement_request {
+    .o_field_invalid:not(.procurement-request-lines) .o_input,
+    .o_field_invalid.procurement-request-lines,
+    .o_field_invalid.procurement-request-lines .o_field_x2many_list_row_add a:focus-visible,
+    .o_invalid_cell {
+        outline: 2px solid var(--ui-danger, #b4473a);
+        outline-offset: -2px;
+        border-radius: 4px;
+    }
 }

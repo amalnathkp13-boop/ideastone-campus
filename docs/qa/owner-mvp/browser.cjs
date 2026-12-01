@@ -75,11 +75,15 @@ async function markup(page) {
         await page.locator('.admin_overview .kpi').first().waitFor();
         if(await page.locator('.campus_dashboard').innerText().then(text=>/Â·|â€”|â†/.test(text))) throw Error('Owner template contains incorrectly decoded UTF-8 punctuation');
         await page.locator('.campus_dashboard').evaluate(element=>element.scrollTop=0);
-        const modules = await page.locator('.campus_sidebar nav .campus_nav_link').allTextContents();
-        // 13 base modules, plus Accounts, Complaints and the optional AI Pack.
-        const aiPack=modules.some(label=>label.trim()==='AI insights');
-        if(modules.length!==15+(aiPack?1:0) || !modules.some(label=>label.trim()==='Accounts') || !modules.some(label=>label.trim()==='Complaints')) throw Error('Owner sidebar is missing Accounts or Complaints');
         const overview=await rpc(page,'campus.dashboard','get_overview');
+        const modules=(await page.locator('.campus_sidebar nav .campus_nav_link').allTextContents()).map(label=>label.trim());
+        // 13 base modules, Accounts, Complaints, and enabled optional modules.
+        const aiPack=modules.includes('AI insights');
+        const procurement=overview.faculty_modules.some(module=>module.key==='procurement');
+        if(modules.length!==15+Number(aiPack)+Number(procurement)
+            || !modules.includes('Accounts') || !modules.includes('Complaints')
+            || modules.includes('Indent & Procurement')!==procurement)
+            throw Error('Owner sidebar does not match the expected modules');
         let checkedViews=0;
         for(const module of overview.faculty_modules) {
             for(const item of module.items.filter(item=>item.action)) {

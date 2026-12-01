@@ -106,7 +106,7 @@ async function screenshot(page, name) {
                 assert.ok(visible.rows.some(row => row.event_name === "Campus cultural festival"));
                 await rolePage.getByRole("button", { name: "Manage quotes", exact: true }).click();
                 await rolePage.getByRole("button", { name: "Submit quotations to Management", exact: true }).waitFor();
-                await rolePage.getByText("Vendor quotations", { exact: true }).click();
+                await rolePage.locator(".o_form_view").getByText("Vendor quotations", { exact: true }).click();
                 await rolePage.getByRole("button", { name: "Download RFQ for suppliers", exact: true }).waitFor();
                 await screenshot(rolePage, "faculty-event-quote-entry");
                 const response = await context.request.get(
@@ -118,11 +118,17 @@ async function screenshot(page, name) {
                 checks.push("Event faculty can export supplier RFQs and cannot see the other faculty member's requests");
             }
             if (role === "requester") {
+                assert.equal(await rolePage.getByRole("columnheader", { name: "Overall approval" }).count(), 1);
+                assert.equal(await rolePage.getByText("Pending HOD signature", { exact: true }).count(), 0);
                 await rolePage.getByRole("button", { name: "New request", exact: true }).click();
                 await rolePage.locator(".campus_procurement_record").waitFor();
                 assert.ok(await rolePage.getByText("Request details", { exact: true }).count());
                 await screenshot(rolePage, "new-indent-form");
+                await rolePage.getByRole("button", { name: "Submit for signatures", exact: true }).click();
+                await rolePage.locator('.o_field_invalid[name="name"] input:focus').waitFor();
+                assert.equal(await rolePage.locator('.o_field_invalid[name="document"]').count(), 0);
                 checks.push("Native persisted indent form and item grid");
+                checks.push("Faculty submission focuses the first missing field and leaves file uploads optional");
             }
             await context.close();
         }

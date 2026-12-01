@@ -9,7 +9,7 @@ from odoo.osv import expression
 
 from odoo import _, api, fields, models
 
-from .policy import HRD_GROUP, ROLES, STAGES
+from .policy import FACULTY_OUTCOMES, HRD_GROUP, ROLES, STAGES
 
 TABS = [("overview", "Overview"), ("indents", "Requests & indents"), ("approvals", "Approvals"),
         ("quotations", "Quotations"), ("comparison", "Vendor Comparison"), ("orders", "Purchase Orders"),
@@ -71,19 +71,21 @@ class ProcurementWorkspace(models.AbstractModel):
         if not self._authorized():
             raise AccessError(_("Procurement access is not assigned to this account."))
 
+    def _faculty_only(self):
+        return not any(self.env.user.has_group(group)
+                       for group in ["ideastone_erp.group_purchasing", HRD_GROUP, *ROLES.values()])
+
     def _tabs(self):
+        if self._faculty_only():
+            tabs = [("indents", _("My requests"))]
+            if self.env["campus.purchase.request"].search_count([
+                ("procurement_workflow", "=", True), ("company_id", "=", self.env.company.id),
+                ("assigned_user_id", "=", self.env.uid), ("procurement_state", "=", "collecting"),
+            ], limit=1):
+                tabs.append(("quotations", _("Vendor quotations")))
+            return tabs
         broad = any(self.env.user.has_group(g) for g in ["ideastone_erp.group_purchasing", *ROLES.values()])
-        if broad:
-            return TABS
-        visible = {"overview", "indents"}
-        if self.env.user.has_group(HRD_GROUP):
-            visible.update({"quotations", "comparison", "vendors"})
-        elif self.env["campus.purchase.request"].search_count([
-            ("procurement_workflow", "=", True),
-            ("company_id", "=", self.env.company.id), ("assigned_user_id", "=", self.env.uid),
-        ], limit=1):
-            visible.update({"quotations", "comparison"})
-        return [(key, title) for key, title in TABS if key in visible]
+        return TABS if broad else [(key, title) for key, title in TABS if key not in {"approvals", "orders", "reports"}]
 
     def _domain(self, filters=None):
         self._require()
@@ -97,9 +99,13 @@ class ProcurementWorkspace(models.AbstractModel):
                        ("name", "ilike", query), ("event_name", "ilike", query),
                        ("department_id.name", "ilike", query)]
         if filters.get("status"):
-            if filters["status"] not in dict(STAGES):
+            status = filters["status"]
+            if self._faculty_only() and status in FACULTY_OUTCOMES:
+                domain.append(("procurement_state", "in", sorted(FACULTY_OUTCOMES[status][1])))
+            elif not self._faculty_only() and status in dict(STAGES):
+                domain.append(("procurement_state", "=", status))
+            else:
                 raise ValidationError(_("Select a valid indent status."))
-            domain.append(("procurement_state", "=", filters["status"]))
         try:
             if filters.get("department_id"):
                 domain.append(("department_id", "=", int(filters["department_id"])))
@@ -142,9 +148,27 @@ class ProcurementWorkspace(models.AbstractModel):
     @api.model
     def get_data(self, view="overview", filters=None):
         domain = self._domain(filters)
-        if view not in dict(self._tabs()):
+        tabs = self._tabs()
+        faculty = self._faculty_only()
+        if view not in dict(tabs) and not (faculty and view == "overview"):
             raise AccessError(_("This procurement tab is unavailable to your account."))
         source = self.env["campus.purchase.request"]
+        if faculty:
+            domain += [("requester_id", "=", self.env.uid)]
+            if view == "quotations":
+                domain += [("procurement_state", "=", "collecting"), ("assigned_user_id", "=", self.env.uid)]
+            records = source.search(domain, limit=40, order="create_date desc, id desc")
+            rows = []
+            for row in records:
+                status, label = row._faculty_outcome()
+                rows.append({"id": row.id, "reference": row.reference, "name": row.name, "event_name": row.event_name,
+                             "department": row.department_id.name, "required_on": str(row.required_on),
+                             "total": row.total, "stage": status, "status": label, "can_collect": row.is_collector})
+            return {"company": self.env.company.name, "currency": self.env.company.currency_id.name,
+                    "is_demo": self.env.company.campus_demo, "faculty": True, "tabs": tabs,
+                    "can_create": self.env.user.has_group("ideastone_procurement.group_requester"),
+                    "states": [(key, label) for key, (label, _stages) in FACULTY_OUTCOMES.items()],
+                    "rows": rows, "count": source.search_count(domain)}
         queue = expression.AND([domain, self._queue_domain()])
         display_domain = list(queue if view == "approvals" else domain)
         if view == "quotations":
@@ -175,7 +199,7 @@ class ProcurementWorkspace(models.AbstractModel):
         return {
             "company": self.env.company.name, "user": self.env.user.name, "today": str(fields.Date.context_today(self)),
             "is_demo": self.env.company.campus_demo, "currency": self.env.company.currency_id.name,
-            "tabs": self._tabs(), "states": STAGES, "can_create": self.env.user.has_group("ideastone_procurement.group_requester"),
+            "tabs": tabs, "states": STAGES, "can_create": self.env.user.has_group("ideastone_procurement.group_requester"),
             "can_configure": self.env.user.has_group("base.group_system"),
             "policy_count": self.env["campus.procurement.policy"].search_count([("company_id", "=", self.env.company.id)]),
             "stats": {"total": source.search_count(domain), "pending": source.search_count(queue),
@@ -217,6 +241,8 @@ class ProcurementWorkspace(models.AbstractModel):
     @api.model
     def comparison(self, indent_id):
         row = self._indent(indent_id)
+        if self._faculty_only():
+            raise AccessError(_("Vendor comparisons are available to the procurement review team."))
         quotes = row._current_quotes()
         eligible = quotes.filtered(lambda q: not q._ineligible_reason())
         lowest = min(eligible.mapped("total"), default=0)

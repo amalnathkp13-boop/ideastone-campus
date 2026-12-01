@@ -76,6 +76,15 @@ class TestProcurement(TransactionCase):
     def test_complete_workflow_financials_and_idempotent_po(self):
         row = self._approved()
         self.assertEqual(row.total, 2360)
+        faculty_workspace = self.env["campus.procurement.workspace"].with_user(self.requester)
+        faculty_row = faculty_workspace.get_data("indents", {"status": "approved"})["rows"][0]
+        self.assertEqual(faculty_row["status"], "Approved")
+        self.assertTrue(faculty_row["can_collect"])
+        self.assertNotIn("purchase_id", faculty_row)
+        for view in ["approvals", "comparison", "orders"]:
+            with self.assertRaises(AccessError), self.cr.savepoint():
+                faculty_workspace.get_data(view)
+        self.assertFalse(row.activity_ids.filtered(lambda a: a.user_id == self.requester))
         signatures = row.audit_ids.filtered(lambda a: a.decision == "approved" and a.stage in {"hod", "principal", "management"})
         self.assertEqual(len(signatures), 3)
         quotes = self._quotes(row)
@@ -98,8 +107,17 @@ class TestProcurement(TransactionCase):
         self.assertEqual(order.procurement_selection_snapshot["revision"], 1)
         self.assertEqual(row.procurement_state, "po_created")
         self.assertEqual(order.state, "draft")
+        self.assertFalse(row.activity_ids.filtered(lambda a: a.user_id == self.requester))
         with self.assertRaises(AccessError), self.cr.savepoint():
             order.order_line.write({"price_unit": 1})
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            order.with_user(self.purchase).button_approve()
+        order.button_confirm()
+        order.button_approve()
+        notifications = row.activity_ids.filtered(lambda a: a.user_id == self.requester)
+        self.assertEqual(len(notifications), 1)
+        self.assertIn(order.name, notifications.summary)
+        self.assertEqual(len(row.audit_ids.filtered(lambda a: a.decision == "purchase_order_released")), 1)
 
     def test_signatures_cannot_be_skipped_or_repeated(self):
         row = self._indent()
@@ -137,7 +155,7 @@ class TestProcurement(TransactionCase):
         with self.assertRaises(AccessError), self.cr.savepoint():
             row.with_user(self.other_faculty).read(["name", "total"])
         data = self.env["campus.procurement.workspace"].with_user(self.outsider).get_data()
-        self.assertEqual(data["stats"]["total"], 0)
+        self.assertEqual(data["count"], 0)
         self.assertFalse(data["rows"])
         self.assertTrue(self.env["campus.procurement.workspace"].with_user(self.hod).get_data()["rows"])
         with self.assertRaises(AccessError), self.cr.savepoint():
@@ -286,7 +304,7 @@ class TestProcurement(TransactionCase):
         self.assertEqual(quote.line_ids.quantity, 2)
         self.assertEqual(quote.line_ids.unit_price, 900)
 
-    def test_native_indent_form_saves_and_submits(self):
+    def test_native_indent_form_submits_products_without_supporting_file(self):
         source = self.env["campus.purchase.request"].with_user(self.requester).with_context(
             default_procurement_workflow=True, default_department_id=self.department.id)
         with Form(source, view="ideastone_procurement.form_indent") as form:
@@ -303,6 +321,10 @@ class TestProcurement(TransactionCase):
         self.assertTrue(row.procurement_workflow)
         self.assertTrue(row.reference)
         self.assertEqual(row.event_name, "QA cultural festival")
+        self.assertEqual(row.line_ids.product_id, self.product)
+        self.assertEqual(row.line_ids.quantity, 2)
+        self.assertEqual(row.line_ids.unit_price, 1000)
+        self.assertFalse(row.document)
         row.action_submit()
         self.assertEqual(row.procurement_state, "hod")
 

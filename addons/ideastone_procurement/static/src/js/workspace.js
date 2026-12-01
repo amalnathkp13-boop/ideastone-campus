@@ -20,10 +20,14 @@ export class ProcurementWorkspace extends Component {
         }); }, () => [this.state.comparison?.indent.id]);
         onWillStart(() => this.load());
     }
-    get title() { return { overview: "Indent & Procurement", indents: "Requests & indents", approvals: "Approval queue",
+    get title() {
+        if (this.state.data?.faculty && this.view !== "quotations") return "My purchase requests";
+        return { overview: "Indent & Procurement", indents: "Requests & indents", approvals: "Approval queue",
         quotations: "Vendor quotations", comparison: "Vendor comparison", orders: "Purchase orders",
         vendors: "Vendor directory", reports: "Procurement reports" }[this.view]; }
-    get subtitle() { return { overview: "From department requirements to an approved purchase order.",
+    get subtitle() {
+        if (this.state.data?.faculty && this.view !== "quotations") return "Submit a request and check its overall approval.";
+        return { overview: "From department requirements to an approved purchase order.",
         indents: "Track faculty requests and the indents raised from them.",
         approvals: "Requests and indents waiting for your action.",
         quotations: "Add at least three Indian vendor offers before sending them to Management.",
@@ -45,8 +49,9 @@ export class ProcurementWorkspace extends Component {
         day: "2-digit", month: "short", year: "numeric" }) : "—"; }
     offerLabel(offer) { return [offer.brand, offer.product].filter(Boolean).join(" · "); }
     tone(stage) { return ["rejected", "cancelled"].includes(stage) ? "danger" :
-        ["vendor_approved", "po_created", "indent_approved"].includes(stage) ? "success" :
-        ["returned", "hod", "manager", "principal", "raise_indent", "management", "vendor_review"].includes(stage) ? "warning" : "info"; }
+        ["approved", "vendor_approved", "po_created", "indent_approved"].includes(stage) ? "success" :
+        ["pending", "returned", "hod", "manager", "principal", "raise_indent", "management", "vendor_review"].includes(stage)
+            ? "warning" : "info"; }
     width(value, max) { return `width: ${Math.max(0, Math.min(100, Number(value || 0) / (max || 1) * 100))}%`; }
     get maxDepartment() { return Math.max(1, ...this.state.data.departments.map(d => d.value)); }
     get maxStatus() { return Math.max(1, ...this.state.data.status_groups.map(d => d.count)); }

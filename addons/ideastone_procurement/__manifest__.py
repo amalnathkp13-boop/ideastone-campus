@@ -10,6 +10,7 @@
     ],
     "assets": {"web.assets_backend": [
         "ideastone_procurement/static/src/js/workspace.js",
+        "ideastone_procurement/static/src/js/request_form.js",
         "ideastone_procurement/static/src/xml/workspace.xml",
         "ideastone_procurement/static/src/scss/workspace.scss",
     ]},

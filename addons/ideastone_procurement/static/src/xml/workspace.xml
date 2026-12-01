@@ -8,10 +8,27 @@
         <div t-elif="state.error" class="pc-message error" role="alert"><strong>Unable to refresh records</strong><p t-esc="state.error"/><button class="pc-btn" t-on-click="load">Retry</button></div>
         <t t-elif="state.data">
           <div t-if="state.data.is_demo" class="pc-demo">Demo workspace · sample records for workflow verification</div>
-          <div t-if="!state.data.policy_count" class="pc-message warning"><strong>Department approval policies need configuration.</strong> An administrator must assign the HOD, Manager, Principal and Management authorities before submission. <button t-if="state.data.can_configure" class="pc-link" t-on-click="policy">Configure authorities →</button></div>
-          <section t-if="view === 'overview'" class="pc-kpis" aria-label="Procurement summary"><article t-foreach="metrics" t-as="metric" t-key="metric.title" class="pc-kpi"><div class="pc-kpi-top"><span t-esc="metric.title"/><span class="pc-icon" t-att-class="metric.tone"><i t-att-class="'fa fa-' + metric.icon" aria-hidden="true"/></span></div><strong t-esc="metric.value"/><small t-esc="metric.detail"/></article></section>
+          <div t-if="!state.data.faculty &amp;&amp; !state.data.policy_count" class="pc-message warning"><strong>Department approval policies need configuration.</strong> An administrator must assign the HOD, Manager, Principal and Management authorities before submission. <button t-if="state.data.can_configure" class="pc-link" t-on-click="policy">Configure authorities →</button></div>
+          <section t-if="!state.data.faculty &amp;&amp; view === 'overview'" class="pc-kpis" aria-label="Procurement summary"><article t-foreach="metrics" t-as="metric" t-key="metric.title" class="pc-kpi"><div class="pc-kpi-top"><span t-esc="metric.title"/><span class="pc-icon" t-att-class="metric.tone"><i t-att-class="'fa fa-' + metric.icon" aria-hidden="true"/></span></div><strong t-esc="metric.value"/><small t-esc="metric.detail"/></article></section>
 
-          <t t-if="view === 'overview'">
+          <section t-if="state.data.faculty" class="pc-panel" aria-label="Faculty purchase requests">
+            <form class="pc-filters" t-on-submit.prevent="load">
+              <div class="pc-field grow"><label for="pc-search">Search</label><input id="pc-search" type="search" placeholder="Request reference or name" t-model="state.search"/></div>
+              <div class="pc-field" t-if="view !== 'quotations'"><label for="pc-status">Overall approval</label><select id="pc-status" t-model="state.status"><option value="">All outcomes</option><option t-foreach="state.data.states" t-as="status" t-key="status[0]" t-att-value="status[0]" t-esc="status[1]"/></select></div>
+              <button type="submit" class="pc-btn primary">Apply</button>
+            </form>
+            <div class="pc-table-wrap" tabindex="0" aria-label="My purchase requests"><table class="pc-table">
+              <thead><tr><th>Request</th><th>Required by</th><th class="amount">Estimate</th><th>Overall approval</th><th>Action</th></tr></thead>
+              <tbody><tr t-foreach="state.data.rows" t-as="row" t-key="row.id">
+                <td><button class="pc-reference" t-on-click="() => this.open(row.id)" t-esc="row.reference"/><strong t-esc="row.name"/><small t-if="row.event_name" t-esc="row.event_name"/></td>
+                <td t-esc="date(row.required_on)"/><td class="amount" t-esc="money(row.total)"/>
+                <td><span class="pc-pill" t-att-class="tone(row.stage)" t-esc="row.status"/></td>
+                <td><button class="pc-btn small" t-on-click="() => this.open(row.id)" t-esc="row.can_collect ? 'Manage quotes' : 'View request'"/></td>
+              </tr><tr t-if="!state.data.rows.length"><td colspan="5" class="pc-empty">No matching requests</td></tr></tbody>
+            </table></div>
+            <div class="pc-table-foot"><span>Showing <t t-esc="state.data.rows.length"/> of <t t-esc="state.data.count"/> requests</span></div>
+          </section>
+          <t t-elif="view === 'overview'">
             <section class="pc-panel pc-process" aria-label="Procurement workflow">
               <ol class="pc-stages">
                 <li><span class="pc-icon"><i class="fa fa-file-text-o" aria-hidden="true"/></span><div><b>Faculty request</b><small>Items, quantities and estimates</small></div></li>

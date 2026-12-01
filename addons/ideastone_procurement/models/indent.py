@@ -7,6 +7,7 @@ from odoo.exceptions import AccessError, ValidationError
 from odoo import _, api, fields, models
 
 from .policy import (
+    FACULTY_OUTCOMES,
     FACULTY_REQUESTER,
     FACULTY_SIGNATURES,
     HRD_GROUP,
@@ -70,6 +71,21 @@ class ProcurementIndent(models.Model):
     can_raise_indent = fields.Boolean(compute="_compute_permissions")
     can_prepare_order = fields.Boolean(compute="_compute_permissions")
     is_collector = fields.Boolean(compute="_compute_permissions")
+    faculty_view = fields.Boolean(compute="_compute_faculty_view")
+    approval_outcome = fields.Char(compute="_compute_faculty_view")
+
+    @api.depends_context("uid")
+    @api.depends("procurement_state")
+    def _compute_faculty_view(self):
+        restricted = self.env["campus.procurement.workspace"]._faculty_only()
+        for row in self:
+            row.faculty_view = restricted
+            row.approval_outcome = row._faculty_outcome()[1]
+
+    def _faculty_outcome(self):
+        self.ensure_one()
+        return next((key, label) for key, (label, stages) in FACULTY_OUTCOMES.items()
+                    if (self.procurement_state or "draft") in stages)
 
     @api.depends_context("uid")
     @api.depends("requester_id", "procurement_state", "assigned_user_id", "hod_user_id", "manager_user_id",
@@ -130,7 +146,7 @@ class ProcurementIndent(models.Model):
         default_fields = self._business_fields() | {"procurement_workflow", "requester_id", "company_id"}
         clean_context = {key: value for key, value in self.env.context.items()
                          if not (key.startswith("default_") and key[8:] not in default_fields)}
-        rows = super(ProcurementIndent, self.with_context(clean_context)).create(vals_list)
+        rows = super(ProcurementIndent, self.with_context(clean_context, mail_create_nosubscribe=True)).create(vals_list)
         for row in rows.filtered("procurement_workflow"):
             row._validate_scope()
             row._audit("created", "Draft created")
@@ -208,14 +224,16 @@ class ProcurementIndent(models.Model):
             "digest": hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest(),
         })
 
-    def _notify(self, user, summary):
+    def _notify(self, user, summary, *, order_released=False):
         self.ensure_one()
+        if not user or (self.faculty_quote_flow and user == self.requester_id and not order_released):
+            return
         sender = self.env.user.partner_id.email_formatted or self.company_id.partner_id.email_formatted
         if sender:
-            self.message_post(body=summary, partner_ids=user.partner_id.ids, email_from=sender)
-        if user:
-            self.with_context(mail_activity_quick_update=not bool(sender)).activity_schedule(
-                "mail.mail_activity_data_todo", user_id=user.id, summary=summary)
+            notify = self.message_notify if self.faculty_quote_flow else self.message_post
+            notify(body=summary, partner_ids=user.partner_id.ids, email_from=sender)
+        self.with_context(mail_activity_quick_update=not bool(sender)).activity_schedule(
+            "mail.mail_activity_data_todo", user_id=user.id, summary=summary)
 
     def _finish_activities(self):
         self.activity_ids.filtered(lambda a: a.user_id == self.env.user).action_done()
@@ -361,6 +379,8 @@ class ProcurementIndent(models.Model):
 
     def action_revise(self, reason):
         self._require_managed()
+        if self.faculty_quote_flow and self.faculty_view:
+            raise AccessError(_("Only a request returned by an approver may be revised."))
         if self.requester_id != self.env.user or self.procurement_state in {"draft", "returned", "cancelled", "po_created"}:
             raise AccessError(_("Only the requester can recall an active indent before a purchase order is prepared."))
         self._check_faculty_handoff()
@@ -503,6 +523,8 @@ class ProcurementIndent(models.Model):
 
     def action_review(self):
         self._require_managed()
+        if self.faculty_quote_flow and self.faculty_view:
+            raise AccessError(_("Approval decisions are available to the assigned approvers."))
         return {"type": "ir.actions.act_window", "res_model": "campus.procurement.decision", "view_mode": "form",
                 "target": "new", "context": {"default_indent_id": self.id,
                     "default_decision": "revise" if self.requester_id == self.env.user else
@@ -547,6 +569,8 @@ class ProcurementIndent(models.Model):
         if not self.procurement_workflow:
             return super().action_cancel()
         self._require_managed()
+        if self.faculty_quote_flow and self.faculty_view:
+            raise AccessError(_("Only request submission and assigned vendor quotations are available in this workspace."))
         if self.requester_id != self.env.user or self.purchase_id:
             raise AccessError(_("Only the requester may cancel an indent before order preparation."))
         self._check_faculty_handoff()

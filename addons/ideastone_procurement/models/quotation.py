@@ -381,13 +381,34 @@ class ProcurementPurchaseOrder(models.Model):
     _sql_constraints = [("procurement_indent_unique", "unique(procurement_indent_id)",
                          "A purchase order has already been prepared for this indent.")]
 
+    def button_confirm(self):
+        for order in self.filtered(lambda current: current.state in {"draft", "sent"}
+                                   and current.procurement_indent_id.faculty_quote_flow):
+            if not order.procurement_indent_id._order_authorized():
+                raise AccessError(_("Only the designated Management account may confirm this purchase order."))
+        return super().button_confirm()
+
     def button_approve(self, force=False):
+        releasing = self.filtered(lambda order: order.procurement_indent_id.faculty_quote_flow
+                                  and order.state in {"draft", "sent", "to approve"} and order._approval_allowed())
+        for order in releasing:
+            if not order.procurement_indent_id._order_authorized():
+                raise AccessError(_("Only the designated Management account may release this purchase order."))
+        if releasing:
+            releasing.procurement_indent_id._lock()
         for order in self:
             if (order.procurement_indent_id.request_intake and order.state in {"draft", "sent", "to approve"}
                     and order._approval_allowed()):
                 lead_days = order.procurement_quotation_id.delivery_days
                 order.order_line.write({"date_planned": fields.Datetime.now() + timedelta(days=lead_days)})
-        return super().button_approve(force=force)
+        result = super().button_approve(force=force)
+        for order in releasing.filtered(lambda current: current.state in {"purchase", "done"}):
+            indent = order.procurement_indent_id
+            if not indent.audit_ids.filtered(lambda entry: entry.decision == "purchase_order_released"):
+                indent._audit("purchase_order_released", order.name, approval_key="purchase_order_released")
+                indent._notify(indent.requester_id, _("Purchase order %s released for your request %s.",
+                                                     order.name, indent.reference), order_released=True)
+        return result
 
     @api.model_create_multi
     def create(self, vals_list):

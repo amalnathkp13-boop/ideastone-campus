@@ -16,6 +16,14 @@ HRD_GROUP = "ideastone_erp.group_people"
 FACULTY_REQUESTER = "ideastone_procurement.group_requester"
 NATIVE_PURCHASE_USER = "purchase.group_purchase_user"
 FACULTY_SIGNATURES = ("hod", "principal", "management")
+FACULTY_OUTCOMES = {
+    "draft": ("Draft", {"draft"}),
+    "pending": ("Pending approval", {"hod", "manager", "principal", "management"}),
+    "approved": ("Approved", {"raise_indent", "indent_approved", "collecting", "vendor_review",
+                              "vendor_approved", "po_created"}),
+    "returned": ("Returned for correction", {"returned"}),
+    "rejected": ("Not approved", {"rejected", "cancelled"}),
+}
 STAGES = [
     ("draft", "Draft"), ("hod", "Pending HOD signature"), ("manager", "Pending Manager signature"),
     ("principal", "Pending Principal signature"), ("management", "Pending Management approval"),
@@ -140,7 +148,8 @@ class ProcurementAudit(models.Model):
         ("quotation_line_removed", "Quoted item removed"), ("quotations_submitted", "Quotations submitted"),
         ("quotation_revised", "New quotation revision"), ("quotation_correction", "Quotation corrections requested"),
         ("vendor_approved", "Vendor selected"), ("purchase_order_prepared", "Purchase order prepared"),
-        ("cancelled", "Cancelled"), ("quotation_expiry_alert", "Quotation expiry alert"),
+        ("purchase_order_released", "Purchase order released"), ("cancelled", "Cancelled"),
+        ("quotation_expiry_alert", "Quotation expiry alert"),
     ], required=True)
     note = fields.Text()
     snapshot = fields.Json()
