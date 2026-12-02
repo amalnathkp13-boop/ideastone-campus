@@ -328,6 +328,31 @@ class TestProcurement(TransactionCase):
         row.action_submit()
         self.assertEqual(row.procurement_state, "hod")
 
+    def test_workspace_identifies_role_college_and_next_authority(self):
+        row = self._indent()
+        row.action_submit()
+        workspace = self.env["campus.procurement.workspace"]
+        review = row.with_user(self.hod).action_review()
+        self.assertEqual(review["views"], [(self.env.ref("ideastone_procurement.form_decision").id, "form")])
+        self.assertEqual(review["target"], "new")
+        self.assertEqual(review["context"]["default_decision"], "approve")
+        faculty = workspace.with_user(self.requester).get_data("indents")
+        action = workspace.with_user(self.requester).record_action()
+        self.assertEqual(action["id"], self.env.ref("ideastone_procurement.action_indent_register").id)
+        self.assertEqual(faculty["role"], "Faculty")
+        self.assertEqual(faculty["company"], row.company_id.name)
+        self.assertEqual(faculty["department"], self.department.name)
+        self.assertNotIn("next_owner", next(item for item in faculty["rows"] if item["id"] == row.id))
+        for user, label in [(self.hod, "HOD"), (self.principal, "Principal"), (self.management, "Management")]:
+            data = workspace.with_user(user).get_data("indents")
+            self.assertEqual(data["role"], label)
+            if user in self.hod | self.principal:
+                self.assertNotIn("orders", dict(data["tabs"]))
+                self.assertNotIn("quotations", dict(data["tabs"]))
+            request = next(item for item in data["rows"] if item["id"] == row.id)
+            self.assertEqual(request["next_owner"], self.hod.name)
+            self.assertEqual(request["can_review"], user == self.hod)
+
     def test_extra_charges_map_to_native_service_line_and_commitment(self):
         self.policy.charge_product_id = self.env["product.product"].create({
             "name": "QA procurement freight service", "detailed_type": "service", "purchase_ok": True})

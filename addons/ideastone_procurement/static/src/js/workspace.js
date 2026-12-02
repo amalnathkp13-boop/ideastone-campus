@@ -30,7 +30,9 @@ export class ProcurementWorkspace extends Component {
         return { overview: "From department requirements to an approved purchase order.",
         indents: "Track faculty requests and the indents raised from them.",
         approvals: "Requests and indents waiting for your action.",
-        quotations: "Add at least three Indian vendor offers before sending them to Management.",
+        quotations: this.state.data?.faculty
+            ? "Add at least three Indian vendor offers before sending them to Management."
+            : "Review the offers submitted by the assigned faculty member.",
         comparison: "Compare eligible offers. Management makes the final vendor decision.",
         orders: "Prepare and release orders with the selected vendor’s terms.",
         vendors: "Existing supplier records available to your college.",

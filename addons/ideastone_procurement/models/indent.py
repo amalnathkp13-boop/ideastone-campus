@@ -33,6 +33,7 @@ class ProcurementIndent(models.Model):
     reference = fields.Char(readonly=True, copy=False, index=True)
     request_intake = fields.Boolean(readonly=True, copy=False)
     faculty_quote_flow = fields.Boolean(readonly=True, copy=False)
+    department_id = fields.Many2one(default=lambda self: self.env.user.dept_id)
     indent_number = fields.Char(readonly=True, copy=False, index=True)
     laboratory_id = fields.Many2one("op.classroom", string="Laboratory / location", check_company=True)
     asset_id = fields.Many2one("maintenance.equipment", string="Existing asset", check_company=True)
@@ -526,6 +527,8 @@ class ProcurementIndent(models.Model):
         if self.faculty_quote_flow and self.faculty_view:
             raise AccessError(_("Approval decisions are available to the assigned approvers."))
         return {"type": "ir.actions.act_window", "res_model": "campus.procurement.decision", "view_mode": "form",
+                "name": _("Review procurement request"),
+                "views": [(self.env.ref("ideastone_procurement.form_decision").id, "form")],
                 "target": "new", "context": {"default_indent_id": self.id,
                     "default_decision": "revise" if self.requester_id == self.env.user else
                                         "select" if self.procurement_state == "vendor_review" else

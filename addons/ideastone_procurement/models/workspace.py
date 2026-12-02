@@ -84,6 +84,12 @@ class ProcurementWorkspace(models.AbstractModel):
             ], limit=1):
                 tabs.append(("quotations", _("Vendor quotations")))
             return tabs
+        if not any(self.env.user.has_group(group) for group in [
+            "ideastone_erp.group_mvp_owner", "ideastone_erp.group_purchasing", "ideastone_erp.group_manager",
+        ]) and any(self.env.user.has_group(group) for group in [
+            "ideastone_erp.group_mvp_hod", "ideastone_principal.group_principal",
+        ]):
+            return [(key, title) for key, title in TABS if key in {"overview", "indents", "approvals", "reports"}]
         broad = any(self.env.user.has_group(g) for g in ["ideastone_erp.group_purchasing", *ROLES.values()])
         return TABS if broad else [(key, title) for key, title in TABS if key not in {"approvals", "orders", "reports"}]
 
@@ -130,7 +136,10 @@ class ProcurementWorkspace(models.AbstractModel):
         stage = row.procurement_state
         key = "management" if stage in {"vendor_review", "indent_approved"} else stage
         authority = row[f"{key}_user_id"] if key in ROLES else False
+        next_owner = row.hod_user_id if stage == "raise_indent" else (
+            row.assigned_user_id if stage == "collecting" else authority)
         return {"id": row.id, "reference": row.reference, "indent_number": row.indent_number,
+                "next_owner": next_owner.name if next_owner else "",
                 "name": row.name, "department": row.department_id.name,
                 "event_name": row.event_name if row.purchase_purpose == "event" else False,
                 "laboratory": row.laboratory_id.display_name or "—", "requester": row.requester_id.name,
@@ -150,6 +159,17 @@ class ProcurementWorkspace(models.AbstractModel):
         domain = self._domain(filters)
         tabs = self._tabs()
         faculty = self._faculty_only()
+        user = self.env.user
+        role = _("Faculty") if faculty else next(
+            (label for group, label in [
+                ("ideastone_erp.group_mvp_owner", _("Management")),
+                ("ideastone_principal.group_principal", _("Principal")),
+                ("ideastone_erp.group_mvp_hod", _("HOD")),
+                ("ideastone_erp.group_manager", _("Manager")),
+                ("ideastone_erp.group_purchasing", _("Purchasing")),
+            ] if user.has_group(group)), _("Procurement"))
+        workspace = {"role": role, "user": user.name, "department": user.dept_id.name or "",
+                     "can_configure": user.has_group("base.group_system")}
         if view not in dict(tabs) and not (faculty and view == "overview"):
             raise AccessError(_("This procurement tab is unavailable to your account."))
         source = self.env["campus.purchase.request"]
@@ -164,7 +184,7 @@ class ProcurementWorkspace(models.AbstractModel):
                 rows.append({"id": row.id, "reference": row.reference, "name": row.name, "event_name": row.event_name,
                              "department": row.department_id.name, "required_on": str(row.required_on),
                              "total": row.total, "stage": status, "status": label, "can_collect": row.is_collector})
-            return {"company": self.env.company.name, "currency": self.env.company.currency_id.name,
+            return {**workspace, "company": self.env.company.name, "currency": self.env.company.currency_id.name,
                     "is_demo": self.env.company.campus_demo, "faculty": True, "tabs": tabs,
                     "can_create": self.env.user.has_group("ideastone_procurement.group_requester"),
                     "states": [(key, label) for key, (label, _stages) in FACULTY_OUTCOMES.items()],
@@ -197,6 +217,7 @@ class ProcurementWorkspace(models.AbstractModel):
             vendors = [{"id": p.id, "name": p.name, "email": p.email or "—", "phone": p.phone or "—",
                         "tax_id": p.vat or "—", "location": p.city or "—"} for p in partners]
         return {
+            **workspace,
             "company": self.env.company.name, "user": self.env.user.name, "today": str(fields.Date.context_today(self)),
             "is_demo": self.env.company.campus_demo, "currency": self.env.company.currency_id.name,
             "tabs": tabs, "states": STAGES, "can_create": self.env.user.has_group("ideastone_procurement.group_requester"),
@@ -233,7 +254,8 @@ class ProcurementWorkspace(models.AbstractModel):
             self._indent(indent_id)
         elif not self.env.user.has_group("ideastone_procurement.group_requester"):
             raise AccessError(_("Procurement requester permission is required."))
-        return {"type": "ir.actions.act_window", "res_model": "campus.purchase.request", "res_id": indent_id or False,
+        return {"id": self.env.ref("ideastone_procurement.action_indent_register").id,
+                "type": "ir.actions.act_window", "res_model": "campus.purchase.request", "res_id": indent_id or False,
                 "name": _("Purchase request / indent"),
                 "views": [(self.env.ref("ideastone_procurement.form_indent").id, "form")],
                 "context": {"default_procurement_workflow": True, "default_department_id": self.env.user.dept_id.id}}
