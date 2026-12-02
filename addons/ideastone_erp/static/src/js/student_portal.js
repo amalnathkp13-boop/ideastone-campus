@@ -167,7 +167,7 @@
             return;
         }
         const link = event.target.closest("a[href]");
-        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target || link.hasAttribute("download")) return;
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target || link.hasAttribute("download") || link.hasAttribute("data-student-full-page")) return;
         const url = new URL(link.href, location.href);
         // The Green Card OWL app owns its form and lifecycle; mount it on a full navigation.
         if (location.pathname.endsWith('/green-card') || url.pathname.endsWith('/green-card')) return;
@@ -177,7 +177,7 @@
     });
     document.addEventListener("submit", event => {
         const form = event.target;
-        if (!root()?.contains(form) || !form.matches("form")) return;
+        if (!root()?.contains(form) || !form.matches("form") || form.id === "o_payment_form") return;
         event.preventDefault();
         if (form.dataset.saving) return;
         const data = new FormData(form);

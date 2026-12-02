@@ -114,11 +114,12 @@
   .attendance_search { border: 1px solid #d7e4f4; border-radius: 10px; padding: 10px 12px; min-width: 210px; max-width: 100%; }
   .attendance_empty { padding: 24px 12px; text-align: center; color: var(--attendance-muted); }
   .attendance_pagination { display: flex; justify-content: space-between; gap: 12px; padding-top: 16px; color: var(--attendance-muted); font-size: 12px; }
-  .attendance_week_grid, .attendance_month_grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px; }
+  .attendance_calendar_scroll { max-width: 100%; overflow-x: auto; }
+  .attendance_week_grid, .attendance_month_grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px; min-width: 35rem; }
   .attendance_day { border: 1px solid #e1eaf5; border-radius: 12px; padding: 11px 8px; min-height: 91px; background: #fbfdff; min-width: 0; }
   .attendance_day .dow { font-size: 11px; color: var(--attendance-muted); text-transform: uppercase; letter-spacing: .4px; }
   .attendance_day .date { font-size: 18px; font-weight: 750; margin: 6px 0; }
-  .attendance_day .mark { font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+  .attendance_day .mark { font-size: var(--ui-font-compact); line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
   .attendance_day.present { background: #effaf4; border-color: #ccebd9; } .attendance_day.present .mark { color: #16764a; }
   .attendance_day.late { background: #fff7e8; border-color: #f4e1b8; } .attendance_day.late .mark { color: #a86a00; }
   .attendance_day.absent { background: #fff0f1; border-color: #f3d1d5; } .attendance_day.absent .mark { color: #bd3644; }
@@ -162,7 +163,6 @@
     .attendance_ring { width: 95px; height: 95px; }
     .attendance_ring span { font-size: 22px; }
     .attendance_bigline { font-size: 21px; }
-    .attendance_week_grid, .attendance_month_grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
     .attendance_subject_row { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) 48px; gap: 8px; }
     .attendance_details { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .attendance_panel_head { flex-wrap: wrap; }

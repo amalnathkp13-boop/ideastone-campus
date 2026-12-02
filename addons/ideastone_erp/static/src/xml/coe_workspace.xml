@@ -34,7 +34,7 @@
   <div class="coe-register-foot"><span><t t-esc="table.rows.length"/> matching records</span><span>Saved records · active college only</span></div>
  </section>
  </t>
- <footer class="coe-footer">VCET Campus ERP · Controller of Examinations · Confidential examination records</footer>
+ <footer class="coe-footer">Ideastone Campus ERP · Controller of Examinations · Confidential examination records</footer>
  </t><p t-elif="state.loading" role="status">Loading the COE workspace…</p>
  <div t-if="state.modal" class="coe-modal-back" t-on-keydown="modalKey"><section class="coe-modal" t-ref="coeDialog" role="dialog" aria-modal="true" aria-label="COE record">
   <header><div><h2 t-esc="state.modal.kind === 'paper' ? 'Official question paper' : state.modal.kind === 'exam' ? 'Examination operations' : 'Examination case'"/><p t-esc="state.modal.raw?.subject || state.modal.raw?.name || 'Create a new examination-cell case'"/></div><button class="coe-btn" t-on-click="close" aria-label="Close COE record">✕</button></header>

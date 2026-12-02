@@ -14,7 +14,7 @@ env["ir.mail_server"].search([]).write({"active": False})
 env["auth.oauth.provider"].search([]).write({"enabled": False})
 currency = env["res.currency"].with_context(active_test=False).search([("name", "=", "INR")], limit=1)
 currency.active = True
-company = env["res.company"].create({"name": "VCET Synthetic Payroll Preview", "currency_id": currency.id})
+company = env["res.company"].create({"name": "Ideastone Synthetic Payroll Preview", "currency_id": currency.id})
 env = env(context=dict(env.context, allowed_company_ids=[company.id]))
 password = os.environ["PAYROLL_QA_PASSWORD"]
 admin = new_test_user(env, login="payroll.admin.preview", name="Sample Payroll Admin", password=password,

@@ -2,7 +2,7 @@
   <t t-name="ideastone_erp.AccountantCollectionsOverview">
     <div class="campus_accountant_collections">
       <t t-if="state.page === 'accountant-collections-overview'">
-      <div class="collections_crumb campus_page_context"><span class="campus_page_trail">VCET Campus / Collections</span><span><t t-esc="state.today.slice(0, 4)"/> · Accountant</span></div>
+      <div class="collections_crumb campus_page_context"><span class="campus_page_trail">Ideastone Campus / Collections</span><span><t t-esc="state.today.slice(0, 4)"/> · Accountant</span></div>
       <div class="collections_head">
         <div><h1>Collections overview</h1><p>Monitor fee collection, outstanding balances and recent activity.</p></div>
         <div class="collections_actions">
@@ -57,11 +57,11 @@
           <section class="collections_panel"><div class="collections_panel_heading"><h2>Recent invoices</h2><button type="button" t-on-click="() => this.go({key:'accountant-collections-invoices'})">View all <i class="fa fa-arrow-right"/></button></div><div class="collections_table_wrap"><table><thead><tr><th>Invoice</th><th>Student</th><th>Amount</th><th>Due date</th><th>Status</th></tr></thead><tbody><tr t-foreach="state.collectionOverview.recent_invoices" t-as="invoice" t-key="invoice.id"><td t-esc="invoice.reference"/><td><t t-esc="invoice.student"/><small t-esc="invoice.department"/></td><td t-esc="collectionMoney(invoice.amount)"/><td t-esc="collectionDate(invoice.due)"/><td><span t-att-class="'collections_status_chip ' + invoice.status.toLowerCase()" t-esc="invoice.status"/></td></tr><tr t-if="!state.collectionOverview.recent_invoices.length"><td colspan="5" class="collections_empty">No posted invoices in this period.</td></tr></tbody></table></div></section>
           <section class="collections_panel"><div class="collections_panel_heading"><div><h2>Recent activity</h2><p>Latest receipts in the collections workspace</p></div><button type="button" t-on-click="() => this.go({key:'accountant-collections-receipts'})">View receipts <i class="fa fa-arrow-right"/></button></div><div class="collections_activity"><div t-foreach="state.collectionOverview.recent" t-as="receipt" t-key="receipt.id" class="collections_activity_item"><span><i class="fa fa-check"/></span><div><b>Receipt <t t-esc="receipt.reference"/> recorded</b><small><t t-esc="collectionMoney(receipt.amount)"/> · <t t-esc="receipt.student"/> · <t t-esc="collectionDate(receipt.date)"/></small></div></div><div t-if="!state.collectionOverview.recent.length" class="collections_empty">No receipts in this period.</div></div></section>
         </div>
-        <footer>VCET Campus ERP · Accountant workspace · Powered by Ideastone</footer>
+        <footer>Ideastone Campus ERP · Accountant workspace · Powered by Ideastone</footer>
       </t>
       </t>
       <t t-else="">
-        <div class="collections_crumb campus_page_context"><span class="campus_page_trail">VCET Campus / Collections / <t t-esc="collectionPage.title"/></span><span><t t-esc="state.today.slice(0, 4)"/> · Accountant</span></div>
+        <div class="collections_crumb campus_page_context"><span class="campus_page_trail">Ideastone Campus / Collections / <t t-esc="collectionPage.title"/></span><span><t t-esc="state.today.slice(0, 4)"/> · Accountant</span></div>
         <div class="collections_head">
           <div><h1 t-esc="collectionPage.title"/><p t-esc="collectionPage.description"/></div>
           <div class="collections_actions">
@@ -97,7 +97,7 @@
               </tbody></table></div>
             </t>
           </section>
-          <footer>VCET Campus ERP · Accountant workspace · Powered by Ideastone</footer>
+          <footer>Ideastone Campus ERP · Accountant workspace · Powered by Ideastone</footer>
         </t>
       </t>
     </div>

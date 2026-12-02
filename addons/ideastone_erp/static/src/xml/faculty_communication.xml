@@ -1,7 +1,7 @@
 <templates xml:space="preserve">
   <t t-name="ideastone_erp.FacultyCommunication">
     <div class="faculty-communication">
-      <div class="crumb"><span>VCET Campus / Communication / <t t-esc="meta.title"/></span><span><t t-esc="date(state.data?.today)"/> · <strong>Faculty</strong></span></div>
+      <div class="crumb"><span>Ideastone Campus / Communication / <t t-esc="meta.title"/></span><span><t t-esc="date(state.data?.today)"/> · <strong>Faculty</strong></span></div>
       <div t-if="state.loading" class="panel" role="status">Loading communication records…</div>
       <div t-elif="state.error" class="panel" role="alert"><span t-esc="state.error"/><button class="btn" t-on-click="load">Retry</button></div>
       <t t-else="">

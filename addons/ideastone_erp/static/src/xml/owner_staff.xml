@@ -1,6 +1,6 @@
 <templates xml:space="preserve">
   <t t-name="ideastone_erp.OwnerStaffDirectoryContext">
-    <div class="crumbrow campus_page_context"><span class="campus_page_trail">VCET Campus / Faculty &amp; Staff / <strong t-esc="state.screen === 'overview' ? 'Staff directory' : (department?.code || 'Staff directory')"/></span><span><t t-esc="date(state.data?.today)"/> · <t t-esc="staffWorkspaceRole || props.action.context?.campus_workspace_role || 'Owner / Admin'"/></span></div>
+    <div class="crumbrow campus_page_context"><span class="campus_page_trail">Ideastone Campus / Faculty &amp; Staff / <strong t-esc="state.screen === 'overview' ? 'Staff directory' : (department?.code || 'Staff directory')"/></span><span><t t-esc="date(state.data?.today)"/> · <t t-esc="staffWorkspaceRole || props.action.context?.campus_workspace_role || 'Owner / Admin'"/></span></div>
   </t>
   <t t-name="ideastone_erp.OwnerStaffDirectory">
     <main class="campus_owner_staff"><div class="content">
@@ -67,7 +67,7 @@
   <t t-name="ideastone_erp.OwnerStaffOD">
     <main class="campus_owner_staff campus_owner_staff_od"><div class="content">
       <div class="campus_page_header">
-        <div class="crumbrow campus_page_context"><span class="campus_page_trail">VCET Campus / Faculty &amp; Staff / <strong>OD Staffs</strong></span><span t-if="state.data"><t t-esc="state.data.today"/> · Owner / Admin</span></div>
+        <div class="crumbrow campus_page_context"><span class="campus_page_trail">Ideastone Campus / Faculty &amp; Staff / <strong>OD Staffs</strong></span><span t-if="state.data"><t t-esc="state.data.today"/> · Owner / Admin</span></div>
         <header class="headingrow campus_page_heading_parts"><div class="campus_page_title"><h1>OD Staffs</h1><p>Staff On Duty requests and approvals recorded in the college leave system.</p></div><button type="button" class="btn campus_page_actions" t-on-click="load" t-att-disabled="state.loading"><i class="fa fa-refresh" aria-hidden="true"/> Refresh</button></header>
       </div>
       <p t-if="state.loading" role="status">Loading staff On Duty records…</p><div t-if="state.error" class="staff_error" role="alert"><span t-esc="state.error"/><button type="button" class="btn" t-on-click="load">Retry</button></div>

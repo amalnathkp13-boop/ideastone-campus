@@ -1,0 +1,63 @@
+<odoo>
+  <record id="issued_student_certificates_list" model="ir.ui.view">
+    <field name="name">Student certificates</field>
+    <field name="model">campus.student.issued.certificate</field>
+    <field name="arch" type="xml">
+      <tree><field name="name"/><field name="student_id"/><field name="kind"/>
+        <field name="issue_date"/><field name="company_id" groups="base.group_multi_company"/><field name="state"/></tree>
+    </field>
+  </record>
+  <record id="issued_student_certificates_form" model="ir.ui.view">
+    <field name="name">Issue student certificate</field>
+    <field name="model">campus.student.issued.certificate</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_release" string="Release to student" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+          <button name="action_withdraw" string="Withdraw" type="object" invisible="state != 'released'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet><group>
+          <field name="company_id" groups="!base.group_multi_company" invisible="True"/>
+          <field name="company_id" groups="base.group_multi_company" readonly="state == 'released'"/>
+          <field name="student_id" readonly="state == 'released'"/>
+          <field name="kind" readonly="state == 'released'"/>
+          <field name="name" readonly="state == 'released'"/>
+          <field name="issue_date" readonly="state == 'released'"/>
+          <field name="document" options="{'accepted_file_extensions': '.pdf'}" readonly="state == 'released'"/>
+        </group></sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_issued_student_certificates" model="ir.actions.act_window">
+    <field name="name">Issued student certificates</field>
+    <field name="res_model">campus.student.issued.certificate</field>
+    <field name="view_mode">tree,form</field>
+  </record>
+  <menuitem id="menu_issued_student_certificates" name="Issued student certificates" parent="menu_category_2"
+            action="action_issued_student_certificates" groups="group_mvp_registrar,group_coe_admin" sequence="62"/>
+  <record id="student_requests_issue_certificate_header" model="ir.ui.view">
+    <field name="name">Student requests certificate issuance shortcut</field>
+    <field name="model">campus.service.request</field>
+    <field name="inherit_id" ref="student_requests_tree"/>
+    <field name="arch" type="xml">
+      <xpath expr="//tree/field[1]" position="before"><header>
+        <button type="action" name="%(action_issued_student_certificates)d" string="Issued student certificates"
+                display="always" groups="ideastone_erp.group_mvp_registrar,ideastone_erp.group_coe_admin"/>
+      </header></xpath>
+    </field>
+  </record>
+  <template id="student_requests_issued_certificates" inherit_id="ideastone_erp.student_requests_content">
+    <xpath expr="//section[@id='student_certificates']/div[hasclass('grid3')]" position="before">
+      <section class="panel issued-documents" id="student_issued_certificates">
+        <div class="panel-head"><h2>My issued certificates</h2><span class="pill green">Released by your college</span></div>
+        <t t-set="certificates" t-value="request.env['campus.student.portal']._issued_certificates()"/>
+        <div t-foreach="certificates" t-as="certificate" class="mini-stat">
+          <div><b t-esc="certificate['name']"/><p class="small subtle"><t t-esc="certificate['kind_label']"/> · <t t-esc="certificate['date']"/></p></div>
+          <a class="btn" t-att-href="certificate['url']" t-att-aria-label="'Download ' + certificate['name']">Download PDF</a>
+        </div>
+        <p t-if="not certificates" class="empty">Your released examination and special event certificates will appear here.</p>
+      </section>
+    </xpath>
+  </template>
+</odoo>

@@ -1,36 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-  <template id="vcet_browser_icon" inherit_id="web.layout" priority="90" name="VCET browser icon">
+  <template id="campus_browser_icon" inherit_id="web.layout" priority="90" name="Ideastone browser icon">
     <xpath expr="//head/link[@rel='shortcut icon']" position="replace">
       <link rel="icon" type="image/x-icon" href="/ideastone_campus/static/src/img/icons/favicon.ico"/>
       <link rel="icon" type="image/png" sizes="32x32" href="/ideastone_campus/static/src/img/icons/favicon-32x32.png"/>
       <link rel="icon" type="image/png" sizes="16x16" href="/ideastone_campus/static/src/img/icons/favicon-16x16.png"/>
     </xpath>
   </template>
-  <template id="vcet_backend_touch_icon" inherit_id="web.webclient_bootstrap" name="VCET backend touch icon">
+  <template id="campus_backend_touch_icon" inherit_id="web.webclient_bootstrap" name="Ideastone backend touch icon">
     <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
       <attribute name="href">/ideastone_campus/static/src/img/icons/apple-touch-icon.png</attribute>
       <attribute name="sizes">180x180</attribute>
     </xpath>
   </template>
-  <template id="vcet_browser_tab" inherit_id="web.layout" name="VCET browser tab branding">
-    <xpath expr="//head/title" position="replace"><title t-esc="('%s · VCET Campus ERP' % title) if title else 'VCET Campus ERP'"/></xpath>
+  <template id="campus_browser_tab" inherit_id="web.layout" name="Ideastone browser tab branding">
+    <xpath expr="//head/title" position="replace"><title t-esc="('%s · Ideastone Campus ERP' % title) if title else 'Ideastone Campus ERP'"/></xpath>
   </template>
-  <template id="campus_login_layout" name="VCET campus login layout">
+  <template id="campus_login_layout" name="Ideastone campus login layout">
     <t t-call="web.frontend_layout">
       <t t-set="title">Sign in</t>
-      <t t-set="body_classname" t-value="'vcet_login_body'"/><t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
-      <div class="vcet_login"><section class="vcet_login_left">
-        <img class="vcet_login_logo" src="/ideastone_campus/static/src/img/vcet-tab-icon.png" alt="VCET shield"/>
-        <div class="vcet_login_main"><span class="vcet_eyebrow">A CONNECTED CAMPUS</span><h1>Welcome to<br/>VCET Campus ERP</h1><p>One secure workspace for admissions, academics, attendance, examinations, fees and learning.</p><t t-out="0"/>
-        <p class="vcet_login_notice">Use your college account. Your assigned permissions determine the workspace and records available after sign-in.</p></div>
-        <p class="vcet_login_foot">Velalar College of Engineering and Technology · Powered by Ideastone</p>
-      </section><aside class="vcet_login_visual" aria-label="VCET campus photograph"><div><p>VELALAR COLLEGE OF ENGINEERING AND TECHNOLOGY</p><h2>One campus.<br/>One intelligent workspace.</h2><p>A connected experience for students, faculty, parents and college administration.</p></div><div class="vcet_login_features"><strong>Institutional workspaces</strong><div><span>Admissions</span><span>Academics</span><span>Attendance</span><span>Examinations</span><span>Finance &amp; fees</span><span>Student support</span></div></div></aside></div>
+      <t t-set="body_classname" t-value="'campus_login_body'"/><t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
+      <div class="campus_login"><section class="campus_login_left">
+        <img class="campus_login_logo" src="/ideastone_campus/static/src/img/ideastone-logo.png" alt="Ideastone Technologies"/>
+        <div class="campus_login_main"><span class="campus_eyebrow">A CONNECTED CAMPUS</span><h1>Welcome to<br/>Ideastone Campus ERP</h1><p>One secure workspace for admissions, academics, attendance, examinations, fees and learning.</p><t t-out="0"/>
+        <p class="campus_login_notice">Use your college account. Your assigned permissions determine the workspace and records available after sign-in.</p></div>
+        <p class="campus_login_foot">Ideastone Technologies</p>
+      </section><aside class="campus_login_visual" aria-label="About Ideastone Campus"><div><p>Ideastone Technologies</p><h2>One campus.<br/>One intelligent workspace.</h2><p>A connected experience for students, faculty, parents and college administration.</p></div><div class="campus_login_features"><strong>Institutional workspaces</strong><div><span>Admissions</span><span>Academics</span><span>Attendance</span><span>Examinations</span><span>Finance &amp; fees</span><span>Student support</span></div></div></aside></div>
     </t>
   </template>
-  <template id="login_ideastone" inherit_id="web.login" name="VCET Campus login">
+  <template id="login_ideastone" inherit_id="web.login" name="Ideastone Campus login">
     <xpath expr="//t[@t-call='web.login_layout']" position="attributes"><attribute name="t-call">ideastone_campus.campus_login_layout</attribute></xpath>
-    <xpath expr="//div[contains(@class,'field-login')]" position="before"><fieldset class="vcet_login_roles"><legend>One sign-in for every campus role</legend><span><i class="fa fa-graduation-cap" aria-hidden="true"/>Student</span><span><i class="fa fa-book" aria-hidden="true"/>Faculty</span><span><i class="fa fa-users" aria-hidden="true"/>Parent</span><span><i class="fa fa-shield" aria-hidden="true"/>Admin</span><span><i class="fa fa-inr" aria-hidden="true"/>Accountant</span><span><i class="fa fa-university" aria-hidden="true"/>Principal</span></fieldset></xpath>
+    <xpath expr="//div[contains(@class,'field-login')]" position="before"><fieldset class="campus_login_roles"><legend>One sign-in for every campus role</legend><span><i class="fa fa-graduation-cap" aria-hidden="true"/>Student</span><span><i class="fa fa-book" aria-hidden="true"/>Faculty</span><span><i class="fa fa-users" aria-hidden="true"/>Parent</span><span><i class="fa fa-shield" aria-hidden="true"/>Admin</span><span><i class="fa fa-inr" aria-hidden="true"/>Accountant</span><span><i class="fa fa-university" aria-hidden="true"/>Principal</span></fieldset></xpath>
     <xpath expr="//label[@for='login']" position="replace"><label for="login" class="form-label">College ID / Email</label></xpath>
     <xpath expr="//input[@name='login']" position="attributes"><attribute name="placeholder">Your college ID or email</attribute></xpath>
   </template>

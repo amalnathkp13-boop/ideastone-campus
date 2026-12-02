@@ -1,0 +1,37 @@
+# Disposable procurement QA only. Does not use or alter the user's campus database.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: procurement-local-qa
+      POSTGRES_DB: postgres
+    volumes: ["procurement-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  odoo:
+    image: odoo:17.0
+    depends_on:
+      db: {condition: service_healthy}
+    entrypoint: odoo
+    command:
+      - --db_host=db
+      - --db_user=odoo
+      - --db_password=procurement-local-qa
+      - -d
+      - procurement_preview
+      - --db-filter=^procurement_preview$
+      - --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons
+      - --workers=0
+      - --max-cron-threads=0
+    ports: ["127.0.0.1:${PROCUREMENT_QA_PORT:-18091}:8069"]
+    volumes:
+      - ../../../addons:/mnt/ideastone-addons:ro
+      - ../../../vendor/openeducat_erp:/mnt/openeducat:ro
+      - procurement-odoo:/var/lib/odoo
+volumes:
+  procurement-db:
+  procurement-odoo:

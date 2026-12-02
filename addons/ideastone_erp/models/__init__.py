@@ -90,3 +90,6 @@ from . import hod_dashboard
 from . import hod_directory
 from . import fleet_management
 from . import hall_allocation
+from . import student_exam_application
+from . import student_academic_records
+from . import student_issued_certificates

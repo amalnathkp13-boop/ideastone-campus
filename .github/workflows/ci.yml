@@ -81,6 +81,20 @@ jobs:
                  -i ideastone_campus,ideastone_lms,ideastone_erp,ideastone_ai,ideastone_principal --test-enable --test-tags=/ideastone_erp,/ideastone_ai,/ideastone_principal \
                  --stop-after-init --workers=0 --max-cron-threads=0 --log-level=test 2>&1 | tee install.log
           ! grep -E "^[0-9-]+ [0-9:,]+ [0-9]+ (ERROR|CRITICAL)" install.log
+      - name: Upgrade existing campus indents to the procurement workflow and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network host --entrypoint odoo \
+            -v faculty-ci-data:/var/lib/odoo \
+            -v "$PWD/addons:/mnt/ideastone-addons:ro" \
+            -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
+            odoo:17.0 \
+            --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
+            --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
+            -i ideastone_procurement --test-enable --test-tags=/ideastone_procurement \
+            --stop-after-init --workers=0 --max-cron-threads=0 --log-level=test 2>&1 | tee procurement-install.log
+          ! grep -E "^[0-9-]+ [0-9:,]+ [0-9]+ (ERROR|CRITICAL)" procurement-install.log
       - name: Test summary
         if: always()
         run: |
@@ -274,6 +288,7 @@ jobs:
           name: campus-install-tests
           path: |
             install.log
+            procurement-install.log
             upgrade.log
           retention-days: 14
 

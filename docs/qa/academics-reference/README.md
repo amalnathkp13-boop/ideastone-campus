@@ -40,6 +40,4 @@ After browser entry checks, the preview has 5 academic years, 13 departments, 27
 - Checked every page at **1440, 768, 390 and 320 pixels**: 28 checks, no horizontal page overflow. Wide tables scroll within their own containers. The mobile form fits its viewport.
 - Final preview reload has zero new client errors. `browser-verification.json` records the earlier corrected form binding error separately.
 
-Screenshots: `overview-desktop.png`, `programmes-desktop.png`, `curriculum-desktop.png`, `curriculum-tablet.png`, `curriculum-phone.png`, `subject-form-phone.png`.
-
 Local raw logs are ignored by Git. No runtime passwords or student information from an actual institution are included in these artifacts.

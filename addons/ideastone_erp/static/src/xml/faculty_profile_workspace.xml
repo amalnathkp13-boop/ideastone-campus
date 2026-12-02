@@ -10,7 +10,7 @@
         <t t-if="d">
           <div class="breadcrumb">
             <span t-if="d.hod">HOD workspace</span>
-            <t t-else=""><span>VCET Campus</span><span>›</span><span>My profile &amp; payroll</span></t>
+            <t t-else=""><span>Ideastone Campus</span><span>›</span><span>My profile &amp; payroll</span></t>
             <span>›</span>
             <span t-esc="title"/>
           </div>
@@ -1051,7 +1051,7 @@
             </t>
           </section>
           <div class="footer">
-            <t t-esc="d.hod ? 'VCET Campus ERP · HOD workspace' : d.company + ' · Faculty workspace'"/> · <t t-esc="d.demo ? 'Sample records' : 'Saved staff records'"/>
+            <t t-esc="d.hod ? 'Ideastone Campus ERP · HOD workspace' : d.company + ' · Faculty workspace'"/> · <t t-esc="d.demo ? 'Sample records' : 'Saved staff records'"/>
           </div>
         </t>
       </div>

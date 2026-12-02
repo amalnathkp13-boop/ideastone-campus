@@ -78,5 +78,5 @@ synthetic records remain available for review.
 - Ruff, JavaScript syntax, XML parsing and Git whitespace checks passed.
 
 `browser-verification.json` records layout/style checks and the browser scenarios.
-Screenshots show desktop, phone, entry and department-breakdown views. Raw local
-runtime/test logs are ignored by Git.
+Screenshots show the overview, structures, assignment and payment views on phones.
+Raw local runtime/test logs are ignored by Git.

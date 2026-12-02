@@ -1,6 +1,6 @@
 # Owner / Admin college calendar
 
-The Owner workspace replaces its Timetable module with Calendar in the same sidebar position. Teaching allocation remains available under Faculty & Staff. The page follows the supplied `VCET_Calendar_Module_edited.html`: month/agenda views, category and status filters, event search, activity counts, event details and schedules. Filters and view buttons retain the document's 14px text and compact padding.
+The Owner workspace replaces its Timetable module with Calendar in the same sidebar position. Teaching allocation remains available under Faculty & Staff. The page follows the supplied Calendar design reference: month/agenda views, category and status filters, event search, activity counts, event details and schedules. Filters and view buttons retain the document's 14px text and compact padding.
 
 Activities are stored in `campus.calendar.event`, with active-college record rules, admin create/edit access and management read-only access. Personal reminders use Odoo activities. The 17 reference activities load only as demo data, with sample labels and descriptions.
 

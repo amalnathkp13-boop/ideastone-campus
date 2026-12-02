@@ -9,7 +9,7 @@ assert not env["res.users"].search_count([("login", "=", "academics.admin.previe
 password = os.environ["ACADEMICS_PREVIEW_PASSWORD"]
 sample = json.loads(Path("/tmp/academics-sample-records.json").read_text())
 company = env.company
-company.write({"name": "VCET Academic Reference Preview", "campus_demo": True})
+company.write({"name": "Ideastone Academic Reference Preview", "campus_demo": True})
 owner = env["res.users"].create({"name": "Academic Preview Admin", "login": "academics.admin.preview", "password": password,
     "company_id": company.id, "company_ids": [(6, 0, [company.id])],
     "groups_id": [(6, 0, [env.ref("ideastone_erp.group_mvp_owner").id, env.ref("ideastone_erp.group_manager").id])], "tz": "Asia/Kolkata"})

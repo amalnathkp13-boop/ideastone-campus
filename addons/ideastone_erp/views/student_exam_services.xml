@@ -1,0 +1,109 @@
+<odoo>
+  <data noupdate="1">
+    <record id="student_request_exam_application" model="campus.student.request.type">
+      <field name="name">Exam application</field>
+      <field name="code">exam_application</field>
+      <field name="kind">exam_application</field>
+      <field name="company_id" eval="False"/>
+      <field name="guidance">Apply for a released exam session through Examinations &amp; Results.</field>
+    </record>
+  </data>
+  <record id="student_exam_session_application_settings" model="ir.ui.view">
+    <field name="name">op.exam.session.student.application</field>
+    <field name="model">op.exam.session</field>
+    <field name="inherit_id" ref="mvp_exam_sessions_form"/>
+    <field name="arch" type="xml">
+      <field name="exam_type" position="after">
+        <field name="portal_online_exam"/>
+        <field name="portal_apply_from"/>
+        <field name="portal_apply_until"/>
+      </field>
+    </field>
+  </record>
+  <record id="student_exam_request_session" model="ir.ui.view">
+    <field name="name">campus.service.request.exam.session</field>
+    <field name="model">campus.service.request</field>
+    <field name="inherit_id" ref="student_requests_form"/>
+    <field name="arch" type="xml">
+      <field name="portal_attendance_id" position="after">
+        <field name="portal_exam_session_id" invisible="not portal_exam_session_id"/>
+      </field>
+    </field>
+  </record>
+  <template id="student_exam_services_navigation" inherit_id="student_workspace">
+    <xpath expr="//a[@href='#student_results']" position="after">
+      <a href="#student_question_papers">Question papers</a>
+      <a href="#student_exam_applications">Exam applications</a>
+      <a href="#student_exam_certificates">Exam certificates</a>
+    </xpath>
+  </template>
+  <template id="student_exam_services_content" inherit_id="student_examinations_content">
+    <xpath expr="//article[hasclass('exam_semester_step')][2]/p" position="replace">
+      <p><a href="#student_exam_applications">Check open applications</a> for your eligible papers and submission status.</p>
+    </xpath>
+    <xpath expr="//div[hasclass('exam_checklist')]//dd[preceding-sibling::dt[.='Registration &amp; fee status']]" position="replace">
+      <dd><a href="#student_exam_applications">Exam applications</a> · <a t-att-href="student_url_for('fees')">Fees &amp; Payments</a></dd>
+    </xpath>
+    <xpath expr="//section[div[hasclass('exam_resource_grid')]]" position="attributes">
+      <attribute name="id">student_question_papers</attribute>
+    </xpath>
+    <xpath expr="//div[hasclass('exam_filters')]/label[1]" position="before">
+      <label>Result type
+        <select data-exam-filter="kind">
+          <option value="all">All published results</option>
+          <option value="internal">Institution tests</option>
+          <option value="semester">University marks</option>
+          <option value="online">Online exam results</option>
+        </select>
+      </label>
+    </xpath>
+    <xpath expr="//tr[hasclass('exam_result_row')]" position="attributes">
+      <attribute name="t-att-data-kind">r['kind']</attribute>
+      <attribute name="t-att-data-online">'yes' if r['online'] else 'no'</attribute>
+    </xpath>
+    <xpath expr="//section[@id='student_results']" position="after">
+      <section id="student_exam_applications" class="exam_page" data-exam-page="applications" hidden="hidden">
+        <div class="exam_pagehead"><div><h1>Exam applications</h1><p>Apply for an open session and track the examination office’s response.</p></div></div>
+        <div class="exam_panel"><div class="exam_panel_head"><h2>Open for application</h2></div>
+          <div t-if="d['exam_applications']['open']" class="exam_assessment_grid">
+            <article class="exam_assessment_card" t-foreach="d['exam_applications']['open']" t-as="session">
+              <h3 t-esc="session['name']"/><p t-esc="session['subjects']"/>
+              <p>Apply by <strong t-esc="session['deadline']"/></p>
+              <form method="post" action="/my/campus/student/action">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="operation" value="exam_apply"/>
+                <input type="hidden" name="session_id" t-att-value="session['id']"/>
+                <input type="hidden" t-foreach="d['filters'].items()" t-as="param" t-att-name="param[0]" t-att-value="param[1]"/>
+                <button type="submit" class="exam_button primary">Apply for this session</button>
+              </form>
+            </article>
+          </div>
+          <p t-else="" class="exam_empty">There are no open sessions awaiting your application for this enrolment.</p>
+        </div>
+        <div class="exam_panel"><div class="exam_panel_head"><h2>My applications</h2></div>
+          <div t-if="d['exam_applications']['history']" class="exam_table_wrap"><table>
+            <thead><tr><th>Exam session</th><th>Reference</th><th>Submitted</th><th>Status</th></tr></thead>
+            <tbody><tr t-foreach="d['exam_applications']['history']" t-as="row">
+              <td t-esc="row['name']"/><td t-esc="row['reference']"/><td t-esc="row['date']"/><td t-esc="row['status']"/>
+            </tr></tbody>
+          </table></div>
+          <p t-else="" class="exam_empty">Your submitted applications will appear here.</p>
+          <a class="exam_button" t-att-href="student_url_for('requests') + '#student_request_history'">View request updates</a>
+        </div>
+      </section>
+      <section id="student_exam_certificates" class="exam_page" data-exam-page="certificates" hidden="hidden">
+        <div class="exam_pagehead"><div><h1>Exam certificates</h1><p>Official certificates issued to you by the college.</p></div></div>
+        <div class="exam_panel"><div class="exam_panel_head"><h2>Issued certificates</h2></div>
+          <div t-if="d['exam_certificates']" class="exam_table_wrap"><table>
+            <thead><tr><th>Certificate</th><th>Issue date</th><th>Document</th></tr></thead>
+            <tbody><tr t-foreach="d['exam_certificates']" t-as="cert">
+              <td t-esc="cert['name']"/><td t-esc="cert['date']"/>
+              <td><a class="exam_button" t-att-href="cert['url']">Download PDF</a></td>
+            </tr></tbody>
+          </table></div>
+          <p t-else="" class="exam_empty">The examination office has not issued a certificate to your account yet.</p>
+        </div>
+      </section>
+    </xpath>
+  </template>
+</odoo>

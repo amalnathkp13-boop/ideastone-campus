@@ -1,0 +1,20 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+indent_requester,Procurement requester,ideastone_erp.model_campus_purchase_request,ideastone_procurement.group_requester,1,1,1,0
+indent_faculty,Procurement faculty,ideastone_erp.model_campus_purchase_request,openeducat_core.group_op_faculty,1,1,0,0
+indent_hod,Procurement hod,ideastone_erp.model_campus_purchase_request,ideastone_erp.group_mvp_hod,1,1,0,0
+indent_principal,Procurement principal,ideastone_erp.model_campus_purchase_request,ideastone_principal.group_principal,1,1,0,0
+indent_management,Procurement management,ideastone_erp.model_campus_purchase_request,ideastone_erp.group_mvp_owner,1,1,0,0
+indent_hrd,Procurement HRD,ideastone_erp.model_campus_purchase_request,ideastone_erp.group_people,1,1,0,0
+procurement_line,Procurement line,model_campus_procurement_line,base.group_user,1,1,1,1
+procurement_quotation,Procurement quotation,model_campus_procurement_quotation,base.group_user,1,1,1,1
+procurement_quotation_line,Procurement quotation_line,model_campus_procurement_quotation_line,base.group_user,1,1,1,1
+procurement_audit,Procurement history,model_campus_procurement_audit,base.group_user,1,0,0,0
+procurement_policy_read,Procurement policy reader,model_campus_procurement_policy,base.group_user,1,0,0,0
+procurement_policy_admin,Procurement policy administrator,model_campus_procurement_policy,base.group_system,1,1,1,0
+procurement_decision,Procurement decision,model_campus_procurement_decision,base.group_user,1,1,1,1
+procurement_export,Procurement export,model_campus_procurement_export,base.group_user,1,1,1,1
+procurement_lab_requester,Procurement lab catalogue requester,openeducat_classroom.model_op_classroom,group_requester,1,0,0,0
+procurement_lab_manager,Procurement lab catalogue manager,openeducat_classroom.model_op_classroom,ideastone_erp.group_manager,1,0,0,0
+procurement_lab_purchasing,Procurement lab catalogue purchasing,openeducat_classroom.model_op_classroom,ideastone_erp.group_purchasing,1,0,0,0
+procurement_lab_hrd,Procurement lab catalogue HRD,openeducat_classroom.model_op_classroom,ideastone_erp.group_people,1,0,0,0
+procurement_asset_requester,Procurement existing asset catalogue,maintenance.model_maintenance_equipment,group_requester,1,0,0,0
