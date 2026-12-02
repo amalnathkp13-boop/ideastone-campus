@@ -1,0 +1,116 @@
+<odoo>
+  <record id="form_indent" model="ir.ui.view"><field name="name">campus.procurement.indent.form</field><field name="model">campus.purchase.request</field><field name="priority">80</field><field name="arch" type="xml">
+    <form string="Purchase request / indent" js_class="campus_procurement_request_form" class="campus_procurement_record campus_procurement_request" create="true" delete="false" duplicate="false">
+      <header>
+        <button name="action_submit" type="object" string="Submit for signatures" class="oe_highlight" invisible="procurement_state not in ('draft','returned') or requester_id != uid"/>
+        <button name="action_review" type="object" string="Review decision" class="oe_highlight" invisible="not can_review_stage"/>
+        <button name="action_raise_indent" type="object" string="Raise indent" class="oe_highlight" invisible="not can_raise_indent" confirm="Raise the indent using the signed item list, quantities and estimates?"/>
+        <button name="action_submit_quotations" type="object" string="Submit quotations to Management" class="oe_highlight" invisible="not is_collector"/>
+        <button name="action_purchase" type="object" string="Create purchase order" class="oe_highlight" invisible="not can_prepare_order or procurement_state != 'vendor_approved'" confirm="Create a purchase order from the approved vendor quote?"/>
+        <button name="action_purchase" type="object" string="Open purchase order" invisible="not can_prepare_order or procurement_state != 'po_created'"/>
+        <button name="action_review" type="object" string="Request revision" invisible="requester_id != uid or procurement_state in ('draft','returned','cancelled','po_created') or (faculty_quote_flow and (faculty_view or procurement_state in ('vendor_review','vendor_approved')))"/>
+        <button name="action_cancel" type="object" string="Cancel indent" confirm="Cancel this indent and retain its audit history?" invisible="requester_id != uid or procurement_state in ('cancelled','po_created') or (faculty_quote_flow and (faculty_view or procurement_state in ('vendor_review','vendor_approved')))"/>
+        <field name="procurement_state" widget="statusbar" statusbar_visible="draft,hod,principal,management,raise_indent,collecting,vendor_review,vendor_approved,po_created" invisible="faculty_view or (not faculty_quote_flow and reference)"/>
+        <field name="procurement_state" widget="statusbar" statusbar_visible="draft,hod,manager,principal,raise_indent,management,indent_approved,collecting,vendor_review,vendor_approved,po_created" invisible="faculty_view or faculty_quote_flow or not reference"/>
+      </header>
+      <sheet>
+        <field name="procurement_workflow" invisible="True"/><field name="can_edit" invisible="True"/><field name="can_review_stage" invisible="True"/><field name="can_raise_indent" invisible="True"/><field name="can_prepare_order" invisible="True"/><field name="faculty_quote_flow" invisible="True"/><field name="faculty_view" invisible="True"/><field name="is_collector" invisible="True"/><field name="currency_id" invisible="True"/>
+        <div class="oe_title">
+          <h1 class="pc-record-heading">Purchase request</h1>
+          <label for="name" string="Request title"/>
+          <div class="pc-request-title"><field name="name" placeholder="e.g. Audio equipment for campus cultural event" readonly="not can_edit"/></div>
+          <div class="procurement-reference">
+            <field name="reference" class="oe_inline" invisible="not reference"/>
+            <span invisible="not indent_number or (faculty_view and not is_collector)">Indent <field name="indent_number" class="oe_inline"/></span>
+            <span invisible="not reference or faculty_view">Revision <field name="procurement_version" class="oe_inline"/></span>
+          </div>
+        </div>
+        <div class="pc-form-guidance" role="note">
+          <p invisible="not can_edit">Add the products, quantities and approximate prices, then submit your request for approval. Supporting files are optional.</p>
+          <p invisible="can_edit or not faculty_view or is_collector">This request is read-only. Its overall approval is shown below.</p>
+          <p invisible="not is_collector">The signed indent is ready. Add at least three Indian vendor quotations, then submit them to Management.</p>
+          <p invisible="not can_review_stage">Review the requested products and estimates, then record your approval, return or rejection.</p>
+          <p invisible="not can_raise_indent">All required signatures are complete. Raise the indent to return the approved requirements to the originating faculty member.</p>
+          <p invisible="not can_prepare_order">Prepare or open the purchase order using the selected vendor quotation and its delivery and payment terms.</p>
+        </div>
+        <group string="Request information" class="procurement-request-fields">
+          <group><field name="purchase_purpose" readonly="not can_edit"/>
+            <field name="event_name" invisible="purchase_purpose != 'event'" required="purchase_purpose == 'event'" readonly="not can_edit"/>
+            <field name="department_id" readonly="not can_edit"/>
+          </group>
+          <group><field name="required_on" string="Required by" readonly="not can_edit"/>
+            <field name="priority" readonly="not can_edit"/>
+            <field name="approval_outcome" string="Overall approval" invisible="not faculty_view or not reference"/>
+          </group>
+        </group>
+        <notebook>
+          <page name="requested_products" string="Requested products">
+            <field name="line_ids" class="procurement-request-lines" readonly="not can_edit" context="{'default_indent_id':id}">
+              <tree editable="bottom">
+                <control><create string="Add product"/></control>
+                <field name="company_id" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="product_id" string="Product name" placeholder="Search products" options="{'no_create': True}"/>
+                <field name="quantity"/>
+                <field name="unit_price" string="Approx. unit price" width="140px"/>
+                <field name="total" string="Estimated total" sum="Estimated total" width="120px"/>
+                <field name="specification" optional="hide"/>
+                <field name="uom_id" optional="hide"/>
+                <field name="tax_ids" widget="many2many_tags" optional="hide"/>
+              </tree>
+            </field>
+            <group>
+              <field name="justification" placeholder="Explain why these products are needed" readonly="not can_edit"/>
+              <field name="document_filename" invisible="True"/>
+              <field name="document" string="Supporting file (optional)" filename="document_filename" readonly="not can_edit"/>
+              <field name="total" string="Estimated request total" readonly="True"/>
+            </group>
+          </page>
+          <page string="Request details"><group><group>
+            <field name="requester_id" readonly="True"/><field name="requester_employee_id" readonly="True"/>
+            <field name="company_id" readonly="True"/>
+          </group><group>
+            <field name="indent_date" string="Request date" readonly="not can_edit"/>
+            <field name="laboratory_id" readonly="not can_edit"/>
+            <field name="requirement_type" readonly="not can_edit"/>
+            <field name="asset_id" readonly="not can_edit" invisible="requirement_type == 'new'"/>
+          </group></group></page>
+          <page string="Approval authorities" invisible="faculty_view"><group><group><field name="hod_user_id" readonly="True"/><field name="manager_user_id" readonly="True" invisible="faculty_quote_flow"/><field name="principal_user_id" readonly="True"/></group><group><field name="management_user_id" readonly="True"/><field name="policy_id" readonly="True"/><field name="allow_nonlowest" readonly="True"/><field name="assigned_user_id" readonly="True"/></group></group><p>These authorities are frozen on submission. Change the department policy for future revisions through an authorized administrator.</p></page>
+          <page string="Vendor quotations" invisible="faculty_view and not is_collector"><div class="mb-3" invisible="not is_collector"><button name="action_print_rfq" type="object" string="Download RFQ for suppliers" class="btn-secondary"/></div><field name="quotation_ids" context="{'default_indent_id':id}" readonly="not is_collector"><tree create="true" delete="false"><field name="reference"/><field name="vendor_id"/><field name="indent_version"/><field name="revision"/><field name="valid_until"/><field name="total"/><field name="locked"/><field name="superseded"/></tree></field>
+            <button name="action_print_comparison" type="object" string="Export comparative statement" class="btn-secondary" invisible="faculty_view"/>
+            <group invisible="faculty_view"><field name="selected_quotation_id" readonly="True"/><field name="selection_reason" readonly="True"/><field name="approved_value" readonly="True"/><field name="purchase_id" readonly="True" invisible="not can_prepare_order"/></group></page>
+          <page string="History &amp; signatures" invisible="faculty_view"><p>Authenticated electronic approvals; these are not legally certified digital signatures. Historical approvals remain attached to their original revision.</p><field name="audit_ids" readonly="True"><tree create="false" delete="false" edit="false"><field name="signed_at"/><field name="version"/><field name="actor_name"/><field name="designation"/><field name="decision"/><field name="note"/><field name="digest" optional="hide"/></tree></field></page>
+        </notebook>
+        <div class="procurement-documents" invisible="faculty_view"><button name="action_print_indent" type="object" string="Export request / indent PDF"/><button name="action_print_selection" type="object" string="Export vendor decision PDF" invisible="not selected_quotation_id"/></div>
+      </sheet><div class="oe_chatter" invisible="faculty_view"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+    </form>
+  </field></record>
+  <record id="tree_indent" model="ir.ui.view"><field name="name">campus.procurement.indent.tree</field><field name="model">campus.purchase.request</field><field name="priority">80</field><field name="arch" type="xml"><tree string="Procurement indents" delete="false"><field name="reference"/><field name="indent_number"/><field name="name"/><field name="department_id"/><field name="laboratory_id" optional="hide"/><field name="requester_id"/><field name="required_on"/><field name="procurement_state"/><field name="total" sum="Estimated value"/><field name="approved_value" sum="Approved procurement value"/><field name="currency_id" optional="hide"/></tree></field></record>
+  <record id="form_quotation" model="ir.ui.view"><field name="name">campus.procurement.quotation.form</field><field name="model">campus.procurement.quotation</field><field name="arch" type="xml">
+    <form string="Vendor quotation" class="campus_procurement_record" delete="false" duplicate="false"><header><button name="action_revise" type="object" string="Create correction revision" invisible="superseded or not locked"/><button name="action_print" type="object" string="Quotation PDF"/></header><sheet><field name="currency_id" invisible="True"/><field name="company_id" invisible="True"/><field name="can_edit" invisible="True"/><field name="domestic_only" invisible="True"/><field name="india_id" invisible="True"/>
+      <div class="oe_title"><h1><field name="reference" placeholder="Vendor quotation reference" readonly="not can_edit"/></h1></div><div class="alert alert-info">Record each supplier’s quoted products, prices and terms against the approved quantities.</div>
+      <group><group><field name="indent_id" readonly="id"/><field name="vendor_id" string="Supplier" domain="[('commercial_partner_id.country_id','=',india_id)] if domestic_only else []" options="{'no_create': True}" readonly="not can_edit"/><field name="quotation_date" readonly="not can_edit"/><field name="valid_until" readonly="not can_edit"/></group><group><field name="indent_version" readonly="True"/><field name="revision" readonly="True"/><field name="locked" readonly="True"/><field name="superseded" readonly="True"/><field name="document_filename" invisible="True"/><field name="document" filename="document_filename" readonly="not can_edit"/></group></group>
+      <field name="line_ids" readonly="not can_edit"><tree editable="bottom"><field name="company_id" column_invisible="True"/><field name="currency_id" column_invisible="True"/><field name="indent_line_id" domain="[('indent_id','=',parent.indent_id)]" options="{'no_create': True}"/><field name="specification" readonly="True"/><field name="quantity" readonly="True"/><field name="uom_id" readonly="True"/><field name="brand"/><field name="offered_product"/><field name="unit_price"/><field name="discount"/><field name="tax_ids" widget="many2many_tags"/><field name="total" sum="Items total"/></tree></field>
+      <group><group string="Delivery &amp; commercial terms"><field name="delivery_terms" readonly="not can_edit"/><field name="delivery_days" readonly="not can_edit"/><field name="warranty" readonly="not can_edit"/><field name="payment_term_id" readonly="not can_edit"/><field name="payment_instructions" readonly="not can_edit" placeholder="e.g. 50% advance, balance due at delivery"/></group><group string="Additional charges"><field name="freight" readonly="not can_edit"/><field name="additional_charges" readonly="not can_edit"/><field name="charge_tax_ids" widget="many2many_tags" readonly="not can_edit"/><field name="tax_total" readonly="True"/><field name="total" readonly="True"/></group></group><group><field name="compliance_note" readonly="not can_edit" placeholder="State any exception; a non-empty exception makes this quotation ineligible."/></group>
+    </sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+  </field></record>
+  <record id="form_decision" model="ir.ui.view"><field name="name">campus.procurement.decision.form</field><field name="model">campus.procurement.decision</field><field name="arch" type="xml"><form string="Procurement decision"><group><field name="indent_id"/><field name="indent_version" invisible="True"/><field name="department_id" invisible="True"/><field name="company_id" invisible="True"/><field name="collector_group_id" invisible="True"/><field name="request_intake" invisible="True"/><field name="decision" widget="procurement_decision"/><field name="user_id" domain="[('groups_id','in',[collector_group_id]),('company_ids','in',[company_id]),('active','=',True)] + ([] if request_intake else [('dept_id','=',department_id)])" invisible="decision != 'assign'" required="decision == 'assign'"/><field name="quotation_id" domain="[('indent_id','=',indent_id),('superseded','=',False),('indent_version','=',indent_version)]" invisible="decision != 'select'" required="decision == 'select'"/><field name="remark" placeholder="Record your review, correction reason or selection justification" required="decision in ('returned','rejected','revise','quotes_return')"/></group><p class="text-muted">Your account, decision, date and indent revision are recorded in immutable history. The server validates your authority and the current workflow stage.</p><footer><button name="action_apply" type="object" string="Confirm decision" class="btn-primary"/><button string="Cancel" special="cancel" class="btn-secondary"/></footer></form></field></record>
+  <record id="tree_policy" model="ir.ui.view"><field name="name">campus.procurement.policy.tree</field><field name="model">campus.procurement.policy</field><field name="arch" type="xml"><tree><field name="name"/><field name="company_id"/><field name="department_id"/><field name="hod_user_id"/><field name="manager_user_id"/><field name="principal_user_id"/><field name="management_user_id"/><field name="allow_nonlowest"/></tree></field></record>
+  <record id="form_policy" model="ir.ui.view"><field name="name">campus.procurement.policy.form</field><field name="model">campus.procurement.policy</field><field name="arch" type="xml"><form string="Department procurement policy"><sheet><h1><field name="name"/></h1><group><group><field name="company_id"/><field name="department_id"/><field name="hod_user_id"/><field name="manager_user_id"/></group><group><field name="principal_user_id"/><field name="management_user_id"/><field name="allow_nonlowest"/><field name="charge_product_id"/></group></group><p>New requests require separate HOD, Principal and Management accounts. Grant the designated Management account native Purchase User access. The Manager field applies to earlier requests.</p></sheet></form></field></record>
+  <record id="action_policy" model="ir.actions.act_window"><field name="name">Procurement authorities &amp; policy</field><field name="res_model">campus.procurement.policy</field><field name="view_mode">tree,form</field><field name="groups_id" eval="[(4,ref('base.group_system'))]"/></record>
+  <record id="action_overview" model="ir.actions.client"><field name="name">Overview</field><field name="tag">ideastone_procurement.workspace</field><field name="params" eval="{'view':'overview'}"/></record>
+  <record id="action_indents" model="ir.actions.client"><field name="name">Requests &amp; indents</field><field name="tag">ideastone_procurement.workspace</field><field name="params" eval="{'view':'indents'}"/></record>
+  <record id="action_approvals" model="ir.actions.client"><field name="name">Approvals</field><field name="tag">ideastone_procurement.workspace</field><field name="params" eval="{'view':'approvals'}"/></record>
+  <record id="action_quotations" model="ir.actions.client"><field name="name">Quotations</field><field name="tag">ideastone_procurement.workspace</field><field name="params" eval="{'view':'quotations'}"/></record>
+  <record id="action_comparison" model="ir.actions.client"><field name="name">Vendor Comparison</field><field name="tag">ideastone_procurement.workspace</field><field name="params" eval="{'view':'comparison'}"/></record>
+  <record id="action_orders" model="ir.actions.client"><field name="name">Purchase Orders</field><field name="tag">ideastone_procurement.workspace</field><field name="params" eval="{'view':'orders'}"/></record>
+  <record id="action_vendors" model="ir.actions.client"><field name="name">Vendor Directory</field><field name="tag">ideastone_procurement.workspace</field><field name="params" eval="{'view':'vendors'}"/></record>
+  <record id="action_reports" model="ir.actions.client"><field name="name">Reports</field><field name="tag">ideastone_procurement.workspace</field><field name="params" eval="{'view':'reports'}"/></record>
+  <record id="search_indent" model="ir.ui.view"><field name="name">campus.procurement.indent.search</field><field name="model">campus.purchase.request</field><field name="arch" type="xml"><search><field name="reference"/><field name="name"/><field name="department_id"/><field name="laboratory_id"/><field name="requester_id"/><filter name="by_department" string="Department" context="{'group_by':'department_id'}"/><filter name="by_laboratory" string="Laboratory" context="{'group_by':'laboratory_id'}"/><filter name="by_authority" string="Approval stage" context="{'group_by':'procurement_state'}"/><filter name="by_month" string="Month" context="{'group_by':'indent_date:month'}"/><filter name="period" string="Indent date" date="indent_date"/></search></field></record>
+  <record id="pivot_indent" model="ir.ui.view"><field name="name">campus.procurement.indent.pivot</field><field name="model">campus.purchase.request</field><field name="arch" type="xml"><pivot string="Department procurement"><field name="department_id" type="row"/><field name="laboratory_id" type="row"/><field name="indent_date" type="col" interval="month"/><field name="total" type="measure"/><field name="approved_value" type="measure"/><field name="committed_value" type="measure"/></pivot></field></record>
+  <record id="graph_indent" model="ir.ui.view"><field name="name">campus.procurement.indent.graph</field><field name="model">campus.purchase.request</field><field name="arch" type="xml"><graph string="Monthly approved procurement"><field name="indent_date" interval="month"/><field name="department_id"/><field name="approved_value" type="measure"/></graph></field></record>
+  <record id="action_indent_register" model="ir.actions.act_window"><field name="name">Procurement register</field><field name="res_model">campus.purchase.request</field><field name="view_mode">tree,form,pivot,graph</field><field name="view_id" ref="tree_indent"/><field name="search_view_id" ref="search_indent"/><field name="domain">[('procurement_workflow','=',True)]</field><field name="context">{'default_procurement_workflow': True}</field><field name="view_ids" eval="[(5,0,0),(0,0,{'view_mode':'tree','view_id':ref('tree_indent')}),(0,0,{'view_mode':'form','view_id':ref('form_indent')}),(0,0,{'view_mode':'pivot','view_id':ref('pivot_indent')}),(0,0,{'view_mode':'graph','view_id':ref('graph_indent')})]"/></record>
+  <record id="ideastone_erp.action_purchase_request" model="ir.actions.act_window"><field name="name">Procurement indents</field><field name="view_id" ref="tree_indent"/><field name="search_view_id" ref="search_indent"/><field name="domain">[('procurement_workflow','=',True)]</field><field name="context">{'default_procurement_workflow': True}</field><field name="view_ids" eval="[(5,0,0),(0,0,{'view_mode':'tree','view_id':ref('tree_indent')}),(0,0,{'view_mode':'form','view_id':ref('form_indent')}),(0,0,{'view_mode':'pivot','view_id':ref('pivot_indent')}),(0,0,{'view_mode':'graph','view_id':ref('graph_indent')})]"/></record>
+  <record id="action_legacy_indents" model="ir.actions.act_window"><field name="name">Historical purchase indents</field><field name="res_model">campus.purchase.request</field><field name="view_mode">tree,form</field><field name="view_id" ref="ideastone_erp.view_purchase_request_tree"/><field name="domain">[('procurement_workflow','=',False)]</field><field name="context">{'create': False}</field><field name="groups_id" eval="[(4,ref('ideastone_erp.group_manager')),(4,ref('ideastone_erp.group_purchasing')),(4,ref('ideastone_erp.group_finance'))]"/></record>
+  <menuitem id="menu_procurement" name="Indent &amp; Procurement" action="action_overview" sequence="35" groups="group_requester,ideastone_erp.group_purchasing,ideastone_erp.group_manager,ideastone_erp.group_mvp_hod,ideastone_principal.group_principal,ideastone_erp.group_mvp_owner,openeducat_core.group_op_faculty"/>
+</odoo>
