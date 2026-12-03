@@ -77,11 +77,11 @@ async function markup(page) {
         await page.locator('.campus_dashboard').evaluate(element=>element.scrollTop=0);
         const overview=await rpc(page,'campus.dashboard','get_overview');
         const modules=(await page.locator('.campus_sidebar nav .campus_nav_link').allTextContents()).map(label=>label.trim());
-        // 13 base modules, Accounts, Complaints, and enabled optional modules.
+        // 13 base modules, Accounts, Complaints, Campus Placements, and enabled optional modules.
         const aiPack=modules.includes('AI insights');
         const procurement=overview.faculty_modules.some(module=>module.key==='procurement');
-        if(modules.length!==15+Number(aiPack)+Number(procurement)
-            || !modules.includes('Accounts') || !modules.includes('Complaints')
+        if(modules.length!==16+Number(aiPack)+Number(procurement)
+            || !['Accounts','Complaints','Campus Placements'].every(label=>modules.includes(label))
             || modules.includes('Indent & Procurement')!==procurement)
             throw Error('Owner sidebar does not match the expected modules');
         let checkedViews=0;
@@ -119,7 +119,12 @@ async function markup(page) {
         }
         for (const module of overview.faculty_modules.filter(module=>module.key!=='home')) {
             await page.locator('.campus_sidebar').getByRole('button',{name:module.label,exact:true}).click();
-            await page.getByRole('heading',{name:({admissions:'Admissions',students:'Student directory',staff:'Staff Directory',calendar:'College Calendar',attendance:'Attendance Overview',accounts:'Accountant overview'})[module.key]||module.label,exact:true,level:1}).waitFor();
+            if (module.key==='placements') {
+                await page.frameLocator('iframe[title="Campus Placements workspace"]')
+                    .getByRole('heading',{name:'Campus placements',exact:true,level:1}).waitFor();
+            } else {
+                await page.getByRole('heading',{name:({admissions:'Admissions',students:'Student directory',staff:'Staff Directory',calendar:'College Calendar',attendance:'Attendance Overview',accounts:'Accountant overview'})[module.key]||module.label,exact:true,level:1}).waitFor();
+            }
         }
         await page.locator('.campus_sidebar').getByRole('button',{name:'Attendance',exact:true}).click();
         const attendance=page.locator('.owner_attendance');
@@ -140,6 +145,13 @@ async function markup(page) {
                 throw Error(`Owner ${mode} attendance does not reconcile with saved records`);
             }
             await page.screenshot({path:path.join(out,`owner-attendance-${mode}-1440.png`),fullPage:true});
+        }
+        await page.locator('.campus_sidebar').getByRole('button',{name:'Campus Placements',exact:true}).click();
+        const placements=page.frameLocator('iframe[title="Campus Placements workspace"]');
+        await placements.getByRole('heading',{name:'Campus placements',exact:true,level:1}).waitFor();
+        for(const item of overview.faculty_modules.find(module=>module.key==='placements').items) {
+            await page.locator('.campus_faculty_subnav').getByRole('button',{name:item.label,exact:true}).click();
+            await placements.getByRole('region',{name:'Campus placements · '+item.label,exact:true}).waitFor();
         }
         await page.locator('.campus_sidebar').getByRole('button',{name:'Admissions',exact:true}).click();
         await page.getByRole('heading',{name:'Admissions',exact:true}).waitFor();
