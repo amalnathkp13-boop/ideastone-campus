@@ -835,6 +835,8 @@ export class CampusNavigation extends CampusBase {
             if (module) this.state.module = module.key;
         }
         if (action.tag === "ideastone_erp.owner_placements") {
+            // A navigation load that finishes after the click must not leave another module active.
+            this.state.module = "placements";
             const screen = this.router.current.hash.placements_screen || action.context?.placements_screen || "overview";
             this.env.bus.trigger("CAMPUS:PAGE", screen);
         }

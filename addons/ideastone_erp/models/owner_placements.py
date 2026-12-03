@@ -201,6 +201,8 @@ class OwnerPlacementsUI(models.AbstractModel):
         self._check_owner()
         company = self.env.company
         departments = self._records("op.department", [("active", "=", True)], order="placement_sequence,code,name,id")
+        # Drives can only target departments that offer an academic programme.
+        with_programmes = set(self._records("op.course", [("department_id", "in", departments.ids), ("active", "=", True)]).department_id.ids)
         profiles = self._records("campus.placement.profile").with_context(bin_size=True)
         profile_map = {profile.student_id.id: profile for profile in profiles}
         enrolments = self._records("op.student.course", order="id desc")
@@ -287,7 +289,8 @@ class OwnerPlacementsUI(models.AbstractModel):
                 "today": str(fields.Date.context_today(self)), "snapshotDate": str(fields.Date.context_today(self)),
                 "years": years or [current], "currentYear": current if current in years or not years else years[0], "unassigned_count": unassigned,
                 "departments": [{"id": str(department.id), "code": department.code or department.name, "name": department.name,
-                                 "coordinator": department.placement_coordinator or "Not assigned"} for department in departments],
+                                 "coordinator": department.placement_coordinator or "Not assigned",
+                                 "programmes": department.id in with_programmes} for department in departments],
                 "students": students, "drives": drive_rows, "offers": offers,
                 "plans": [{"id": plan.id, "title": plan.name, "owner": plan.owner_label, "note": plan.note, "year": plan.graduation_year,
                            "dept": str(plan.department_id.id) if plan.department_id else "All", "kind": plan.kind,

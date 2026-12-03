@@ -2,6 +2,8 @@
 import { Component, onMounted, useExternalListener, useRef } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
+import { patch } from "@web/core/utils/patch";
+import { WebClient } from "@web/webclient/webclient";
 
 const SCREENS = new Set(["overview", "departments", "students", "drives", "offers", "history", "insights"]);
 
@@ -24,6 +26,8 @@ class OwnerPlacements extends Component {
             const year = String(event.data.year ?? "");
             const department = String(event.data.department || "All");
             if (!/^(0|\d{4})?$/.test(year) || !/^(All|\d{1,10})$/.test(department)) return;
+            const current = this.currentRoute || {};
+            if (current.screen === event.data.screen && current.year === year && current.department === department) return;
             this.currentRoute = {screen: event.data.screen, year, department};
             this.env.bus.trigger("CAMPUS:PAGE", event.data.screen);
             this.router.pushState({placements_screen: event.data.screen, placements_year: year,
@@ -32,7 +36,7 @@ class OwnerPlacements extends Component {
         onMounted(() => this.navigate());
         useBus(this.env.bus, "CAMPUS:PLACEMENTS:NAVIGATE", event => {
             if (this.isCurrentAction() && SCREENS.has(event.detail)) this.frame.el?.contentWindow?.postMessage({
-                type: "campus-owner-placements-navigate", ...this.route(), screen: event.detail,
+                type: "campus-owner-placements-navigate", ...this.route(), screen: event.detail, record: true,
             }, location.origin);
         });
         useBus(this.env.bus, "ROUTE_CHANGE", () => this.navigate());
@@ -65,3 +69,26 @@ class OwnerPlacements extends Component {
 }
 
 registry.category("actions").add("ideastone_erp.owner_placements", OwnerPlacements);
+
+patch(WebClient.prototype, {
+    async loadRouterState() {
+        // Back/Forward between placements screens only changes placements_* keys. Reloading the
+        // action would rewrite the address and add a history entry, which discards Forward history.
+        // Skip only when no other route is still loading, so rapid address changes keep their order.
+        const controller = this.actionService.currentController;
+        const action = controller?.action;
+        const target = String(this.router.current.hash.action || "");
+        if (!this.campusRoutePending && action?.tag === "ideastone_erp.owner_placements" && target
+                && (target === String(action.id) || target === action.xml_id || target === action.tag)) {
+            return;
+        }
+        // Odoo abandons superseded loads without settling them, so track only the latest one.
+        const token = this.campusRouteToken = (this.campusRouteToken || 0) + 1;
+        this.campusRoutePending = true;
+        try {
+            return await super.loadRouterState(...arguments);
+        } finally {
+            if (this.campusRouteToken === token) this.campusRoutePending = false;
+        }
+    },
+});
