@@ -317,7 +317,8 @@ class OwnerDashboard(models.AbstractModel):
             bucket[1] += 1
             bucket[0] += int(line.present or line.late or (line.excused and self.env.company.campus_excused_policy == "present"))
         audits = self._mvp_records("campus.mvp.audit", [("company_id", "=", self.env.company.id), ("create_date", ">=", f["date_from"]), ("create_date", "<", f["date_to"] + timedelta(days=1))], limit=50000) if self.env["campus.mvp.audit"].check_access_rights("read", raise_exception=False) else self.env["campus.mvp.audit"]
-        years = self.env["op.academic.year"].search([("company_id", "=", self.env.company.id)])
+        years = self.env["op.academic.year"].with_context(active_test=False).search(
+            [("company_id", "=", self.env.company.id)], order="start_date desc, id desc")
         setup = []
         if self.env.user.has_group("ideastone_erp.group_mvp_registrar"):
             for title, model, action in [("Academic year", "op.academic.year", "mvp_years"), ("Department", "op.department", "mvp_departments"), ("Programme", "op.course", "mvp_programmes"), ("Section", "op.batch", "mvp_sections"), ("Subject", "op.subject", "mvp_subjects")]:
@@ -326,7 +327,10 @@ class OwnerDashboard(models.AbstractModel):
         if f["year_id"]:
             upcoming_domain.append(("campus_year_id", "=", f["year_id"]))
         upcoming = self._mvp_records("op.exam", upcoming_domain).sorted("start_time")[:8]
-        return {"stats": cards, "years": [{"id": y.id, "name": y.name} for y in years],
+        return {"stats": cards, "years": [{"id": y.id, "name": y.name, "active": y.active} for y in years],
+                "year_setup": {"company_id": self.env.company.id, "company": self.env.company.name,
+                    "can_create": self.env["op.academic.year"].check_access_rights("create", raise_exception=False),
+                    "form_view_id": self.env.ref("ideastone_erp.mvp_years_form").id},
                 "funnel": funnel, "programmes": [{"label": k, "value": v} for k, v in sorted(programme.items())],
                 "collection": [{"label": k, **v} for k, v in sorted(collection.items())],
                 "trend": [{"label": k, "value": round(v[0] * 100 / v[1], 2)} for k, v in sorted(trend.items())],

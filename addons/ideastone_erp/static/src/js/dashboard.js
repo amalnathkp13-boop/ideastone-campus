@@ -4,6 +4,7 @@ import { session } from "@web/session";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { Dialog } from "@web/core/dialog/dialog";
+import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
 import { FacultyHome, FacultyDepartments } from "./faculty_home";
 import { FacultyCommunication } from "./faculty_communication";
 import { FacultyCampusServices } from "./faculty_campus_services";
@@ -15,8 +16,34 @@ import { HodDashboard } from "./hod_dashboard";
 class OwnerReportFilters extends Component {
     static template = "ideastone_erp.OwnerReportFilters";
     static components = { Dialog };
-    static props = ["filters", "years", "semesters", "semesterMode", "manageSemesters", "apply", "close"];
-    setup() { this.state = useState({...this.props.filters, year_id: Number(this.props.filters.year_id) || "", busy: false, error: ""}); }
+    static props = ["filters", "years", "yearSetup", "updateYears", "semesters", "semesterMode", "manageSemesters", "apply", "close"];
+    setup() {
+        this.orm = useService("orm");
+        this.dialog = useService("dialog");
+        this.state = useState({...this.props.filters, year_id: Number(this.props.filters.year_id) || "",
+            years: [...(this.props.years || [])], busy: false, error: ""});
+    }
+    createYear() {
+        if (this.state.busy || !this.props.yearSetup.can_create) return;
+        const companyId = this.props.yearSetup.company_id;
+        this.state.busy = true;
+        this.dialog.add(FormViewDialog, {
+            resModel: "op.academic.year", viewId: this.props.yearSetup.form_view_id, title: "Add academic year",
+            context: {allowed_company_ids: [companyId], default_company_id: companyId},
+            onRecordSaved: async (record) => {
+                try {
+                    const years = await this.orm.searchRead("op.academic.year", [["company_id", "=", companyId]],
+                        ["name", "active"], {context: {active_test: false, allowed_company_ids: [companyId]}, order: "start_date desc, id desc"});
+                    this.state.years = years;
+                    this.props.updateYears(years);
+                    if (years.some(year => year.id === record.resId)) this.state.year_id = record.resId;
+                    this.state.error = "";
+                } catch (error) {
+                    this.state.error = "The academic year was saved, but the year list could not be refreshed. Refresh the dashboard and reopen the filters.";
+                }
+            },
+        }, {onClose: () => { this.state.busy = false; }});
+    }
     get semesters() {
         return this.props.semesters.filter(term => !this.state.year_id || String(term.year_id) === String(this.state.year_id));
     }
@@ -297,6 +324,8 @@ class CampusBase extends Component {
     ownerOpenFilters(semesterMode = false) {
         this.dialog.add(OwnerReportFilters, {
             filters: {...this.state.ownerFilters}, years: this.state.ownerMetrics.years,
+            yearSetup: this.state.ownerMetrics.year_setup,
+            updateYears: (years) => { this.state.ownerMetrics.years = years; },
             semesters: this.ownerUI.semesters || [], semesterMode: semesterMode === true,
             manageSemesters: this.ownerCanOpen("ideastone_erp.action_academics_semesters") ?
                 () => this.ownerOpenAction("ideastone_erp.action_academics_semesters") : null,

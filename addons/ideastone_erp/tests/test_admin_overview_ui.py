@@ -2,7 +2,7 @@ from datetime import datetime, time, timedelta
 
 from freezegun import freeze_time
 from odoo.exceptions import AccessError, ValidationError
-from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
 from odoo import fields
 
@@ -11,6 +11,50 @@ from .test_owner_mvp import OwnerMVPFixture
 
 @tagged("post_install", "-at_install")
 class TestAdminOverviewUI(OwnerMVPFixture, TransactionCase):
+    def test_report_years_include_archived_years_and_stay_in_active_college(self):
+        archived = self.year.copy({"name": "Archived reporting year", "code": "REPORT-OLD", "active": False,
+            "campus_current": False, "start_date": self.year.start_date - timedelta(days=730),
+            "end_date": self.year.end_date - timedelta(days=730)})
+        other = self.env["res.company"].create({"name": "Other reporting college"})
+        foreign = self.year.copy({"name": "Foreign reporting year", "code": "REPORT-FOREIGN", "company_id": other.id})
+        self.owner.company_ids += other
+        dashboard = self.env["campus.dashboard"].with_user(self.owner).with_context(
+            allowed_company_ids=[self.env.company.id, other.id])
+        metrics = dashboard.get_owner_metrics()
+        choices = {row["id"]: row for row in metrics["years"]}
+        self.assertIn(self.year.id, choices)
+        self.assertFalse(choices[archived.id]["active"])
+        self.assertNotIn(foreign.id, choices)
+        self.assertLess([row["id"] for row in metrics["years"]].index(self.year.id),
+            [row["id"] for row in metrics["years"]].index(archived.id))
+        self.assertTrue(dashboard.get_owner_metrics({"year_id": archived.id})["overview_ui"])
+        setup = metrics["year_setup"]
+        self.assertEqual(setup["company_id"], self.env.company.id)
+        self.assertTrue(setup["can_create"])
+        limited = self.env["campus.dashboard"].with_user(self.readonly).get_owner_metrics()
+        self.assertFalse(limited["year_setup"]["can_create"])
+
+    def test_empty_report_years_can_be_configured_with_existing_year_form(self):
+        company = self.env["res.company"].create({"name": "Reporting college without years"})
+        self.owner.company_ids += company
+        dashboard = self.env["campus.dashboard"].with_user(self.owner).with_context(allowed_company_ids=[company.id])
+        before = dashboard.get_owner_metrics()
+        self.assertEqual(before["years"], [])
+        self.assertEqual(before["year_setup"]["company"], company.name)
+        year_model = self.env["op.academic.year"].with_user(self.owner).with_context(allowed_company_ids=[company.id])
+        with Form(year_model, view=before["year_setup"]["form_view_id"]) as form:
+            form.name = "2026–27"
+            form.code = "REPORT-NEW"
+            form.start_date = self.year.start_date
+            form.end_date = self.year.end_date
+        year = form.record
+        self.assertEqual(year.company_id, company)
+        after = dashboard.get_owner_metrics({"year_id": year.id})
+        self.assertEqual(after["years"], [{"id": year.id, "name": "2026–27", "active": True}])
+        self.assertFalse(year.campus_current)
+        self.assertFalse(year.academic_term_ids)
+        self.assertEqual(len(year_model.search([])), 1)
+
     def test_semester_ranges_ignore_quarters_and_other_colleges(self):
         self.year.write({"start_date": self.today - timedelta(days=365), "end_date": self.today + timedelta(days=365)})
         terms = self.env["op.academic.term"]

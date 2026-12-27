@@ -10,7 +10,7 @@ const stub = class {};
 const {CampusBase, OwnerReportFilters} = vm.runInNewContext(source + '\n({CampusBase, OwnerReportFilters})', {
     Component: stub, Dialog: stub, FacultyHome: stub, FacultyDepartments: stub, FacultyCommunication: stub,
     FacultyCampusServices: stub, OwnerSettings: stub, HodDashboard: stub,
-    registry: {category: () => ({add() {}})}, useState: state => state,
+    FormViewDialog: stub, registry: {category: () => ({add() {}})}, useState: state => state, useService: () => ({}),
 });
 const term = {id: 8, name: 'Odd semester', year_id: 4, start: '2026-07-01', end: '2026-12-27'};
 
@@ -80,4 +80,70 @@ test('reopening filters normalizes the academic year restored from the URL', () 
     dialog.setup();
     assert.equal(dialog.state.year_id, 4);
     assert.equal(dialog.semesterId, term.id);
+});
+
+function yearDialog(canCreate = true) {
+    const dialog = Object.create(OwnerReportFilters.prototype);
+    dialog.props = {filters: {date_from: '2026-12-01', date_to: '2026-12-27', year_id: ''}, years: [],
+        yearSetup: {can_create: canCreate, company_id: 2, form_view_id: 40}, updateYears: () => {}};
+    dialog.setup();
+    return dialog;
+}
+
+test('saving an academic year refreshes only the active college and selects it without applying dates', async () => {
+    const dialog = yearDialog();
+    let form, options, updated;
+    dialog.dialog = {add: (_type, props, config) => { form = props; options = config; }};
+    dialog.props.updateYears = years => { updated = years; };
+    dialog.orm = {searchRead: async (model, domain, fields, config) => {
+        assert.equal(model, 'op.academic.year');
+        assert.equal(JSON.stringify(domain), JSON.stringify([['company_id', '=', 2]]));
+        assert.equal(config.context.active_test, false);
+        assert.equal(JSON.stringify(config.context.allowed_company_ids), '[2]');
+        return [{id: 42, name: '2026–27', active: true}];
+    }};
+    dialog.createYear();
+    assert.equal(dialog.state.busy, true);
+    assert.equal(form.context.default_company_id, 2);
+    assert.equal(form.viewId, 40);
+    await form.onRecordSaved({resId: 42});
+    options.onClose();
+    assert.equal(dialog.state.busy, false);
+    assert.equal(dialog.state.year_id, 42);
+    assert.equal(updated[0].name, '2026–27');
+    assert.equal(dialog.state.date_from, '2026-12-01');
+    assert.equal(dialog.state.date_to, '2026-12-27');
+});
+
+test('cancelling academic-year creation keeps the original selection and dates', () => {
+    const dialog = yearDialog();
+    let options;
+    dialog.dialog = {add: (_type, _props, config) => { options = config; }};
+    dialog.orm = {searchRead: () => assert.fail('Cancel must not reload or create records')};
+    dialog.createYear();
+    options.onClose();
+    assert.equal(dialog.state.year_id, '');
+    assert.equal(dialog.state.date_from, '2026-12-01');
+    assert.equal(dialog.state.busy, false);
+});
+
+test('users without create access cannot open academic-year creation', () => {
+    const dialog = yearDialog(false);
+    dialog.dialog = {add: () => assert.fail('Read-only users cannot create academic years')};
+    dialog.createYear();
+    assert.equal(dialog.state.busy, false);
+});
+
+test('a refresh failure after saving preserves filters and gives a recovery message', async () => {
+    const dialog = yearDialog();
+    let form, options;
+    dialog.dialog = {add: (_type, props, config) => { form = props; options = config; }};
+    dialog.orm = {searchRead: async () => { throw Error('Connection lost'); }};
+    dialog.createYear();
+    await form.onRecordSaved({resId: 42});
+    options.onClose();
+    assert.equal(dialog.state.year_id, '');
+    assert.equal(dialog.state.years.length, 0);
+    assert.match(dialog.state.error, /saved.*could not be refreshed/);
+    assert.equal(dialog.state.busy, false);
 });
