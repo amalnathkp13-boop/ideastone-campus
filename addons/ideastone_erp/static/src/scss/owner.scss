@@ -58,7 +58,8 @@ font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif
 
 /* Compact owner overview, with independent annual finance and chart controls. */
 .admin_overview {
-  .hero {min-height:104px;padding:17px 22px;margin-bottom:11px;align-items:center}
+  // Retain the greeting banner's height after removing its status panel.
+  .hero {min-height:144px;padding:17px 22px;margin-bottom:11px;align-items:center}
   .hero h1 {font-size:22px;letter-spacing:-.5px;color:#fff;margin:4px 0}
   .hero p {font-size:12px}
   .hero .ai-status {padding:9px 12px}
