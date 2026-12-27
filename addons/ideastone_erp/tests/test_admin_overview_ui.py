@@ -11,6 +11,50 @@ from .test_owner_mvp import OwnerMVPFixture
 
 @tagged("post_install", "-at_install")
 class TestAdminOverviewUI(OwnerMVPFixture, TransactionCase):
+    def test_semester_ranges_ignore_quarters_and_other_colleges(self):
+        self.year.write({"start_date": self.today - timedelta(days=365), "end_date": self.today + timedelta(days=365)})
+        terms = self.env["op.academic.term"]
+        quarter = self.term.copy({"name": "Current quarter", "parent_term": self.term.id,
+            "term_start_date": self.today})
+        duplicate = self.term.copy({"name": "Another programme semester"})
+        future = self.term.copy({"name": "Future semester", "term_start_date": self.today + timedelta(days=1),
+            "term_end_date": self.today + timedelta(days=180)})
+        other = self.env["res.company"].create({"name": "Other semester college"})
+        foreign_year = self.year.copy({"name": "Other semester year", "code": "SEM-OTHER", "company_id": other.id})
+        foreign = terms.create({"name": "Private semester", "company_id": other.id,
+            "academic_year_id": foreign_year.id, "term_start_date": self.today, "term_end_date": self.today})
+        self.owner.company_ids += other
+        dashboard = self.env["campus.dashboard"].with_user(self.owner)
+        ui = dashboard.get_owner_metrics({"year_id": self.year.id})["overview_ui"]
+        self.assertEqual(ui["semester"], {"start": str(self.term.term_start_date), "end": str(self.today)})
+        choices = {row["id"]: row for row in ui["semesters"]}
+        self.assertIn(duplicate.id, choices)
+        self.assertEqual(choices[self.term.id]["year_id"], self.year.id)
+        self.assertEqual(choices[self.term.id]["end"], str(self.today))
+        self.assertFalse({quarter.id, future.id, foreign.id} & choices.keys())
+        empty = dashboard.with_company(other).get_owner_metrics()["overview_ui"]
+        self.assertEqual([row["id"] for row in empty["semesters"]], foreign.ids)
+
+    def test_semester_picker_supports_ambiguous_historical_and_empty_scopes(self):
+        self.year.write({"start_date": self.today - timedelta(days=365), "end_date": self.today + timedelta(days=365)})
+        dashboard = self.env["campus.dashboard"].with_user(self.owner)
+        self.term.term_start_date = self.today - timedelta(days=30)
+        overlap = self.term.copy({"name": "Overlapping semester", "term_start_date": self.today})
+        historic = self.term.copy({"name": "Completed semester", "term_start_date": self.today - timedelta(days=180),
+            "term_end_date": self.today - timedelta(days=1)})
+        ui = dashboard.get_owner_metrics({"year_id": self.year.id})["overview_ui"]
+        self.assertIsNone(ui["semester"])
+        self.assertIn(overlap.id, [row["id"] for row in ui["semesters"]])
+        row = next(row for row in ui["semesters"] if row["id"] == historic.id)
+        self.assertEqual(row["end"], str(historic.term_end_date))
+        report = dashboard.get_owner_metrics({"year_id": row["year_id"], "date_from": row["start"], "date_to": row["end"]})
+        self.assertIn("overview_ui", report)
+        empty_company = self.env["res.company"].create({"name": "College without semester setup"})
+        self.owner.company_ids += empty_company
+        empty = dashboard.with_company(empty_company).get_owner_metrics()["overview_ui"]
+        self.assertIsNone(empty["semester"])
+        self.assertEqual(empty["semesters"], [])
+
     def test_staff_kpis_count_people_once_and_reuse_local_first_punch_policy(self):
         user = new_test_user(self.env, login="overview_hr_owner", groups="ideastone_erp.group_mvp_owner,ideastone_erp.group_manager")
         user.tz = "Asia/Kolkata"
