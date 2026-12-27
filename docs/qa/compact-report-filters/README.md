@@ -20,6 +20,8 @@ Checked on 27 December 2026 using a disposable copy of the local database and an
 
 The complete backend suite and a clean installation were not run locally for this UI change; GitHub CI performs the installation checks.
 
+The first CI run exposed two existing date-sensitive Success Radar assertions: near New Year, the fixture's December 31 term boundary excluded some of its next 10–12 classes. `TestSuccessRadar.setUpClass` now freezes the fixture date at June 15 so both past attendance and future classes fall within its calendar-year term. Production projection logic and the assertions remain unchanged. All 13 Success Radar tests passed locally after this fixture correction.
+
 ## Run the browser checks
 
 Use a disposable database with an owner/admin login and at least one academic year. Install Playwright and Chromium in a temporary tools directory; point `NODE_PATH` to its `node_modules` if they are not already available. Set `QA_URL`, `QA_DB`, `QA_LOGIN` (defaults to `admin`), `QA_PASSWORD`, and `FILTERS_QA_OUT` (an output directory), then run:
