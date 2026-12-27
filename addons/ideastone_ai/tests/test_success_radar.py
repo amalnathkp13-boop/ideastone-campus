@@ -12,6 +12,12 @@ class TestSuccessRadar(OwnerMVPFixture, TransactionCase):
 
     def setUp(self):
         super().setUp()
+        # Keep past attendance and future classes inside the fixture term at calendar-year boundaries.
+        start = min(self.year.start_date, self.today - timedelta(days=60))
+        end = max(self.year.end_date, self.today + timedelta(days=60))
+        self.year.write({"start_date": start, "end_date": end})
+        self.term.write({"term_start_date": start, "term_end_date": end})
+        self.section.write({"start_date": start, "end_date": end})
         self.radar = self.env["campus.success.radar"]
         self.student = self.enrolled().student_id
         self.peer = self.enrolled().student_id
