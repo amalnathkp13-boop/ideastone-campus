@@ -100,6 +100,8 @@ class OfflineAttendance(models.AbstractModel):
         sheet.action_campus_roster()
         if not sheet.attendance_line:
             raise ValidationError(_("No students are enrolled for this class date."))
+        if len(sheet.attendance_line) > 1000:
+            raise ValidationError(_("Use online Take attendance for a roster exceeding 1000 students."))
         return {"id": sheet.id, "label": f"{sheet.attendance_date} · {sheet.batch_id.name}", "version": self._version(sheet),
                 "rows": [{"id": line.id, "name": line.student_id.name, "register": line.student_id.register_no or "", "status": line.campus_status} for line in sheet.attendance_line.sorted("id")]}
 

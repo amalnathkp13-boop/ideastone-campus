@@ -22,6 +22,9 @@ const TEXT = {
         reload:"स्थानीय अंक हटाकर सर्वर की सूची लोड करें", confirm:"इस सूची के स्थानीय अंक हटाकर नवीनतम सूची लोड करें?", conflict:"सर्वर की उपस्थिति बदल गई है। स्थानीय अंक सुरक्षित हैं; जाँचकर सूची दोबारा लोड करें।",
         storage:"स्थानीय रूप से सहेजा नहीं जा सका। पृष्ठ खुला रखें और ब्राउज़र संग्रहण जाँचें।", choose:"पत्रक चुनें", busy:"काम जारी है…", connected:"दूसरी सूची लोड करने के लिए सर्वर से जुड़ें।"},
 };
+TEXT.en.limit = "Submit the saved rosters before loading more (100 rosters maximum).";
+TEXT.ta.limit = "மேலும் ஏற்றும் முன் சேமித்த பட்டியல்களைச் சமர்ப்பிக்கவும் (அதிகபட்சம் 100 பட்டியல்கள்).";
+TEXT.hi.limit = "और सूचियाँ लोड करने से पहले सहेजी सूचियाँ जमा करें (अधिकतम 100)।";
 
 export class OfflineAttendance extends Component {
     static template = "ideastone_campus_services.OfflineAttendance";
@@ -60,6 +63,7 @@ export class OfflineAttendance extends Component {
     }
     async load(replace = false) {
         if (this.state.busy || !this.state.selected || !this.state.identity) return;
+        if (!this.state.queue[this.state.selected] && this.pending >= 100) {this.state.error = this.text.limit;return;}
         if (replace && !window.confirm(this.text.confirm)) return;
         if (!replace && this.state.queue[this.state.selected]) {this.state.sheet = this.state.queue[this.state.selected];return;}
         this.state.busy = true;

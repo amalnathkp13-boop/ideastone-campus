@@ -29,4 +29,8 @@ test('storage failures and corrupted drafts are reported instead of losing marks
   assert.throws(()=>writeQueue({setItem(){throw Error('quota');}},identity,queue),/quota/);
   assert.throws(()=>readQueue({getItem:()=>'{bad'},identity));
   assert.throws(()=>readQueue({getItem:()=>JSON.stringify({12:{...roster,rows:[{id:9,status:'made-up'}]}})},identity));
+  let replaced=false;
+  const tooMany=Object.fromEntries(Array.from({length:101},(_,id)=>[id,{...roster,id}]));
+  assert.throws(()=>writeQueue({setItem(){replaced=true;}},identity,tooMany));
+  assert.equal(replaced,false,'A draft that cannot be reloaded must never replace saved marks');
 });

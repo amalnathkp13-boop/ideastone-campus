@@ -25,7 +25,9 @@ export function readQueue(storage, identity) {
 
 export function writeQueue(storage, identity, queue) {
     // Persist first. A storage/quota error must not be presented as a saved draft.
-    storage.setItem(queueKey(identity), JSON.stringify(queue));
+    const serialized = JSON.stringify(queue);
+    readQueue({getItem: () => serialized}, identity);
+    storage.setItem(queueKey(identity), serialized);
 }
 
 export function applySyncResult(queue, id, result) {
