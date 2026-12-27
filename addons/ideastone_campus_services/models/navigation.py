@@ -31,6 +31,12 @@ class CampusServicesNavigation(models.AbstractModel):
             action = self.env.ref(xmlid if "." in xmlid else "ideastone_campus_services." + xmlid).sudo()
             items.append({"label": title, "action": action.get_external_id()[action.id], "action_id": action.id, "model": model, "group": "Campus services", "allowed": True})
         if items:
-            result.setdefault("faculty_modules", []).append({"key": "campus_services", "label": "Campus services", "icon": "building-o", "items": items})
+            collections = next((module for module in result.get("faculty_modules", []) if module["key"] == "collections"), None)
+            if result.get("is_accountant_workspace") and collections:
+                for item in items:
+                    item["group"] = collections["label"]
+                collections["items"].extend(items)
+            else:
+                result.setdefault("faculty_modules", []).append({"key": "campus_services", "label": "Campus services", "icon": "building-o", "items": items})
             result.setdefault("navigation", []).extend(items)
         return result

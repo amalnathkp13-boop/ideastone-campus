@@ -13,6 +13,8 @@ Local checks on 27 December 2026: all 13 add-on tests, all 16 JavaScript checks,
 
 The fixture clock correction in `TestSuccessRadar` is the same correction used in PR #140: keep its existing future-class assertions inside its calendar-year term when CI runs near New Year.
 
+The first full CI run identified an existing accountant-navigation contract. Scholarship and bank tools now extend the accountant's Collections workspace, preserving its module layout. All 13 add-on tests and the exact original accountant regression test passed locally after this integration correction.
+
 ## Reproduce
 
 Use a disposable database named `ci`, `campus_services_qa` or `campus_services_browser_qa`. Install `ideastone_campus_services`. Run `seed.py` through Odoo shell with `SERVICES_QA_PASSWORD` set. Seeds create synthetic staff/students and workflow records and refuse other database names.

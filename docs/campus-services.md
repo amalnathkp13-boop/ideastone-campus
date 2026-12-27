@@ -36,7 +36,7 @@ Each PDF includes a random verification link. The public page reports issuer, do
 
 ## Roles and rollout
 
-Use existing roles: registrar, concession approver, accountant, HOD and faculty attendance user. Portal users have no direct ORM access to the new registers. Global company rules limit records to allowed colleges; workflow actions retain those checks. Draft/processed records and their server-assigned references cannot be forged through ordinary writes.
+Use existing roles: registrar, concession approver, accountant, HOD and faculty attendance user. Accountants find scholarship and bank tools in their existing Collections workspace; other eligible staff use Campus Services. Portal users have no direct ORM access to the new registers. Global company rules limit records to allowed colleges; workflow actions retain those checks. Draft/processed records and their server-assigned references cannot be forged through ordinary writes.
 
 After code review and merge, update the application using the normal deployment procedure. To install explicitly on a test database, run Odoo with `-i ideastone_campus_services`; upgrade an existing installation with `-u ideastone_campus_services`. Take the normal database/filestore backup before a production upgrade.
 
