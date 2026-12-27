@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+evidence_faculty,Evidence assigned faculty,model_campus_accreditation_evidence,openeducat_core.group_op_faculty,1,1,1,1
+evidence_hod,Evidence department review,model_campus_accreditation_evidence,ideastone_erp.group_od_hod_approver,1,1,1,0
+evidence_office,Evidence college office,model_campus_accreditation_evidence,ideastone_erp.group_mvp_registrar,1,1,1,1
+evidence_readonly,Evidence management reporting,model_campus_accreditation_evidence,ideastone_erp.group_mvp_readonly,1,0,0,0
+export_office,Evidence export,model_campus_services_export,ideastone_erp.group_mvp_registrar,1,1,1,1
+scheme_office,Scholarship scheme office,model_campus_scholarship_scheme,ideastone_erp.group_mvp_registrar,1,1,1,0
+scheme_finance,Scholarship scheme finance,model_campus_scholarship_scheme,ideastone_erp.group_mvp_accountant,1,0,0,0
+scheme_approver,Scholarship scheme approver,model_campus_scholarship_scheme,ideastone_erp.group_mvp_concession,1,0,0,0
+scholarship_office,Scholarship office,model_campus_scholarship_application,ideastone_erp.group_mvp_registrar,1,1,1,0
+scholarship_finance,Scholarship finance,model_campus_scholarship_application,ideastone_erp.group_mvp_accountant,1,1,1,0
+scholarship_approver,Scholarship sanction approver,model_campus_scholarship_application,ideastone_erp.group_mvp_concession,1,1,0,0
+bank_finance,Bank reconciliation finance,model_campus_bank_entry,ideastone_erp.group_mvp_accountant,1,1,1,0
+bank_import_finance,Bank import finance,model_campus_bank_import,ideastone_erp.group_mvp_accountant,1,1,1,1
+document_office,Verified document office,model_campus_document_issue,ideastone_erp.group_mvp_registrar,1,1,1,0

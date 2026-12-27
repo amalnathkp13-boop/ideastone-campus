@@ -45,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
       - name: Campus session navigation checks
-        run: node --test docs/qa/session-sync/session-sync.test.cjs docs/qa/faculty-od/ui.test.cjs docs/qa/currency-display.test.cjs
+        run: node --test docs/qa/session-sync/session-sync.test.cjs docs/qa/faculty-od/ui.test.cjs docs/qa/currency-display.test.cjs docs/qa/campus-services/queue.test.cjs
 
   install:
     name: install
@@ -78,7 +78,7 @@ jobs:
             odoo:17.0 \
             --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
                  --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
-                 -i ideastone_campus,ideastone_lms,ideastone_erp,ideastone_ai,ideastone_principal --test-enable --test-tags=/ideastone_erp,/ideastone_ai,/ideastone_principal \
+                 -i ideastone_campus,ideastone_lms,ideastone_erp,ideastone_ai,ideastone_principal,ideastone_campus_services --test-enable --test-tags=/ideastone_erp,/ideastone_ai,/ideastone_principal,/ideastone_campus_services \
                  --stop-after-init --workers=0 --max-cron-threads=0 --log-level=test 2>&1 | tee install.log
           ! grep -E "^[0-9-]+ [0-9:,]+ [0-9]+ (ERROR|CRITICAL)" install.log
       - name: Upgrade existing campus indents to the procurement workflow and test
@@ -230,6 +230,32 @@ jobs:
           name: ai-audit-proof
           path: ${{ runner.temp }}/ai-audit-proof
           retention-days: 14
+      - name: Campus services workflows and offline attendance
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SERVICES_QA_PASSWORD=$(openssl rand -hex 20)
+          export SERVICES_QA_URL=http://127.0.0.1:18069
+          export SERVICES_QA_DB=ci
+          export SERVICES_QA_OUT="$RUNNER_TEMP/campus-services-proof"
+          mkdir -p "$SERVICES_QA_OUT"
+          docker run --rm -i --network host --entrypoint odoo \
+            -v faculty-ci-data:/var/lib/odoo \
+            -v "$PWD/addons:/mnt/ideastone-addons:ro" \
+            -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
+            -e SERVICES_QA_PASSWORD -e SERVICES_QA_URL odoo:17.0 shell \
+            --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
+            --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
+            --workers=0 --max-cron-threads=0 --no-http < docs/qa/campus-services/seed.py
+          export NODE_PATH="$RUNNER_TEMP/faculty-ui-tools/node_modules"
+          node docs/qa/campus-services/browser.cjs
+      - name: Preserve campus services evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-services-proof
+          path: ${{ runner.temp }}/campus-services-proof
+          retention-days: 14
       - name: Upgrade installed campus modules
         shell: bash
         run: |
@@ -241,7 +267,7 @@ jobs:
             -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
             odoo:17.0 --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
             --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
-            -u ideastone_campus,ideastone_lms,ideastone_erp,ideastone_ai,ideastone_principal --stop-after-init --workers=0 --max-cron-threads=0 2>&1 | tee upgrade.log
+            -u ideastone_campus,ideastone_lms,ideastone_erp,ideastone_ai,ideastone_principal,ideastone_campus_services --stop-after-init --workers=0 --max-cron-threads=0 2>&1 | tee upgrade.log
           ! grep -E "^[0-9-]+ [0-9:,]+ [0-9]+ (ERROR|CRITICAL)" upgrade.log
       - name: Faculty UI diagnostics and teardown
         if: always()

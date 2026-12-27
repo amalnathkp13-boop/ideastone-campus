@@ -25,6 +25,7 @@ Ideastone Campus is a unified college ERP + LMS for Indian engineering and arts 
 | **Single sign-on** | One username/password for ERP and LMS (OpenID Connect); can federate the college's existing Active Directory |
 | **Campus home** | One launcher screen with a tile per module and live student/faculty/programme counts |
 | **AI Pack** (add-on) | **Student Success Radar**: an explainable early-warning score per student with the reason and a suggested action, plus guidance in the student and parent portals, no external service needed. **Campus Assistant**: plain-English questions over live college figures, notice drafting and feedback themes with any OpenAI-compatible provider, including an on-campus Ollama. See [docs/ai-pack.md](docs/ai-pack.md) |
+| **Campus services** | Reviewed accreditation evidence and source-linked exports, scholarships and concessions, bank/UPI CSV reconciliation, offline attendance in English/Tamil/Hindi, and verified student PDFs. See [docs/campus-services.md](docs/campus-services.md) |
 
 ### How the pieces fit
 

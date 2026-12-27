@@ -1,0 +1,29 @@
+<odoo>
+  <record id="evidence_tree" model="ir.ui.view"><field name="name">College evidence register</field><field name="model">campus.accreditation.evidence</field><field name="arch" type="xml">
+    <tree decoration-danger="missing_file" decoration-success="state == 'approved'">
+      <header><button name="action_export" type="object" string="Export approved evidence" groups="ideastone_erp.group_mvp_registrar"/></header>
+      <field name="name"/><field name="department_id"/><field name="year_id"/><field name="framework"/><field name="template_version"/><field name="metric_code"/><field name="assigned_id"/><field name="deadline"/><field name="missing_file"/><field name="state" widget="badge"/>
+    </tree></field></record>
+  <record id="evidence_search" model="ir.ui.view"><field name="name">Evidence filters</field><field name="model">campus.accreditation.evidence</field><field name="arch" type="xml"><search>
+    <field name="name"/><field name="department_id"/><field name="year_id"/><field name="metric_code"/>
+    <filter name="mine" string="Assigned to me" domain="[('assigned_id','=',uid)]"/>
+    <filter name="missing" string="Missing evidence" domain="[('missing_file','=',True)]"/>
+    <filter name="pending" string="Awaiting review" domain="[('state','=','submitted')]"/>
+    <filter name="overdue" string="Overdue" domain="[('deadline','&lt;',context_today().strftime('%Y-%m-%d')),('state','!=','approved')]"/>
+    <group expand="0" string="Group by"><filter name="department" string="Department" context="{'group_by':'department_id'}"/><filter name="year" string="Academic year" context="{'group_by':'year_id'}"/><filter name="state" string="Status" context="{'group_by':'state'}"/></group>
+  </search></field></record>
+  <record id="evidence_form" model="ir.ui.view"><field name="name">College evidence submission</field><field name="model">campus.accreditation.evidence</field><field name="arch" type="xml"><form>
+    <header><button name="action_submit" type="object" string="Submit for review" class="oe_highlight" invisible="state not in ['draft','returned']"/>
+      <button name="action_approve" type="object" string="Approve evidence" groups="ideastone_erp.group_mvp_registrar,ideastone_erp.group_od_hod_approver" invisible="state != 'submitted'"/>
+      <button name="action_return" type="object" string="Return for correction" groups="ideastone_erp.group_mvp_registrar,ideastone_erp.group_od_hod_approver" invisible="state != 'submitted'"/>
+      <field name="state" widget="statusbar"/></header>
+    <sheet><div class="alert alert-info" role="status">Use a college-reviewed reporting template. Exports collect evidence; staff must verify the current requirements before external submission.</div>
+      <group readonly="state not in ['draft','returned']"><group><field name="name"/><field name="company_id"/><field name="department_id"/><field name="year_id"/><field name="assigned_id"/><field name="deadline"/></group><group><field name="framework"/><field name="template_version"/><field name="metric_code"/><field name="source"/><field name="filename" invisible="True"/><field name="file" filename="filename" options="{'accepted_file_extensions':'.pdf'}"/></group></group>
+      <field name="description" readonly="state not in ['draft','returned']"/>
+      <group string="Source records"><field name="source_count"/><field name="counted_on"/><button name="action_count" type="object" string="Refresh source count" invisible="source == 'manual' or state not in ['draft','returned']"/><button name="action_source" type="object" string="Open source records" invisible="source == 'manual'"/></group>
+      <group string="Review"><field name="review_note"/><field name="reviewed_by"/><field name="reviewed_on"/></group>
+    </sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+  </form></field></record>
+  <record id="action_evidence" model="ir.actions.act_window"><field name="name">Accreditation &amp; Evidence Centre</field><field name="res_model">campus.accreditation.evidence</field><field name="view_mode">tree,form</field><field name="search_view_id" ref="evidence_search"/></record>
+  <record id="export_form" model="ir.ui.view"><field name="name">Download evidence archive</field><field name="model">campus.services.export</field><field name="arch" type="xml"><form create="false" edit="false"><group><field name="filename" invisible="True"/><field name="file" filename="filename"/></group><footer><button string="Close" special="cancel"/></footer></form></field></record>
+</odoo>
