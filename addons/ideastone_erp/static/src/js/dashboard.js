@@ -324,7 +324,7 @@ class CampusBase extends Component {
     ownerOpenFilters(semesterMode = false) {
         this.dialog.add(OwnerReportFilters, {
             filters: {...this.state.ownerFilters}, years: this.state.ownerMetrics.years,
-            yearSetup: this.state.ownerMetrics.year_setup,
+            yearSetup: this.state.ownerMetrics.year_setup || {company: this.state.company, can_create: false},
             updateYears: (years) => { this.state.ownerMetrics.years = years; },
             semesters: this.ownerUI.semesters || [], semesterMode: semesterMode === true,
             manageSemesters: this.ownerCanOpen("ideastone_erp.action_academics_semesters") ?

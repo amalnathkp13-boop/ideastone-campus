@@ -147,3 +147,14 @@ test('a refresh failure after saving preserves filters and gives a recovery mess
     assert.match(dialog.state.error, /saved.*could not be refreshed/);
     assert.equal(dialog.state.busy, false);
 });
+
+test('report filters remain usable when an older server omits year setup metadata', () => {
+    const app = dashboard({});
+    app.state.company = 'Current college';
+    app.ownerCanOpen = () => false;
+    let props;
+    app.dialog = {add: (_type, value) => { props = value; }};
+    app.ownerOpenFilters();
+    assert.equal(props.yearSetup.company, 'Current college');
+    assert.equal(props.yearSetup.can_create, false);
+});
