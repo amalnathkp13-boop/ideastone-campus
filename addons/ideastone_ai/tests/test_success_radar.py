@@ -41,6 +41,14 @@ class TestSuccessRadar(OwnerMVPFixture, TransactionCase):
             sheet.attendance_done()
 
     def future_classes(self, count):
+        # Keep every requested class inside the fixture's term at year end too.
+        last_day = self.today + timedelta(days=count)
+        if self.year.end_date < last_day:
+            self.year.end_date = last_day
+        if self.term.term_end_date < last_day:
+            self.term.term_end_date = last_day
+        if self.section.end_date < last_day:
+            self.section.end_date = last_day
         for index in range(1, count + 1):
             day = self.today + timedelta(days=index)
             self.env["op.session"].create({"course_id": self.course.id, "batch_id": self.section.id, "subject_id": self.subject.id, "faculty_id": self.faculty.id,

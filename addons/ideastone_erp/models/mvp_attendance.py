@@ -16,7 +16,8 @@ class Session(models.Model):
     company_id = fields.Many2one(default=lambda self: self.env.company)
     campus_year_id = fields.Many2one(related="batch_id.campus_year_id", store=True, index=True)
 
-    @api.constrains("start_datetime", "end_datetime", "faculty_id", "batch_id", "classroom_id", "state", "active")
+    @api.constrains("start_datetime", "end_datetime", "faculty_id", "batch_id", "classroom_id",
+                    "course_id", "subject_id", "company_id", "state", "active")
     def _check_mvp_session(self):
         for rec in self.filtered("campus_year_id"):
             rec._mvp_company("faculty_id", "batch_id", "subject_id", "course_id")
