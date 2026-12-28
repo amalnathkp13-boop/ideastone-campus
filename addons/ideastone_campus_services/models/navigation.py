@@ -35,7 +35,8 @@ class CampusServicesNavigation(models.AbstractModel):
             if result.get("is_accountant_workspace") and collections:
                 for item in items:
                     item["group"] = collections["label"]
-                collections["items"].extend(items)
+                export_index = next((index for index, item in enumerate(collections["items"]) if item.get("page") == "accountant-collections-exports"), len(collections["items"]))
+                collections["items"][export_index:export_index] = items
             else:
                 result.setdefault("faculty_modules", []).append({"key": "campus_services", "label": "Campus services", "icon": "building-o", "items": items})
             result.setdefault("navigation", []).extend(items)

@@ -244,5 +244,6 @@ class TestCampusServices(OwnerMVPFixture, TransactionCase):
         self.assertNotIn("campus_services", [item["key"] for item in accountant["faculty_modules"]])
         collections = next(item for item in accountant["faculty_modules"] if item["key"] == "collections")
         self.assertIn("Bank / UPI reconciliation", [item["label"] for item in collections["items"]])
+        self.assertEqual(collections["items"][-1]["page"], "accountant-collections-exports")
         outsider = self.env["campus.dashboard"].with_user(self.outsider).get_overview()
         self.assertNotIn("campus_services", [item["key"] for item in outsider["faculty_modules"]])
