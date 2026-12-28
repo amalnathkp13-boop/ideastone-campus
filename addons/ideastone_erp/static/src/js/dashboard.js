@@ -4,6 +4,7 @@ import { session } from "@web/session";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { Dialog } from "@web/core/dialog/dialog";
+import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
 import { FacultyHome, FacultyDepartments } from "./faculty_home";
 import { FacultyCommunication } from "./faculty_communication";
 import { FacultyCampusServices } from "./faculty_campus_services";
@@ -15,8 +16,44 @@ import { HodDashboard } from "./hod_dashboard";
 class OwnerReportFilters extends Component {
     static template = "ideastone_erp.OwnerReportFilters";
     static components = { Dialog };
-    static props = ["filters", "years", "apply", "close"];
-    setup() { this.state = useState({...this.props.filters, busy: false, error: ""}); }
+    static props = ["filters", "years", "yearSetup", "updateYears", "semesters", "semesterMode", "manageSemesters", "apply", "close"];
+    setup() {
+        this.orm = useService("orm");
+        this.dialog = useService("dialog");
+        this.state = useState({...this.props.filters, year_id: Number(this.props.filters.year_id) || "",
+            years: [...(this.props.years || [])], busy: false, error: ""});
+    }
+    createYear() {
+        if (this.state.busy || !this.props.yearSetup.can_create) return;
+        const companyId = this.props.yearSetup.company_id;
+        this.state.busy = true;
+        this.dialog.add(FormViewDialog, {
+            resModel: "op.academic.year", viewId: this.props.yearSetup.form_view_id, title: "Add academic year",
+            context: {allowed_company_ids: [companyId], default_company_id: companyId},
+            onRecordSaved: async (record) => {
+                try {
+                    const years = await this.orm.searchRead("op.academic.year", [["company_id", "=", companyId]],
+                        ["name", "active"], {context: {active_test: false, allowed_company_ids: [companyId]}, order: "start_date desc, id desc"});
+                    this.state.years = years;
+                    this.props.updateYears(years);
+                    if (years.some(year => year.id === record.resId)) this.state.year_id = record.resId;
+                    this.state.error = "";
+                } catch (error) {
+                    this.state.error = "The academic year was saved, but the year list could not be refreshed. Refresh the dashboard and reopen the filters.";
+                }
+            },
+        }, {onClose: () => { this.state.busy = false; }});
+    }
+    get semesters() {
+        return this.props.semesters.filter(term => !this.state.year_id || String(term.year_id) === String(this.state.year_id));
+    }
+    get semesterId() {
+        return this.semesters.find(term => term.start === this.state.date_from && term.end === this.state.date_to)?.id || "";
+    }
+    semesterChanged(event) {
+        const term = this.semesters.find(term => String(term.id) === event.target.value);
+        if (term) Object.assign(this.state, {date_from: term.start, date_to: term.end, year_id: term.year_id});
+    }
     async apply() {
         if (this.state.busy) return;
         this.state.busy = true;
@@ -284,9 +321,14 @@ class CampusBase extends Component {
         await this.go({ key: "overview" });
     }
     closeNav() { this.state.open = false; this.toggleRef.el?.focus(); }
-    ownerOpenFilters() {
+    ownerOpenFilters(semesterMode = false) {
         this.dialog.add(OwnerReportFilters, {
             filters: {...this.state.ownerFilters}, years: this.state.ownerMetrics.years,
+            yearSetup: this.state.ownerMetrics.year_setup || {company: this.state.company, can_create: false},
+            updateYears: (years) => { this.state.ownerMetrics.years = years; },
+            semesters: this.ownerUI.semesters || [], semesterMode: semesterMode === true,
+            manageSemesters: this.ownerCanOpen("ideastone_erp.action_academics_semesters") ?
+                () => this.ownerOpenAction("ideastone_erp.action_academics_semesters") : null,
             apply: async (filters) => {
                 const previous = {...this.state.ownerFilters};
                 Object.assign(this.state.ownerFilters, filters);
@@ -596,7 +638,7 @@ class CampusBase extends Component {
     async ownerPeriod(period) {
         const today = this.state.today;
         const semester = this.ownerUI.semester;
-        if (period === "semester" && !semester) return;
+        if (period === "semester" && !semester) return this.ownerOpenFilters(true);
         Object.assign(this.state.ownerFilters, {date_from: period === "today" ? today : period === "semester" ? semester.start : `${today.slice(0, 8)}01`,
             date_to: period === "semester" ? semester.end : today});
         await this.loadOwnerMetrics();
@@ -605,7 +647,8 @@ class CampusBase extends Component {
         const f = this.state.ownerAppliedFilters, today = this.state.today;
         if (period === "today") return f.date_from === today && f.date_to === today;
         if (period === "month") return f.date_from === `${today.slice(0, 8)}01` && f.date_to === today && f.date_from !== today;
-        return this.ownerUI.semester && f.date_from === this.ownerUI.semester.start && f.date_to === this.ownerUI.semester.end;
+        return (this.ownerUI.semesters || []).some(term => (!f.year_id || String(term.year_id) === String(f.year_id)) &&
+            f.date_from === term.start && f.date_to === term.end);
     }
     async ownerOverviewAction(kind, eventId = null) {
         try { await this.action.doAction(await this.orm.call("campus.dashboard", "get_owner_overview_action", [kind, this.state.ownerAppliedFilters, eventId])); }

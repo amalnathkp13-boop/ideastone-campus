@@ -94,6 +94,24 @@ class OwnerMVPFixture:
 
 @tagged("post_install", "-at_install")
 class TestOwnerMVP(OwnerMVPFixture, TransactionCase):
+    def test_exam_maximum_cannot_invalidate_existing_marks(self):
+        self.enrolled()
+        exam = self.exam()
+        exam.action_campus_roster()
+        exam.campus_result_ids.write({"marks": 75})
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            exam.write({"total_marks": 50})
+        self.assertEqual(exam.total_marks, 100)
+        exam.write({"total_marks": 80})
+        self.assertEqual(exam.campus_result_ids.campus_percentage, 93.75)
+
+    def test_timetable_programme_change_revalidates_section(self):
+        session = self.session()
+        other_course = self.course.copy({"name": "Other programme", "code": "MVPOTHER"})
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            session.write({"course_id": other_course.id})
+        self.assertEqual(session.course_id, self.course)
+
     def test_admission_document_gate_conversion_retry_and_audit(self):
         requirement = self.env["campus.admission.requirement"].create({"name": "School certificate"})
         app = self.application()

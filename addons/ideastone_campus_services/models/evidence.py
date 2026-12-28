@@ -30,6 +30,8 @@ class Evidence(models.Model):
     source_count = fields.Integer(readonly=True)
     counted_on = fields.Datetime(readonly=True)
     review_note = fields.Text()
+    submitted_by = fields.Many2one("res.users", readonly=True, copy=False)
+    submitted_on = fields.Datetime(readonly=True, copy=False)
     reviewed_by = fields.Many2one("res.users", readonly=True)
     reviewed_on = fields.Datetime(readonly=True)
     state = fields.Selection([("draft", "Draft"), ("submitted", "Awaiting review"), ("approved", "Approved"), ("returned", "Returned")], default="draft", required=True, tracking=True)
@@ -41,7 +43,7 @@ class Evidence(models.Model):
             rec.missing_file = not rec.file
 
     def _protected(self):
-        return super()._protected() | {"source_count", "counted_on"}
+        return super()._protected() | {"source_count", "counted_on", "submitted_by", "submitted_on"}
 
     @api.constrains("file", "assigned_id", "department_id", "year_id")
     def _check_evidence(self):
@@ -51,6 +53,8 @@ class Evidence(models.Model):
                 raise ValidationError(_("Assign a staff member of this college."))
 
     def write(self, vals):
+        if set(vals) & self._protected():
+            return super().write(vals)
         self._lock()
         for rec in self:
             allowed = {"review_note", "message_follower_ids", "activity_ids"} if rec.state == "submitted" else {"message_follower_ids", "activity_ids"}
@@ -96,7 +100,7 @@ class Evidence(models.Model):
                 raise ValidationError(_("Attach evidence to a draft or returned submission."))
             if rec.source != "manual":
                 rec.action_count()
-            rec._system_write({"state": "submitted"})
+            rec._system_write({"state": "submitted", "submitted_by": self.env.uid, "submitted_on": fields.Datetime.now()})
 
     def _review(self, target):
         require(self.env, *REVIEW)
@@ -104,8 +108,10 @@ class Evidence(models.Model):
         for rec in self:
             if rec.state != "submitted" or not (rec.review_note or "").strip():
                 raise ValidationError(_("Review a submitted record and enter a review note."))
-            if rec.create_uid == self.env.user:
+            if self.env.user in (rec.create_uid, rec.submitted_by):
                 raise AccessError(_("A second staff member must review the submission."))
+            if target == "approved" and not rec.submitted_by:
+                raise ValidationError(_("Return this earlier submission for correction and resubmit it to record the submitter before approval."))
             if not self.env.user.has_group(OFFICE[0]) and rec.department_id != self.env.user.dept_id:
                 raise AccessError(_("Department heads can review only their assigned department."))
             if target == "approved" and rec.source != "manual":
