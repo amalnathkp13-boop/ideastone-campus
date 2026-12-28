@@ -53,6 +53,8 @@ class Evidence(models.Model):
                 raise ValidationError(_("Assign a staff member of this college."))
 
     def write(self, vals):
+        if set(vals) & self._protected():
+            return super().write(vals)
         self._lock()
         for rec in self:
             allowed = {"review_note", "message_follower_ids", "activity_ids"} if rec.state == "submitted" else {"message_follower_ids", "activity_ids"}
