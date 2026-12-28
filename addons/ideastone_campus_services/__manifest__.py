@@ -1,7 +1,7 @@
 {
     "name": "Ideastone Campus Services",
     "summary": "Evidence, scholarships, bank matching, offline attendance and verified documents",
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.0.1",
     "license": "OPL-1",
     "depends": ["ideastone_erp"],
     "auto_install": True,

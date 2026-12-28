@@ -71,6 +71,32 @@ class TestCampusServices(OwnerMVPFixture, TransactionCase):
             self.assertEqual(set(archive.namelist()), {"manifest.csv", f"evidence-{rec.id}.pdf"})
             self.assertIn(b"College 2026 v1", archive.read("manifest.csv"))
 
+    def test_evidence_submitter_cannot_review_someone_elses_draft(self):
+        rec = self.env["campus.accreditation.evidence"].with_user(self.owner).create({
+            "name": "Office-created evidence", "department_id": self.department.id, "year_id": self.year.id,
+            "assigned_id": self.reviewer.id, "template_version": "College 2026 v1", "metric_code": "REVIEW",
+            "deadline": self.today, "description": "Evidence completed by the assigned reviewer",
+            "file": self.pdf, "review_note": "Checked evidence"})
+        rec.with_user(self.reviewer).action_submit()
+        self.assertEqual(rec.submitted_by, self.reviewer)
+        self.assertTrue(rec.submitted_on)
+        with self.assertRaises(AccessError):
+            rec.with_user(self.reviewer).write({"submitted_by": self.owner.id})
+        with self.assertRaises(AccessError):
+            rec.with_user(self.reviewer).action_approve()
+        with self.assertRaises(AccessError):
+            rec.with_user(self.reviewer).action_return()
+        independent = new_test_user(self.env, login="services_independent_reviewer", groups="ideastone_erp.group_mvp_registrar")
+        # Earlier submissions have no submitter metadata: return and resubmit rather than guessing it.
+        rec._system_write({"submitted_by": False, "submitted_on": False})
+        with self.assertRaises(ValidationError):
+            rec.with_user(independent).action_approve()
+        rec.with_user(independent).action_return()
+        rec.with_user(self.reviewer).action_submit()
+        rec.with_user(independent).action_approve()
+        self.assertEqual(rec.state, "approved")
+        self.assertEqual(rec.reviewed_by, independent)
+
     def test_workflow_fields_cannot_be_forged(self):
         award = self.award()
         with self.assertRaises(AccessError):
