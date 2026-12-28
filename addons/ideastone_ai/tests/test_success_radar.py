@@ -1,6 +1,7 @@
 from datetime import datetime, time, timedelta
 from unittest.mock import patch
 
+from freezegun import freeze_time
 from odoo.addons.ideastone_erp.tests.test_owner_mvp import OwnerMVPFixture
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
@@ -9,6 +10,13 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 @tagged("post_install", "-at_install")
 class TestSuccessRadar(OwnerMVPFixture, TransactionCase):
     """Student Success Radar: scoring, explanations, scope and portal guidance."""
+
+    @classmethod
+    @freeze_time("2026-06-15 12:00:00")
+    def setUpClass(cls):
+        # Keep the past attendance and next twelve classes inside the fixture's
+        # calendar-year term, including when CI runs near New Year.
+        super().setUpClass()
 
     def setUp(self):
         super().setUp()
@@ -41,14 +49,6 @@ class TestSuccessRadar(OwnerMVPFixture, TransactionCase):
             sheet.attendance_done()
 
     def future_classes(self, count):
-        # Keep every requested class inside the fixture's term at year end too.
-        last_day = self.today + timedelta(days=count)
-        if self.year.end_date < last_day:
-            self.year.end_date = last_day
-        if self.term.term_end_date < last_day:
-            self.term.term_end_date = last_day
-        if self.section.end_date < last_day:
-            self.section.end_date = last_day
         for index in range(1, count + 1):
             day = self.today + timedelta(days=index)
             self.env["op.session"].create({"course_id": self.course.id, "batch_id": self.section.id, "subject_id": self.subject.id, "faculty_id": self.faculty.id,
