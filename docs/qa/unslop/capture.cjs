@@ -43,6 +43,22 @@ const out=path.join(__dirname,mode);
     await capture(page,'report-filters','.admin_filter_dialog');
     await page.getByRole('button',{name:'Cancel',exact:true}).click();
     assert.deepEqual(await page.locator('.admin_overview .kpi-value').allTextContents(),before,'Cancel changed dashboard values');
+    if(process.argv.includes('--dashboard-only')){
+      assert.equal(mode,'after');
+      const palette=await page.locator('.kpis > .kpi').evaluateAll(cards=>cards.map(card=>({
+        background:getComputedStyle(card).backgroundColor,
+        text:getComputedStyle(card.querySelector('.kpi-meta')).color,
+        value:card.querySelector('.kpi-value').textContent,
+      })));
+      assert.equal(palette.length,8);
+      assert(new Set(palette.map(card=>card.background)).size>=4,'Pastel category accents did not load');
+      await page.setViewportSize({width:390,height:900});
+      await capture(page,'dashboard-mobile','.admin_overview .kpis');
+      assert.deepEqual(errors,[]);
+      await fs.writeFile(path.join(out,'dashboard-verification.json'),JSON.stringify({passed:true,screens,metrics,palette,errors},null,2));
+      console.log('Pastel dashboard: desktop, mobile, filter cancel and rendered palette passed.');
+      return;
+    }
     await page.goto(`${base}/web#action=ideastone_campus_advanced.action_internship&model=campus.internship&id=${ids.internship}&view_type=form`);
     await capture(page,'internship-form','.o_field_widget[name=employer]');
     const credits=await pageFor(owner);

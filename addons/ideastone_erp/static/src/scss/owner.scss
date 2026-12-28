@@ -202,6 +202,16 @@ font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif
     color: var(--ui-muted) !important;
     background: transparent !important;
   }
+
+  // Soft category accents requested for the dashboard; keep chart surfaces quiet.
+  @each $tone, $tint in (
+    blue: #edf5ff, violet: #f4f0fc, teal: #edf8f8, emerald: #edf8f3,
+    amber: #fff7e8, indigo: #f0f2fc, orange: #fff3e9, rose: #fdf0f3
+  ) {
+    body.o_web_client .campus_dashboard .admin_overview .kpis > .kpi:has(.owner-icon.#{$tone}) {
+      background: $tint !important;
+    }
+  }
 }
 .admin_overview {
   .hero-illustration { color: #dbeafe; opacity: 1; }

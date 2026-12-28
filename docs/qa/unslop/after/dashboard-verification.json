@@ -1,0 +1,89 @@
+{
+  "passed": true,
+  "screens": [
+    "dashboard-desktop",
+    "report-filters",
+    "dashboard-mobile"
+  ],
+  "metrics": {
+    "dashboard-desktop": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "Campus overview",
+      "headings": [
+        {
+          "text": "Campus overview",
+          "size": "28px",
+          "weight": "600"
+        }
+      ]
+    },
+    "report-filters": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "Campus overview",
+      "headings": [
+        {
+          "text": "Campus overview",
+          "size": "28px",
+          "weight": "600"
+        }
+      ]
+    },
+    "dashboard-mobile": {
+      "width": 390,
+      "documentWidth": 390,
+      "title": "Campus overview",
+      "headings": [
+        {
+          "text": "Campus overview",
+          "size": "24px",
+          "weight": "600"
+        }
+      ]
+    }
+  },
+  "palette": [
+    {
+      "background": "rgb(237, 245, 255)",
+      "text": "rgb(86, 101, 119)",
+      "value": "2"
+    },
+    {
+      "background": "rgb(244, 240, 252)",
+      "text": "rgb(86, 101, 119)",
+      "value": "0"
+    },
+    {
+      "background": "rgb(237, 248, 248)",
+      "text": "rgb(86, 101, 119)",
+      "value": "—"
+    },
+    {
+      "background": "rgb(237, 248, 243)",
+      "text": "rgb(86, 101, 119)",
+      "value": "₹ 1,000.00"
+    },
+    {
+      "background": "rgb(255, 247, 232)",
+      "text": "rgb(86, 101, 119)",
+      "value": "₹ 4,000.00"
+    },
+    {
+      "background": "rgb(240, 242, 252)",
+      "text": "rgb(86, 101, 119)",
+      "value": "1"
+    },
+    {
+      "background": "rgb(255, 243, 233)",
+      "text": "rgb(86, 101, 119)",
+      "value": "0"
+    },
+    {
+      "background": "rgb(253, 240, 243)",
+      "text": "rgb(86, 101, 119)",
+      "value": "0"
+    }
+  ],
+  "errors": []
+}
