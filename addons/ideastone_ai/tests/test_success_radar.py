@@ -1,6 +1,7 @@
 from datetime import datetime, time, timedelta
 from unittest.mock import patch
 
+from freezegun import freeze_time
 from odoo.addons.ideastone_erp.tests.test_owner_mvp import OwnerMVPFixture
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
@@ -10,14 +11,15 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 class TestSuccessRadar(OwnerMVPFixture, TransactionCase):
     """Student Success Radar: scoring, explanations, scope and portal guidance."""
 
+    @classmethod
+    @freeze_time("2026-06-15 12:00:00")
+    def setUpClass(cls):
+        # Keep the past attendance and next twelve classes inside the fixture's
+        # calendar-year term, including when CI runs near New Year.
+        super().setUpClass()
+
     def setUp(self):
         super().setUp()
-        # Keep past attendance and future classes inside the fixture term at calendar-year boundaries.
-        start = min(self.year.start_date, self.today - timedelta(days=60))
-        end = max(self.year.end_date, self.today + timedelta(days=60))
-        self.year.write({"start_date": start, "end_date": end})
-        self.term.write({"term_start_date": start, "term_end_date": end})
-        self.section.write({"start_date": start, "end_date": end})
         self.radar = self.env["campus.success.radar"]
         self.student = self.enrolled().student_id
         self.peer = self.enrolled().student_id
