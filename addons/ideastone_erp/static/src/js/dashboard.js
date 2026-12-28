@@ -632,7 +632,7 @@ class CampusBase extends Component {
         const maximum = Math.max(1, ...rows.flatMap(row => keys.map(key => Math.abs(Number(row[key]) || 0))));
         return `${Math.abs(Number(value) || 0) / maximum * 100}%`;
     }
-    number(value) { return new Intl.NumberFormat(undefined, {maximumFractionDigits: 2}).format(value); }
+    number(value) { return new Intl.NumberFormat("en-IN", {maximumFractionDigits: 2}).format(value); }
     get ownerUI() { return this.state.ownerMetrics.overview_ui || {kpis: [], activity: [], departments: [], funnel: [], events: [], insights: [], watchlist: []}; }
     get ownerYearLabel() { return this.state.ownerMetrics.years.find(year => String(year.id) === String(this.state.ownerAppliedFilters.year_id))?.name || "All academic years"; }
     async ownerPeriod(period) {

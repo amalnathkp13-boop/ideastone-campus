@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "checks": [
+    "Student desktop and 319px: /my/campus/student/dashboard?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/profile?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/academics?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/lms?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/timetable?enrolment=55",
+    "Student desktop and 319px: /my/campus/student/attendance?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/exams?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/fees?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/notices?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/on-duty?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/requests?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/complaints?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/library?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/placements?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/help?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Student desktop and 319px: /my/campus/student/account?enrolment=55&date_from=2026-10-28&date_to=2027-06-25",
+    "Native weekly-hours validation and nearby error recovery",
+    "Private devices header, state-derived internship steps and mobile labelled evidence rows",
+    "Peer record isolation and authenticated mentor workspace",
+    "Owner filter apply, refresh, data reconciliation and selected navigation",
+    "Native readonly/action guards and internship data unchanged"
+  ],
+  "errors": []
+}

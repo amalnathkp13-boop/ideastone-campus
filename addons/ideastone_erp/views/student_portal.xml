@@ -12,7 +12,7 @@
         <a class="student_skip" href="#student_main">Skip to content</a>
         <aside id="student_sidebar" class="student_sidebar" aria-label="Student navigation" data-navigation-scope="student" t-att-data-navigation-user="request.env.uid">
           <a class="student_brand" href="/my/campus"><img src="/ideastone_campus/static/src/img/ideastone-logo.png" alt="Ideastone Technologies"/><span>Campus Management ERP</span></a>
-          <span class="student_nav_heading">STUDENT WORKSPACE</span>
+          <span class="student_nav_heading">Student workspace</span>
           <nav t-if="d"><a t-foreach="d['navigation']" t-as="item" t-att-data-navigation-key="item[0]" t-att-href="student_url_for(item[0])" t-att-class="'student_nav_link active' if section == item[0] else 'student_nav_link'" t-att-aria-current="'page' if section == item[0] else None"><i t-att-class="'fa fa-' + item[2]" aria-hidden="true"/><span t-esc="item[1]"/></a></nav>
           <button t-if="d" type="button" class="campus_customize_navigation" title="Customize Navigation"><i class="fa fa-sliders" aria-hidden="true"/><span>Customize Navigation</span></button>
           <div class="student_sidebar_bottom"><strong t-if="d" t-esc="d['company']"/><span>Student self-service</span><a href="/web/session/logout?redirect=/web/login" title="Sign out"><span>Sign out</span> <i class="fa fa-sign-out" aria-hidden="true"/></a></div>
@@ -56,7 +56,7 @@
     <t t-set="today_schedule" t-value="[s for s in d['schedule'] if s['day'] == d['today_iso'] and s['status'] != 'cancel']"/>
     <t t-set="upcoming_exams" t-value="[e for e in d['exams'] if e['upcoming']]"/>
     <div class="student_dashboard">
-      <section class="student_welcome"><div><span>YOUR CAMPUS, CONNECTED</span><h2>Welcome back, <t t-esc="d['student']['name']"/></h2><p>Plan your classes, follow your progress and keep track of what needs attention.</p></div><i class="fa fa-graduation-cap" aria-hidden="true"/></section>
+      <section class="student_welcome"><div><span>Your academic workspace</span><h2><t t-esc="d['student']['name']"/></h2><p>Plan your classes, follow your progress and keep track of what needs attention.</p></div><a class="student_context_action" t-att-href="student_url_for('timetable')">View timetable <i class="fa fa-arrow-right" aria-hidden="true"/></a></section>
       <section class="student_stats" aria-label="Student summary">
         <a t-att-href="student_url_for('timetable')" class="student_stat"><span class="student_stat_top"><i class="fa fa-calendar" aria-hidden="true"/><span class="student_stat_pill">Today</span></span><span>Today's classes</span><strong t-esc="len(today_schedule)"/><small><t t-esc="len(d['today_classes'])"/> remaining or in progress</small></a>
         <a t-att-href="student_url_for('attendance')" class="student_stat"><span class="student_stat_top"><i class="fa fa-calendar-check-o" aria-hidden="true"/><span class="student_stat_pill">This period</span></span><span>Attendance</span><strong t-esc="str(d['attendance']['rate']) + '%' if d['attendance']['rate'] is not None else '—'"/><small><t t-esc="d['attendance']['attended']"/> of <t t-esc="d['attendance']['conducted']"/> eligible sessions attended</small></a>

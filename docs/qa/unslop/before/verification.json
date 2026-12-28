@@ -1,0 +1,212 @@
+{
+  "passed": true,
+  "mode": "before",
+  "screens": [
+    "dashboard-desktop",
+    "report-filters",
+    "internship-form",
+    "credits-table",
+    "student-development-desktop",
+    "student-development-mobile",
+    "student-dashboard-mobile",
+    "student-dashboard-desktop",
+    "dashboard-mobile"
+  ],
+  "metrics": {
+    "dashboard-desktop": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "Good morning, Development Coordinator.",
+      "headings": [
+        {
+          "text": "Good morning, Development Coordinator.",
+          "size": "26px",
+          "weight": "780"
+        }
+      ]
+    },
+    "report-filters": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "Good morning, Development Coordinator.",
+      "headings": [
+        {
+          "text": "Good morning, Development Coordinator.",
+          "size": "26px",
+          "weight": "780"
+        }
+      ]
+    },
+    "internship-form": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "headings": []
+    },
+    "credits-table": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "headings": []
+    },
+    "student-development-desktop": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "My development",
+      "headings": [
+        {
+          "text": "My development",
+          "size": "35px",
+          "weight": "500"
+        },
+        {
+          "text": "Graduation progress",
+          "size": "28px",
+          "weight": "500"
+        },
+        {
+          "text": "Internships",
+          "size": "28px",
+          "weight": "500"
+        },
+        {
+          "text": "Alumni mentoring",
+          "size": "28px",
+          "weight": "500"
+        },
+        {
+          "text": "Result revaluation",
+          "size": "28px",
+          "weight": "500"
+        },
+        {
+          "text": "Campus inbox",
+          "size": "28px",
+          "weight": "500"
+        }
+      ]
+    },
+    "student-development-mobile": {
+      "width": 390,
+      "documentWidth": 390,
+      "title": "My development",
+      "headings": [
+        {
+          "text": "My development",
+          "size": "35px",
+          "weight": "500"
+        },
+        {
+          "text": "Graduation progress",
+          "size": "28px",
+          "weight": "500"
+        },
+        {
+          "text": "Internships",
+          "size": "28px",
+          "weight": "500"
+        },
+        {
+          "text": "Alumni mentoring",
+          "size": "28px",
+          "weight": "500"
+        },
+        {
+          "text": "Result revaluation",
+          "size": "28px",
+          "weight": "500"
+        },
+        {
+          "text": "Campus inbox",
+          "size": "28px",
+          "weight": "500"
+        }
+      ]
+    },
+    "student-dashboard-mobile": {
+      "width": 390,
+      "documentWidth": 390,
+      "title": "Student Dashboard",
+      "headings": [
+        {
+          "text": "Student Dashboard",
+          "size": "24px",
+          "weight": "780"
+        },
+        {
+          "text": "Welcome back, QA Asha",
+          "size": "21px",
+          "weight": "760"
+        },
+        {
+          "text": "Today's schedule",
+          "size": "17px",
+          "weight": "760"
+        },
+        {
+          "text": "Attendance by subject",
+          "size": "17px",
+          "weight": "760"
+        },
+        {
+          "text": "Recent marks",
+          "size": "17px",
+          "weight": "760"
+        },
+        {
+          "text": "Recent notices & events",
+          "size": "17px",
+          "weight": "760"
+        }
+      ]
+    },
+    "student-dashboard-desktop": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "Student Dashboard",
+      "headings": [
+        {
+          "text": "Student Dashboard",
+          "size": "26px",
+          "weight": "780"
+        },
+        {
+          "text": "Welcome back, QA Asha",
+          "size": "21px",
+          "weight": "760"
+        },
+        {
+          "text": "Today's schedule",
+          "size": "17px",
+          "weight": "760"
+        },
+        {
+          "text": "Attendance by subject",
+          "size": "17px",
+          "weight": "760"
+        },
+        {
+          "text": "Recent marks",
+          "size": "17px",
+          "weight": "760"
+        },
+        {
+          "text": "Recent notices & events",
+          "size": "17px",
+          "weight": "760"
+        }
+      ]
+    },
+    "dashboard-mobile": {
+      "width": 390,
+      "documentWidth": 390,
+      "title": "Good morning, Development Coordinator.",
+      "headings": [
+        {
+          "text": "Good morning, Development Coordinator.",
+          "size": "24px",
+          "weight": "780"
+        }
+      ]
+    }
+  },
+  "errors": []
+}

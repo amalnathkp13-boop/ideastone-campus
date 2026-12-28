@@ -1,0 +1,64 @@
+/* Private campus workspace. Unslop by Damir Sokolovsky, CC BY 4.0:
+ * https://heydamir.design/unslop */
+.campus_development_body { background: #f6f7f9; }
+.campus_development_workspace {
+    min-height: 100vh;
+    .development_topbar {
+        min-height: 72px; padding: 16px 32px; display: flex; align-items: center;
+        gap: 32px; border-bottom: 1px solid #e3e7ec; background: #fff;
+        nav { display: flex; gap: 24px; align-items: center; }
+        a { color: #172b40; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    }
+    .development_brand img { width: 144px; height: auto; }
+    .development_user { margin-left: auto; color: #566577; font-size: 13px; }
+    main.container { max-width: 1120px; padding: 32px 24px !important; }
+    .development_heading { margin-bottom: 24px; }
+    .development_context { margin: 0 0 8px; }
+    .development_sections { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 24px; border-bottom: 1px solid #e3e7ec; padding-bottom: 16px; }
+    .development_sections a { font-weight: 500; text-decoration: none; }
+    .development_sections a:hover { text-decoration: underline; }
+    .card { border: 1px solid #e3e7ec; box-shadow: none; padding: 24px !important; margin: 0 0 24px !important; }
+    .card > h2 { margin-bottom: 12px; }
+    .card > article { padding: 20px !important; border-color: #e3e7ec !important; margin-bottom: 16px !important; }
+    .credit_progress { height: 8px; border-radius: 4px; background: #e9edf2; margin: 16px 0; overflow: hidden; }
+    .credit_progress > span { display: block; height: 100%; background: #1769e8; }
+    .internship_steps { display: flex; list-style: none; padding: 0; gap: 16px; margin: 24px 0; }
+    .internship_steps li { flex: 1; color: #566577; font-size: 13px; border-top: 2px solid #e3e7ec; padding-top: 12px; }
+    .internship_steps span { margin-right: 8px; }
+    .internship_steps .complete { border-color: #0e8664; }
+    .internship_steps .current { border-color: #1769e8; color: #172b40; font-weight: 600; }
+    form label { display: block; width: 100%; margin-bottom: 16px; }
+    form :is(input,textarea,select) { margin-top: 8px; }
+    textarea { min-height: 96px; }
+    .form-control,.form-select { background-color: #fff; }
+    [aria-invalid="true"] { border-color: #b4473a !important; }
+    .development_field_error { display: block; margin-top: 8px; color: #b4473a; font-size: 12px; }
+    details { border-top: 1px solid #e3e7ec; padding-top: 16px; }
+    summary { cursor: pointer; padding: 8px 0; }
+    .development_log_table th:nth-child(2),.development_log_table td:nth-child(2) { text-align: right; }
+    #campus-mobile-status:empty { display: none; }
+    @media(max-width:767px) {
+        .development_topbar { padding: 12px 16px; gap: 16px; flex-wrap: wrap; }
+        .development_topbar nav { gap: 16px; order: 3; width: 100%; }
+        .development_topbar nav a { display: inline-flex; min-height: 44px; align-items: center; }
+        .development_brand img { width: 120px; }
+        .development_user { max-width: 160px; overflow-wrap: anywhere; }
+        main.container { padding: 24px 16px !important; }
+        .card { padding: 16px !important; }
+        .card > article { padding: 16px !important; }
+        .development_sections { gap: 8px 16px; margin-top: 16px; padding-bottom: 8px; }
+        .development_sections a { display: inline-flex; align-items: center; min-height: 44px; }
+        .internship_steps { flex-direction: column; gap: 12px; }
+        .internship_steps li { border-top: 0; border-left: 2px solid #e3e7ec; padding: 4px 0 4px 12px; }
+        .internship_steps .complete { border-left-color: #0e8664; }
+        .internship_steps .current { border-left-color: #1769e8; }
+        .development_log_table {
+            thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            tbody,tr,td { display: block; width: 100%; }
+            tr { border-top: 1px solid #e3e7ec; padding: 8px 0; }
+            td { display: grid; grid-template-columns: 96px minmax(0,1fr); gap: 12px; border: 0; padding: 8px 0; text-align: left !important; overflow-wrap: anywhere; }
+            td::before { content: attr(data-label); color: #566577; font-weight: 500; }
+        }
+    }
+}

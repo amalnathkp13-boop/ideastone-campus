@@ -1,0 +1,212 @@
+{
+  "passed": true,
+  "mode": "after",
+  "screens": [
+    "dashboard-desktop",
+    "report-filters",
+    "internship-form",
+    "credits-table",
+    "student-development-desktop",
+    "student-development-mobile",
+    "student-dashboard-mobile",
+    "student-dashboard-desktop",
+    "dashboard-mobile"
+  ],
+  "metrics": {
+    "dashboard-desktop": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "Campus overview",
+      "headings": [
+        {
+          "text": "Campus overview",
+          "size": "28px",
+          "weight": "600"
+        }
+      ]
+    },
+    "report-filters": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "Campus overview",
+      "headings": [
+        {
+          "text": "Campus overview",
+          "size": "28px",
+          "weight": "600"
+        }
+      ]
+    },
+    "internship-form": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "headings": []
+    },
+    "credits-table": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "headings": []
+    },
+    "student-development-desktop": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "My development",
+      "headings": [
+        {
+          "text": "My development",
+          "size": "28px",
+          "weight": "600"
+        },
+        {
+          "text": "Graduation progress",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Internships",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Alumni mentoring",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Result revaluation",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Campus inbox",
+          "size": "18px",
+          "weight": "600"
+        }
+      ]
+    },
+    "student-development-mobile": {
+      "width": 390,
+      "documentWidth": 390,
+      "title": "My development",
+      "headings": [
+        {
+          "text": "My development",
+          "size": "24px",
+          "weight": "600"
+        },
+        {
+          "text": "Graduation progress",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Internships",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Alumni mentoring",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Result revaluation",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Campus inbox",
+          "size": "18px",
+          "weight": "600"
+        }
+      ]
+    },
+    "student-dashboard-mobile": {
+      "width": 390,
+      "documentWidth": 390,
+      "title": "Student Dashboard",
+      "headings": [
+        {
+          "text": "Student Dashboard",
+          "size": "24px",
+          "weight": "600"
+        },
+        {
+          "text": "QA Asha",
+          "size": "24px",
+          "weight": "600"
+        },
+        {
+          "text": "Today's schedule",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Attendance by subject",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Recent marks",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Recent notices & events",
+          "size": "18px",
+          "weight": "600"
+        }
+      ]
+    },
+    "student-dashboard-desktop": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "title": "Student Dashboard",
+      "headings": [
+        {
+          "text": "Student Dashboard",
+          "size": "28px",
+          "weight": "600"
+        },
+        {
+          "text": "QA Asha",
+          "size": "24px",
+          "weight": "600"
+        },
+        {
+          "text": "Today's schedule",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Attendance by subject",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Recent marks",
+          "size": "18px",
+          "weight": "600"
+        },
+        {
+          "text": "Recent notices & events",
+          "size": "18px",
+          "weight": "600"
+        }
+      ]
+    },
+    "dashboard-mobile": {
+      "width": 390,
+      "documentWidth": 390,
+      "title": "Campus overview",
+      "headings": [
+        {
+          "text": "Campus overview",
+          "size": "24px",
+          "weight": "600"
+        }
+      ]
+    }
+  },
+  "errors": []
+}
