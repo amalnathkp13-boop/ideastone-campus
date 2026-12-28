@@ -80,8 +80,10 @@ async function markup(page) {
         // 13 base modules, Accounts, Complaints, Campus Placements, and enabled optional modules.
         const aiPack=modules.includes('AI insights');
         const procurement=overview.faculty_modules.some(module=>module.key==='procurement');
-        if(modules.length!==16+Number(aiPack)+Number(procurement)
+        const services=overview.faculty_modules.some(module=>module.key==='campus_services');
+        if(modules.length!==16+Number(aiPack)+Number(procurement)+Number(services)
             || !['Accounts','Complaints','Campus Placements'].every(label=>modules.includes(label))
+            || modules.includes('Campus services')!==services
             || modules.includes('Indent & Procurement')!==procurement)
             throw Error('Owner sidebar does not match the expected modules');
         let checkedViews=0;
