@@ -1,0 +1,1067 @@
+<odoo>
+  <menuitem id="menu_development" name="Campus development" sequence="95" groups="base.group_user" />
+  <record id="view_schedule_plan_tree" model="ir.ui.view">
+    <field name="name">campus.schedule.plan.tree</field>
+    <field name="model">campus.schedule.plan</field>
+    <field name="arch" type="xml">
+      <tree string="Automatic timetable">
+        <field name="name" />
+        <field name="batch_id" />
+        <field name="start_date" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_schedule_plan_form" model="ir.ui.view">
+    <field name="name">campus.schedule.plan.form</field>
+    <field name="model">campus.schedule.plan</field>
+    <field name="arch" type="xml">
+      <form string="Automatic timetable">
+        <header>
+          <button name="action_generate" type="object" string="Generate proposal" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_registrar" />
+          <button name="action_approve" type="object" string="Approve timetable" class="oe_highlight" invisible="state not in ['generated']" groups="ideastone_erp.group_mvp_registrar" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="batch_id" readonly="state != 'draft'" />
+            <field name="start_date" readonly="state != 'draft'" />
+            <field name="timezone" readonly="state != 'draft'" />
+            <field name="days" readonly="state != 'draft'" />
+            <field name="start_hour" readonly="state != 'draft'" />
+            <field name="end_hour" readonly="state != 'draft'" />
+            <field name="duration" readonly="state != 'draft'" />
+            <field name="daily_limit" readonly="state != 'draft'" />
+            <field name="room_ids" widget="many2many_tags" readonly="state != 'draft'" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+          <notebook>
+            <page string="Requirements">
+              <field name="request_ids" readonly="state != 'draft'">
+                <tree editable="bottom">
+                  <field name="company_id" column_invisible="True" />
+                  <field name="subject_id" />
+                  <field name="faculty_id" />
+                  <field name="periods" />
+                </tree>
+              </field>
+            </page>
+            <page string="Proposed sessions">
+              <field name="slot_ids" readonly="state != 'generated'">
+                <tree editable="bottom">
+                  <field name="company_id" column_invisible="True" />
+                  <field name="subject_id" />
+                  <field name="faculty_id" />
+                  <field name="classroom_id" />
+                  <field name="start_datetime" />
+                  <field name="end_datetime" />
+                  <field name="session_id" />
+                </tree>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_schedule_plan" model="ir.actions.act_window">
+    <field name="name">Automatic timetable</field>
+    <field name="res_model">campus.schedule.plan</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a automatic timetable record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_schedule_plan" name="Automatic timetable" parent="menu_development" action="action_schedule_plan" sequence="1" />
+  <record id="view_faculty_unavailable_tree" model="ir.ui.view">
+    <field name="name">campus.faculty.unavailable.tree</field>
+    <field name="model">campus.faculty.unavailable</field>
+    <field name="arch" type="xml">
+      <tree string="Faculty availability">
+        <field name="name" />
+        <field name="faculty_id" />
+        <field name="date_from" />
+        <field name="date_to" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_faculty_unavailable_form" model="ir.ui.view">
+    <field name="name">campus.faculty.unavailable.form</field>
+    <field name="model">campus.faculty.unavailable</field>
+    <field name="arch" type="xml">
+      <form string="Faculty availability">
+        <sheet>
+          <group>
+            <field name="name" />
+            <field name="faculty_id" />
+            <field name="date_from" />
+            <field name="date_to" />
+            <field name="company_id" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_faculty_unavailable" model="ir.actions.act_window">
+    <field name="name">Faculty availability</field>
+    <field name="res_model">campus.faculty.unavailable</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a faculty availability record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_faculty_unavailable" name="Faculty availability" parent="menu_development" action="action_faculty_unavailable" sequence="2" />
+  <record id="view_graduation_plan_tree" model="ir.ui.view">
+    <field name="name">campus.graduation.plan.tree</field>
+    <field name="model">campus.graduation.plan</field>
+    <field name="arch" type="xml">
+      <tree string="Graduation policies">
+        <field name="name" />
+        <field name="course_id" />
+        <field name="version" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_graduation_plan_form" model="ir.ui.view">
+    <field name="name">campus.graduation.plan.form</field>
+    <field name="model">campus.graduation.plan</field>
+    <field name="arch" type="xml">
+      <form string="Graduation policies">
+        <header>
+          <button name="action_activate" type="object" string="Approve policy" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_registrar" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="course_id" readonly="state != 'draft'" />
+            <field name="version" readonly="state != 'draft'" />
+            <field name="minimum_credits" readonly="state != 'draft'" />
+            <field name="elective_credits" readonly="state != 'draft'" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+          <notebook>
+            <page string="Curriculum">
+              <field name="line_ids" readonly="state != 'draft'">
+                <tree editable="bottom">
+                  <field name="company_id" column_invisible="True" />
+                  <field name="subject_id" />
+                  <field name="kind" />
+                  <field name="credits" />
+                </tree>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_graduation_plan" model="ir.actions.act_window">
+    <field name="name">Graduation policies</field>
+    <field name="res_model">campus.graduation.plan</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a graduation policies record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_graduation_plan" name="Graduation policies" parent="menu_development" action="action_graduation_plan" sequence="3" />
+  <record id="view_credit_award_tree" model="ir.ui.view">
+    <field name="name">campus.credit.award.tree</field>
+    <field name="model">campus.credit.award</field>
+    <field name="arch" type="xml">
+      <tree string="Verified credits">
+        <field name="name" />
+        <field name="student_id" />
+        <field name="subject_id" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_credit_award_form" model="ir.ui.view">
+    <field name="name">campus.credit.award.form</field>
+    <field name="model">campus.credit.award</field>
+    <field name="arch" type="xml">
+      <form string="Verified credits">
+        <header>
+          <button name="action_verify" type="object" string="Verify credit" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_registrar" />
+          <button name="action_withdraw" type="object" string="Withdraw credit" class="oe_highlight" invisible="state not in ['verified']" groups="ideastone_erp.group_mvp_registrar" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="plan_id" readonly="state != 'draft'" />
+            <field name="student_id" readonly="state != 'draft'" />
+            <field name="subject_id" readonly="state != 'draft'" />
+            <field name="result_id" readonly="state != 'draft'" />
+            <field name="source_valid" />
+            <field name="evidence" readonly="state != 'draft'" />
+            <field name="review_note" readonly="state != 'draft'" />
+            <field name="withdrawal_note" readonly="state != 'verified'" />
+            <field name="reviewed_by" />
+            <field name="reviewed_on" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_credit_award" model="ir.actions.act_window">
+    <field name="name">Verified credits</field>
+    <field name="res_model">campus.credit.award</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a verified credits record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_credit_award" name="Verified credits" parent="menu_development" action="action_credit_award" sequence="4" />
+  <record id="view_graduation_check_tree" model="ir.ui.view">
+    <field name="name">campus.graduation.check.tree</field>
+    <field name="model">campus.graduation.check</field>
+    <field name="arch" type="xml">
+      <tree string="Graduation checks">
+        <field name="name" />
+        <field name="student_id" />
+        <field name="eligible" />
+        <field name="checked_on" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_graduation_check_form" model="ir.ui.view">
+    <field name="name">campus.graduation.check.form</field>
+    <field name="model">campus.graduation.check</field>
+    <field name="arch" type="xml">
+      <form string="Graduation checks">
+        <header>
+          <button name="action_check" type="object" string="Check eligibility" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_registrar" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <div class="alert alert-info" role="status">Eligibility is based on the selected college policy and verified credits. The college retains responsibility for degree clearance and final approval.</div>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="plan_id" readonly="state != 'draft'" />
+            <field name="student_id" readonly="state != 'draft'" />
+            <field name="eligible" />
+            <field name="checked_on" />
+            <field name="explanation" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_graduation_check" model="ir.actions.act_window">
+    <field name="name">Graduation checks</field>
+    <field name="res_model">campus.graduation.check</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a graduation checks record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_graduation_check" name="Graduation checks" parent="menu_development" action="action_graduation_check" sequence="5" />
+  <record id="view_course_outcome_tree" model="ir.ui.view">
+    <field name="name">campus.course.outcome.tree</field>
+    <field name="model">campus.course.outcome</field>
+    <field name="arch" type="xml">
+      <tree string="Course outcomes">
+        <field name="name" />
+        <field name="subject_id" />
+        <field name="code" />
+        <field name="student_threshold" />
+        <field name="cohort_target" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_course_outcome_form" model="ir.ui.view">
+    <field name="name">campus.course.outcome.form</field>
+    <field name="model">campus.course.outcome</field>
+    <field name="arch" type="xml">
+      <form string="Course outcomes">
+        <sheet>
+          <group>
+            <field name="name" />
+            <field name="subject_id" />
+            <field name="code" />
+            <field name="description" />
+            <field name="student_threshold" />
+            <field name="cohort_target" />
+            <field name="company_id" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_course_outcome" model="ir.actions.act_window">
+    <field name="name">Course outcomes</field>
+    <field name="res_model">campus.course.outcome</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a course outcomes record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_course_outcome" name="Course outcomes" parent="menu_development" action="action_course_outcome" sequence="6" />
+  <record id="view_outcome_assessment_tree" model="ir.ui.view">
+    <field name="name">campus.outcome.assessment.tree</field>
+    <field name="model">campus.outcome.assessment</field>
+    <field name="arch" type="xml">
+      <tree string="Outcome attainment">
+        <field name="name" />
+        <field name="exam_id" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_outcome_assessment_form" model="ir.ui.view">
+    <field name="name">campus.outcome.assessment.form</field>
+    <field name="model">campus.outcome.assessment</field>
+    <field name="arch" type="xml">
+      <form string="Outcome attainment">
+        <header>
+          <button name="action_compute" type="object" string="Verify attainment" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_exams" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="exam_id" readonly="state != 'draft'" />
+            <field name="report" />
+            <field name="source_changed" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+          <notebook>
+            <page string="Question mapping">
+              <field name="question_ids" readonly="state != 'draft'">
+                <tree editable="bottom">
+                  <field name="company_id" column_invisible="True" />
+                  <field name="name" />
+                  <field name="outcome_id" />
+                  <field name="maximum" />
+                </tree>
+              </field>
+            </page>
+            <page string="Question marks">
+              <field name="score_ids" readonly="state != 'draft'">
+                <tree editable="bottom">
+                  <field name="company_id" column_invisible="True" />
+                  <field name="question_id" domain="[('assessment_id','=',parent.id)]" />
+                  <field name="student_id" />
+                  <field name="marks" />
+                </tree>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_outcome_assessment" model="ir.actions.act_window">
+    <field name="name">Outcome attainment</field>
+    <field name="res_model">campus.outcome.assessment</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a outcome attainment record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_outcome_assessment" name="Outcome attainment" parent="menu_development" action="action_outcome_assessment" sequence="7" />
+  <record id="view_script_evaluation_tree" model="ir.ui.view">
+    <field name="name">campus.script.evaluation.tree</field>
+    <field name="model">campus.script.evaluation</field>
+    <field name="arch" type="xml">
+      <tree string="Script evaluation">
+        <field name="name" />
+        <field name="evaluator_id" />
+        <field name="maximum" />
+        <field name="marks" />
+        <field name="final_marks" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_script_evaluation_form" model="ir.ui.view">
+    <field name="name">campus.script.evaluation.form</field>
+    <field name="model">campus.script.evaluation</field>
+    <field name="arch" type="xml">
+      <form string="Script evaluation">
+        <header>
+          <button name="action_assign" type="object" string="Assign anonymously" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_exams" />
+          <button name="action_submit" type="object" string="Submit marks" class="oe_highlight" invisible="state not in ['assigned']" />
+          <button name="action_moderate" type="object" string="Moderate marks" class="oe_highlight" invisible="state not in ['marked']" groups="ideastone_erp.group_mvp_exams" />
+          <button name="action_apply" type="object" string="Apply moderated marks" class="oe_highlight" invisible="state not in ['moderated']" groups="ideastone_erp.group_mvp_exams" confirm="Apply the moderated marks through the native examination workflow? Published results will be reopened and republished with an audit reason." />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <div class="alert alert-info" role="status">The college office must upload a genuinely identity-redacted PDF. The assigned evaluator sees only that copy. A different officer moderates before marks reach the examination register.</div>
+          <group>
+            <field name="name" />
+            <field name="exam_id" />
+            <field name="student_id" />
+            <field name="maximum" />
+            <field name="original_pdf" readonly="state != 'draft'" />
+            <field name="redacted_pdf" readonly="state != 'draft'" />
+            <field name="identity_checked" readonly="state != 'draft'" />
+            <field name="evaluator_id" readonly="state != 'draft'" />
+            <field name="marks" readonly="state != 'assigned' or evaluator_id != uid" />
+            <field name="score_entered" />
+            <field name="feedback" readonly="state != 'assigned' or evaluator_id != uid" />
+            <field name="moderation_marks" readonly="state != 'marked'" />
+            <field name="moderation_note" readonly="state != 'marked'" />
+            <field name="final_marks" />
+            <field name="moderated_by" />
+            <field name="prior_id" />
+            <field name="company_id" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_script_evaluation" model="ir.actions.act_window">
+    <field name="name">Script evaluation</field>
+    <field name="res_model">campus.script.evaluation</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a script evaluation record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_script_evaluation" name="Script evaluation" parent="menu_development" action="action_script_evaluation" sequence="8" />
+  <record id="view_script_recheck_tree" model="ir.ui.view">
+    <field name="name">campus.script.recheck.tree</field>
+    <field name="model">campus.script.recheck</field>
+    <field name="arch" type="xml">
+      <tree string="Revaluation requests">
+        <field name="name" />
+        <field name="student_id" />
+        <field name="script_id" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_script_recheck_form" model="ir.ui.view">
+    <field name="name">campus.script.recheck.form</field>
+    <field name="model">campus.script.recheck</field>
+    <field name="arch" type="xml">
+      <form string="Revaluation requests">
+        <header>
+          <button name="action_assign" type="object" string="Assign revaluation" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_exams" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="script_id" readonly="state != 'draft'" />
+            <field name="student_id" readonly="state != 'draft'" />
+            <field name="reason" readonly="state != 'draft'" />
+            <field name="evaluator_id" readonly="state != 'draft'" />
+            <field name="new_script_id" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_script_recheck" model="ir.actions.act_window">
+    <field name="name">Revaluation requests</field>
+    <field name="res_model">campus.script.recheck</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a revaluation requests record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_script_recheck" name="Revaluation requests" parent="menu_development" action="action_script_recheck" sequence="9" />
+  <record id="view_internship_tree" model="ir.ui.view">
+    <field name="name">campus.internship.tree</field>
+    <field name="model">campus.internship</field>
+    <field name="arch" type="xml">
+      <tree string="Internships">
+        <field name="name" />
+        <field name="student_id" />
+        <field name="employer" />
+        <field name="mentor_id" />
+        <field name="date_from" />
+        <field name="date_to" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_internship_form" model="ir.ui.view">
+    <field name="name">campus.internship.form</field>
+    <field name="model">campus.internship</field>
+    <field name="arch" type="xml">
+      <form string="Internships">
+        <header>
+          <button name="action_approve" type="object" string="Approve internship" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_registrar" />
+          <button name="action_complete" type="object" string="Verify completion" class="oe_highlight" invisible="state not in ['active']" groups="ideastone_erp.group_mvp_registrar" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="student_id" readonly="state != 'draft'" />
+            <field name="employer" readonly="state != 'draft'" />
+            <field name="supervisor" readonly="state != 'draft'" />
+            <field name="supervisor_email" readonly="state != 'draft'" />
+            <field name="mentor_id" readonly="state != 'draft'" />
+            <field name="date_from" readonly="state != 'draft'" />
+            <field name="date_to" readonly="state != 'draft'" />
+            <field name="required_hours" readonly="state != 'draft'" />
+            <field name="feedback_score" />
+            <field name="employer_feedback" />
+            <field name="feedback_url" widget="url" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+          <notebook>
+            <page string="Weekly evidence">
+              <field name="weekly_ids" readonly="True">
+                <tree editable="bottom">
+                  <field name="company_id" column_invisible="True" />
+                  <field name="week_start" />
+                  <field name="hours" />
+                  <field name="work" />
+                  <field name="faculty_response" />
+                  <field name="state" />
+                </tree>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_internship" model="ir.actions.act_window">
+    <field name="name">Internships</field>
+    <field name="res_model">campus.internship</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a internships record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_internship" name="Internships" parent="menu_development" action="action_internship" sequence="10" />
+  <record id="view_internship_week_tree" model="ir.ui.view">
+    <field name="name">campus.internship.week.tree</field>
+    <field name="model">campus.internship.week</field>
+    <field name="arch" type="xml">
+      <tree string="Weekly internship logs">
+        <field name="internship_id" />
+        <field name="week_start" />
+        <field name="hours" />
+        <field name="reviewed_by" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_internship_week_form" model="ir.ui.view">
+    <field name="name">campus.internship.week.form</field>
+    <field name="model">campus.internship.week</field>
+    <field name="arch" type="xml">
+      <form string="Weekly internship logs">
+        <header>
+          <button name="action_submit" type="object" string="Submit log" class="oe_highlight" invisible="state not in ['draft', 'returned']" />
+          <button name="action_approve" type="object" string="Approve log" class="oe_highlight" invisible="state not in ['submitted']" />
+          <button name="action_return" type="object" string="Return for correction" class="oe_highlight" invisible="state not in ['submitted']" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="internship_id" />
+            <field name="week_start" />
+            <field name="hours" readonly="state not in ['draft','returned']" />
+            <field name="work" readonly="state not in ['draft','returned']" />
+            <field name="evidence" readonly="state not in ['draft','returned']" />
+            <field name="faculty_response" readonly="state != 'submitted'" />
+            <field name="reviewed_by" />
+            <field name="company_id" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_internship_week" model="ir.actions.act_window">
+    <field name="name">Weekly internship logs</field>
+    <field name="res_model">campus.internship.week</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a weekly internship logs record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_internship_week" name="Weekly internship logs" parent="menu_development" action="action_internship_week" sequence="11" />
+  <record id="view_mentor_profile_tree" model="ir.ui.view">
+    <field name="name">campus.mentor.profile.tree</field>
+    <field name="model">campus.mentor.profile</field>
+    <field name="arch" type="xml">
+      <tree string="Alumni mentors">
+        <field name="name" />
+        <field name="industry" />
+        <field name="skills" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_mentor_profile_form" model="ir.ui.view">
+    <field name="name">campus.mentor.profile.form</field>
+    <field name="model">campus.mentor.profile</field>
+    <field name="arch" type="xml">
+      <form string="Alumni mentors">
+        <header>
+          <button name="action_activate" type="object" string="Approve mentor" class="oe_highlight" invisible="state not in ['draft', 'inactive']" groups="ideastone_erp.group_mvp_registrar" />
+          <button name="action_pause" type="object" string="Pause availability" class="oe_highlight" invisible="state not in ['active']" groups="ideastone_erp.group_mvp_registrar" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" />
+            <field name="alumni_id" readonly="state != 'draft'" />
+            <field name="user_id" readonly="state != 'draft'" />
+            <field name="industry" />
+            <field name="skills" />
+            <field name="bio" />
+            <field name="consent" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+          <notebook>
+            <page string="Appointments">
+              <field name="slot_ids">
+                <tree editable="bottom">
+                  <field name="company_id" column_invisible="True" />
+                  <field name="date_from" />
+                  <field name="date_to" />
+                  <field name="state" />
+                </tree>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_mentor_profile" model="ir.actions.act_window">
+    <field name="name">Alumni mentors</field>
+    <field name="res_model">campus.mentor.profile</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a alumni mentors record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_mentor_profile" name="Alumni mentors" parent="menu_development" action="action_mentor_profile" sequence="12" />
+  <record id="view_mentoring_slot_tree" model="ir.ui.view">
+    <field name="name">campus.mentoring.slot.tree</field>
+    <field name="model">campus.mentoring.slot</field>
+    <field name="arch" type="xml">
+      <tree string="Mentor appointments">
+        <field name="mentor_id" />
+        <field name="date_from" />
+        <field name="date_to" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_mentoring_slot_form" model="ir.ui.view">
+    <field name="name">campus.mentoring.slot.form</field>
+    <field name="model">campus.mentoring.slot</field>
+    <field name="arch" type="xml">
+      <form string="Mentor appointments">
+        <header>
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="mentor_id" />
+            <field name="date_from" readonly="state != 'open'" />
+            <field name="date_to" readonly="state != 'open'" />
+            <field name="company_id" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_mentoring_slot" model="ir.actions.act_window">
+    <field name="name">Mentor appointments</field>
+    <field name="res_model">campus.mentoring.slot</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a mentor appointments record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_mentoring_slot" name="Mentor appointments" parent="menu_development" action="action_mentoring_slot" sequence="13" />
+  <record id="view_mentoring_booking_tree" model="ir.ui.view">
+    <field name="name">campus.mentoring.booking.tree</field>
+    <field name="model">campus.mentoring.booking</field>
+    <field name="arch" type="xml">
+      <tree string="Mentoring bookings">
+        <field name="name" />
+        <field name="student_id" />
+        <field name="slot_id" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_mentoring_booking_form" model="ir.ui.view">
+    <field name="name">campus.mentoring.booking.form</field>
+    <field name="model">campus.mentoring.booking</field>
+    <field name="arch" type="xml">
+      <form string="Mentoring bookings">
+        <header>
+          <button name="action_accept" type="object" string="Accept booking" class="oe_highlight" invisible="state not in ['draft']" />
+          <button name="action_decline" type="object" string="Decline / cancel" class="oe_highlight" invisible="state not in ['draft', 'accepted']" />
+          <button name="action_complete" type="object" string="Complete session" class="oe_highlight" invisible="state not in ['accepted']" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" />
+            <field name="slot_id" />
+            <field name="student_id" />
+            <field name="goal" />
+            <field name="agreed_actions" readonly="state != 'accepted'" />
+            <field name="company_id" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_mentoring_booking" model="ir.actions.act_window">
+    <field name="name">Mentoring bookings</field>
+    <field name="res_model">campus.mentoring.booking</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a mentoring bookings record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_mentoring_booking" name="Mentoring bookings" parent="menu_development" action="action_mentoring_booking" sequence="14" />
+  <record id="view_research_grant_tree" model="ir.ui.view">
+    <field name="name">campus.research.grant.tree</field>
+    <field name="model">campus.research.grant</field>
+    <field name="arch" type="xml">
+      <tree string="Research grants">
+        <field name="name" />
+        <field name="sponsor_id" />
+        <field name="principal_id" />
+        <field name="approved_budget" />
+        <field name="spent" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_research_grant_form" model="ir.ui.view">
+    <field name="name">campus.research.grant.form</field>
+    <field name="model">campus.research.grant</field>
+    <field name="arch" type="xml">
+      <form string="Research grants">
+        <header>
+          <button name="action_approve" type="object" string="Approve award" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_registrar" />
+          <button name="action_project" type="object" string="Open project" class="oe_highlight" invisible="state not in ['approved', 'closed']" />
+          <button name="action_bills" type="object" string="Vendor bills" class="oe_highlight" invisible="state not in ['approved', 'closed']" groups="ideastone_erp.group_mvp_accountant" />
+          <button name="action_close" type="object" string="Close with outputs" class="oe_highlight" invisible="state not in ['approved']" groups="ideastone_erp.group_mvp_registrar" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="sponsor_id" readonly="state != 'draft'" />
+            <field name="principal_id" readonly="state != 'draft'" />
+            <field name="award_reference" readonly="state != 'draft'" />
+            <field name="award_pdf" readonly="state != 'draft'" />
+            <field name="date_from" readonly="state != 'draft'" />
+            <field name="date_to" readonly="state != 'draft'" />
+            <field name="proposed_budget" readonly="state != 'draft'" />
+            <field name="approved_budget" />
+            <field name="spent" />
+            <field name="remaining" />
+            <field name="project_id" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+          <notebook>
+            <page string="Verified outputs">
+              <field name="output_ids" readonly="state != 'approved'">
+                <tree editable="bottom">
+                  <field name="company_id" column_invisible="True" />
+                  <field name="name" />
+                  <field name="kind" />
+                  <field name="date" />
+                  <field name="identifier" />
+                  <field name="evidence" />
+                </tree>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_research_grant" model="ir.actions.act_window">
+    <field name="name">Research grants</field>
+    <field name="res_model">campus.research.grant</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a research grants record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_research_grant" name="Research grants" parent="menu_development" action="action_research_grant" sequence="15" />
+  <record id="view_access_review_tree" model="ir.ui.view">
+    <field name="name">campus.access.review.tree</field>
+    <field name="model">campus.access.review</field>
+    <field name="arch" type="xml">
+      <tree string="Account access reviews">
+        <field name="name" />
+        <field name="user_id" />
+        <field name="reviewer_id" />
+        <field name="due_date" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_access_review_form" model="ir.ui.view">
+    <field name="name">campus.access.review.form</field>
+    <field name="model">campus.access.review</field>
+    <field name="arch" type="xml">
+      <form string="Account access reviews">
+        <header>
+          <button name="action_retain" type="object" string="Retain access" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_campus_advanced.group_security" />
+          <button name="action_offboard" type="object" string="Disable local account" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_campus_advanced.group_security" confirm="Disable this local account, revoke its API keys and devices, and transfer open work to the successor? External identity-provider access must be handled separately." />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <div class="alert alert-warning" role="status">This review controls the local campus account. Revoke external SSO/identity-provider access separately. Historical academic, financial and approval records retain their original authors.</div>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="user_id" readonly="state != 'draft'" />
+            <field name="reviewer_id" readonly="state != 'draft'" />
+            <field name="due_date" readonly="state != 'draft'" />
+            <field name="successor_id" readonly="state != 'draft'" />
+            <field name="reason" readonly="state != 'draft'" />
+            <field name="role_snapshot" />
+            <field name="reviewed_by" />
+            <field name="reviewed_on" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_access_review" model="ir.actions.act_window">
+    <field name="name">Account access reviews</field>
+    <field name="res_model">campus.access.review</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a account access reviews record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_access_review" name="Account access reviews" parent="menu_development" action="action_access_review" sequence="16" />
+  <record id="view_trusted_device_tree" model="ir.ui.view">
+    <field name="name">campus.trusted.device.tree</field>
+    <field name="model">campus.trusted.device</field>
+    <field name="arch" type="xml">
+      <tree string="Trusted devices" create="false">
+        <field name="name" />
+        <field name="user_id" />
+        <field name="approved_by" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_trusted_device_form" model="ir.ui.view">
+    <field name="name">campus.trusted.device.form</field>
+    <field name="model">campus.trusted.device</field>
+    <field name="arch" type="xml">
+      <form string="Trusted devices" create="false">
+        <header>
+          <button name="action_approve" type="object" string="Approve browser" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_campus_advanced.group_security" />
+          <button name="action_revoke" type="object" string="Revoke browser" class="oe_highlight" invisible="state not in ['draft', 'approved']" groups="ideastone_campus_advanced.group_security" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" />
+            <field name="user_id" />
+            <field name="approved_by" />
+            <field name="push_device_id" />
+            <field name="company_id" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_trusted_device" model="ir.actions.act_window">
+    <field name="name">Trusted devices</field>
+    <field name="res_model">campus.trusted.device</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a trusted devices record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_trusted_device" name="Trusted devices" parent="menu_development" action="action_trusted_device" sequence="17" />
+  <record id="view_mobile_notice_tree" model="ir.ui.view">
+    <field name="name">campus.mobile.notice.tree</field>
+    <field name="model">campus.mobile.notice</field>
+    <field name="arch" type="xml">
+      <tree string="Campus notifications">
+        <field name="name" />
+        <field name="user_id" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_mobile_notice_form" model="ir.ui.view">
+    <field name="name">campus.mobile.notice.form</field>
+    <field name="model">campus.mobile.notice</field>
+    <field name="arch" type="xml">
+      <form string="Campus notifications">
+        <header>
+          <button name="action_send" type="object" string="Deliver notice" class="oe_highlight" invisible="state not in ['draft']" groups="ideastone_erp.group_mvp_registrar" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" readonly="state != 'draft'" />
+            <field name="user_id" readonly="state != 'draft'" />
+            <field name="body" readonly="state != 'draft'" />
+            <field name="company_id" readonly="state != 'draft'" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_mobile_notice" model="ir.actions.act_window">
+    <field name="name">Campus notifications</field>
+    <field name="res_model">campus.mobile.notice</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a campus notifications record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_mobile_notice" name="Campus notifications" parent="menu_development" action="action_mobile_notice" sequence="18" />
+  <record id="view_backup_policy_tree" model="ir.ui.view">
+    <field name="name">campus.backup.policy.tree</field>
+    <field name="model">campus.backup.policy</field>
+    <field name="arch" type="xml">
+      <tree string="Backup &amp; recovery">
+        <field name="name" />
+        <field name="enabled" />
+        <field name="next_run" />
+        <field name="verify_restore" />
+        <field name="configured" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_backup_policy_form" model="ir.ui.view">
+    <field name="name">campus.backup.policy.form</field>
+    <field name="model">campus.backup.policy</field>
+    <field name="arch" type="xml">
+      <form string="Backup &amp; recovery">
+        <header>
+          <button name="action_queue" type="object" string="Queue encrypted backup" class="oe_highlight" groups="ideastone_campus_advanced.group_recovery" />
+        </header>
+        <sheet>
+          <div class="alert alert-info" role="status">Server setup required: age public recipient, private identity mount for verification, PostgreSQL tools and protected storage. A restore check creates and removes a disposable database; it does not restore the live application. Arrange an off-site copy and a maintenance window.</div>
+          <group>
+            <field name="name" />
+            <field name="enabled" />
+            <field name="next_run" />
+            <field name="interval_days" />
+            <field name="verify_restore" />
+            <field name="configured" />
+          </group>
+          <notebook>
+            <page string="Recovery results">
+              <field name="run_ids">
+                <tree create="false" edit="false" delete="false">
+                  <field name="name" />
+                  <field name="started" />
+                  <field name="completed" />
+                  <field name="state" />
+                  <field name="verified" />
+                  <field name="size_bytes" />
+                  <field name="filename" />
+                  <field name="details" />
+                </tree>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_backup_policy" model="ir.actions.act_window">
+    <field name="name">Backup &amp; recovery</field>
+    <field name="res_model">campus.backup.policy</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a backup &amp; recovery record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_backup_policy" name="Backup &amp; recovery" parent="menu_development" action="action_backup_policy" sequence="19" />
+  <record id="view_backup_run_tree" model="ir.ui.view">
+    <field name="name">campus.backup.run.tree</field>
+    <field name="model">campus.backup.run</field>
+    <field name="arch" type="xml">
+      <tree string="Recovery job results">
+        <field name="name" />
+        <field name="started" />
+        <field name="completed" />
+        <field name="state" />
+        <field name="verified" />
+        <field name="size_bytes" />
+      </tree>
+    </field>
+  </record>
+  <record id="view_backup_run_form" model="ir.ui.view">
+    <field name="name">campus.backup.run.form</field>
+    <field name="model">campus.backup.run</field>
+    <field name="arch" type="xml">
+      <form string="Recovery job results">
+        <header>
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <field name="name" />
+            <field name="policy_id" />
+            <field name="started" />
+            <field name="completed" />
+            <field name="state" />
+            <field name="verified" />
+            <field name="size_bytes" />
+            <field name="filename" />
+            <field name="details" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_backup_run" model="ir.actions.act_window">
+    <field name="name">Recovery job results</field>
+    <field name="res_model">campus.backup.run</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create a recovery job results record to begin.</p>
+    </field>
+  </record>
+  <menuitem id="menu_backup_run" name="Recovery job results" parent="menu_development" action="action_backup_run" sequence="20" />
+  <record id="research_bill_form" model="ir.ui.view">
+    <field name="name">account.move.research.grant</field>
+    <field name="model">account.move</field>
+    <field name="inherit_id" ref="account.view_move_form" />
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='invoice_date']" position="after">
+        <field name="campus_research_grant_id" groups="ideastone_erp.group_mvp_accountant" readonly="state != 'draft'" invisible="move_type not in ['in_invoice','in_refund']" />
+      </xpath>
+    </field>
+  </record>
+  <record id="user_device_policy_form" model="ir.ui.view">
+    <field name="name">res.users.campus.device.policy</field>
+    <field name="model">res.users</field>
+    <field name="inherit_id" ref="base.view_users_form" />
+    <field name="arch" type="xml">
+      <xpath expr="//sheet/notebook" position="inside">
+        <page string="Campus browser policy" groups="ideastone_campus_advanced.group_security">
+          <group>
+            <field name="campus_require_device" />
+            <div>Approve an enrolled browser first. The policy is optional; unapproved browsers retain access only to login/logout and their device enrollment screen.</div>
+          </group>
+        </page>
+      </xpath>
+    </field>
+  </record>
+</odoo>
