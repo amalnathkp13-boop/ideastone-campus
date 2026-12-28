@@ -247,3 +247,17 @@ class TestCampusDevelopment(OwnerMVPFixture, TransactionCase):
         device.with_user(self.security).action_approve()
         with self.assertRaises(ValidationError):
             device.with_user(self.outsider)._subscribe({"endpoint": "http://127.0.0.1/internal", "keys": {"p256dh": "x" * 20, "auth": "a" * 20}}, "invalid")
+        public_key = self.env["mail.partner.device"].with_user(self.outsider).get_web_push_vapid_public_key()
+        device.with_user(self.outsider)._subscribe({"endpoint": "https://fcm.googleapis.com/fcm/send/synthetic-campus-test", "keys": {"p256dh": "x" * 87, "auth": "a" * 24}}, public_key)
+        second = self.env["campus.mobile.notice"].with_user(self.owner).create({"name": "Private test title", "user_id": self.outsider.id, "body": "Private test body"})
+        second.action_send()
+        queued = self.env["mail.notification.web.push"].search([("user_device", "=", device.push_device_id.id)])
+        self.assertEqual(len(queued), 1)
+        self.assertNotIn("Private test", queued.payload)
+        with self.assertRaises(ValidationError):
+            device.push_device_id.write({"endpoint": "http://127.0.0.1/internal"})
+        with self.assertRaises(ValidationError):
+            device.push_device_id.write({"partner_id": self.owner.partner_id.id})
+        native = device.push_device_id
+        device.with_user(self.security).action_revoke()
+        self.assertFalse(native.exists())

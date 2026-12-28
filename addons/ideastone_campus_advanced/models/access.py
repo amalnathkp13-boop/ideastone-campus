@@ -176,6 +176,18 @@ class CampusNotification(models.Model):
             self.env["mail.notification.web.push"].sudo().create([{"user_device": device.id, "payload": json.dumps({"title": "Ideastone Campus", "body": "A new campus notice is available. Sign in to view it.", "data": {"url": "/my/campus/growth"}})} for device in devices])
 
 
+class CampusPushDeviceBoundary(models.Model):
+    _inherit = "mail.partner.device"
+
+    def write(self, vals):
+        # Native registration can update an existing endpoint. A trusted campus
+        # link must retain its owner/provider even after a notice was queued.
+        linked = self.env["campus.trusted.device"].sudo().search_count([("push_device_id", "in", self.ids)]) if self.ids else 0
+        if linked and ("endpoint" in vals and not valid_push_endpoint(vals["endpoint"]) or "partner_id" in vals and any(rec.partner_id.id != vals["partner_id"] for rec in self)):
+            raise ValidationError(_("Unregister the trusted notification device before changing its account or push provider."))
+        return super().write(vals)
+
+
 class CampusDevicePolicy(models.Model):
     _inherit = "res.users"
     campus_require_device = fields.Boolean(string="Require an approved campus browser", groups=SECURITY)

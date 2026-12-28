@@ -25,6 +25,8 @@ Additional roles are **Anonymous script evaluator**, **Research investigator**,
 **Alumni mentoring coordinator**, **Account security reviewer** and **Recovery
 administrator**. The last two are initially assigned only to Odoo's designated
 administrator. Assign them deliberately through the existing user administration.
+Use evaluator-only accounts for blind marking; examination officers retain their
+authorized access to original scripts and student identities.
 
 All operational records have college boundaries. Faculty internship access is
 limited to assigned mentees, evaluator access to assigned scripts, and researcher
@@ -95,6 +97,8 @@ restricted to Google FCM, Mozilla, Microsoft and Apple over HTTPS. Lock-screen
 messages contain a generic sign-in prompt; private content stays in the inbox.
 Delivery also requires native notification cron/network access and browser
 permission. Tests never send external push messages.
+Trusted notification links also retain their account and supported-provider
+boundary if the native device registry is updated after a notice is queued.
 
 ## Validation and reproduction
 
