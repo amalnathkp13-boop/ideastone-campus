@@ -45,7 +45,7 @@ class BackupPolicy(models.Model):
                 raise ValidationError(_("Configure the public age recipient and recovery identity mount on the server first."))
             if self.env["campus.backup.run"].search_count([("state", "=", "queued")]):
                 raise ValidationError(_("A database backup is already queued."))
-            self.env["campus.backup.run"].sudo().create({"policy_id": rec.id})
+            self.env["campus.backup.run"].sudo().with_context({}).create({"policy_id": rec.id, "name": uuid.uuid4().hex, "state": "queued"})
 
     def action_queue(self):
         require(self.env, RECOVERY)
@@ -90,12 +90,12 @@ class BackupRun(models.Model):
         environment = dict(os.environ, PGHOST=str(config["db_host"] or "db"), PGPORT=str(config["db_port"] or 5432), PGUSER=str(config["db_user"]),
             PGPASSWORD=str(config["db_password"]), CAMPUS_DATA_DIR=str(config["data_dir"]))
         directory = Path(os.environ.get("CAMPUS_BACKUP_DIR", "/var/lib/odoo/campus-backups"))
-        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         environment["CAMPUS_BACKUP_DIAGNOSTICS"] = str(directory / (self.name + ".error.log"))
         args = [sys.executable, str(Path(__file__).parent.parent / "tools" / "backup.py"), self.env.cr.dbname, self.name]
         if self.policy_id.verify_restore:
             args.append("--verify")
         try:
+            directory.mkdir(parents=True, exist_ok=True, mode=0o700)
             result = subprocess.run(args, env=environment, capture_output=True, timeout=2700, check=False)
             if result.returncode:
                 # No credentials or unredacted subprocess stderr in database/UI logs.

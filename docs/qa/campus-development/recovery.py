@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory(prefix="campus-recovery-qa-") as temporary:
         assert len(run) == 1 and run.state == "done" and run.verified, run.details
         encrypted = directory / "encrypted" / run.filename
         assert encrypted.is_file() and encrypted.stat().st_size > 0
+        run.write({"details": run.details + " QA proof only: its temporary identity and encrypted archive are removed after the test; this is not a production recovery copy."})
         print(json.dumps({"passed": True, "encrypted_bytes": run.size_bytes, "database_filestore_restore_verified": run.verified,
             "disposable_key_and_backup_removed_after_test": True}))
         env.cr.commit()  # noqa: F821

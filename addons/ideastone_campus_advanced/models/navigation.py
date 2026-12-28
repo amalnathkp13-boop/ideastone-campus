@@ -37,7 +37,12 @@ class CampusDevelopmentNavigation(models.AbstractModel):
             action = self.env.ref("ideastone_campus_advanced.action_" + key).sudo()
             items.append({"label": title, "action": action.get_external_id()[action.id], "action_id": action.id, "model": model, "group": "Campus development", "allowed": True})
         if items:
-            if result.get("is_accountant_workspace"):
+            if result.get("is_coe_workspace"):
+                results = next(module for module in result["faculty_modules"] if module["key"] == "coe-results")
+                for item in items:
+                    item["group"] = results["label"]
+                results["items"].extend(items)
+            elif result.get("is_accountant_workspace"):
                 collection = next(module for module in result["faculty_modules"] if module["key"] == "collections")
                 index = next((i for i, item in enumerate(collection["items"]) if item.get("page") == "accountant-collections-exports"), len(collection["items"]))
                 for item in items:

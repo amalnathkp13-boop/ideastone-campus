@@ -15,7 +15,7 @@ class SchedulePlan(models.Model):
 
     batch_id = fields.Many2one("op.batch", required=True, check_company=True)
     start_date = fields.Date(required=True)
-    timezone = fields.Selection(selection=lambda self: [(tz, tz) for tz in pytz.common_timezones], default=lambda self: self.env.user.tz or "Asia/Kolkata", required=True)
+    timezone = fields.Selection(selection=lambda self: [(tz, tz) for tz in pytz.all_timezones], default=lambda self: self.env.user.tz or "Asia/Kolkata", required=True)
     days = fields.Integer(default=6, required=True)
     start_hour = fields.Float(default=9, required=True)
     end_hour = fields.Float(default=16, required=True)
@@ -181,10 +181,9 @@ class SerializedTeachingSession(models.Model):
     _inherit = "op.session"
 
     @api.constrains("start_datetime", "end_datetime", "faculty_id", "batch_id", "classroom_id", "state", "active")
-    def _check_mvp_session(self):
+    def _campus_serialize_teaching_resources(self):
         # A SELECT lock alone leaves a stale REPEATABLE READ snapshot on a
         # concurrent insert. Touch resource row versions so Odoo retries it.
         for table, records in (("op_faculty", self.faculty_id), ("op_batch", self.batch_id), ("op_classroom", self.classroom_id)):
             if records:
                 self.env.cr.execute(f'UPDATE "{table}" SET id=id WHERE id IN %s', [tuple(sorted(records.ids))])
-        return super()._check_mvp_session()

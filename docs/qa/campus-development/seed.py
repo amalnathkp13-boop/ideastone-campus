@@ -17,6 +17,7 @@ assert not env["res.users"].search_count([("login", "=", "advanced.owner.qa")]),
 owner = new_test_user(env, login="advanced.owner.qa", name="Development Coordinator", password=password, tz="Asia/Kolkata",
     groups="ideastone_erp.group_mvp_owner,ideastone_campus_advanced.group_security,ideastone_campus_advanced.group_recovery,ideastone_campus_advanced.group_research")
 valuer = new_test_user(env, login="advanced.valuer.qa", name="Anonymous Script Evaluator", password=password, groups="ideastone_campus_advanced.group_valuer")
+coe = new_test_user(env, login="advanced.coe.qa", name="QA Examination Controller", password=password, groups="ideastone_erp.group_coe_admin")
 mentor = new_test_user(env, login="advanced.mentor.qa", name="QA Alumni Mentor", password=password, groups="base.group_portal", tz="Asia/Kolkata")
 for login in ("services.student.qa", "services.peer.qa", "services.faculty.qa"):
     env["res.users"].search([("login", "=", login)]).password = password

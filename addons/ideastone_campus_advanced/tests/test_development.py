@@ -1,6 +1,8 @@
 import base64
 import json
+import os
 from datetime import datetime, time, timedelta
+from unittest.mock import patch
 
 from freezegun import freeze_time
 from odoo.addons.ideastone_erp.tests.test_owner_mvp import OwnerMVPFixture
@@ -261,3 +263,25 @@ class TestCampusDevelopment(OwnerMVPFixture, TransactionCase):
         native = device.push_device_id
         device.with_user(self.security).action_revoke()
         self.assertFalse(native.exists())
+
+    def test_coe_preserves_its_workspace_and_exposes_authorized_results_tools(self):
+        coe = new_test_user(self.env, login="advanced_coe", groups="ideastone_erp.group_coe_admin")
+        overview = self.env["campus.dashboard"].with_user(coe).get_overview()
+        self.assertEqual(len(overview["faculty_modules"]), 8)
+        results = next(module for module in overview["faculty_modules"] if module["key"] == "coe-results")
+        self.assertIn("Script evaluation", [item["label"] for item in results["items"]])
+        self.assertIn("Outcome attainment", [item["label"] for item in results["items"]])
+
+    def test_recovery_queue_ignores_forged_defaults_and_records_storage_failure(self):
+        policy = self.env["campus.backup.policy"].create({"name": "Storage failure test", "verify_restore": False})
+        with patch.dict(os.environ, CAMPUS_BACKUP_RECIPIENT="age1synthetic-test-recipient"):
+            policy.with_context(default_name="f" * 32, default_state="done", default_verified=True).action_queue()
+        run = policy.run_ids
+        self.assertEqual(run.state, "queued")
+        self.assertFalse(run.verified)
+        self.assertNotEqual(run.name, "f" * 32)
+        with patch("odoo.addons.ideastone_campus_advanced.models.backup.Path.mkdir", side_effect=PermissionError("Synthetic permission failure")), patch("odoo.addons.ideastone_campus_advanced.models.backup.subprocess.run") as process:
+            run._execute()
+            process.assert_not_called()
+        self.assertEqual(run.state, "failed")
+        self.assertIn("No production restore was attempted", run.details)

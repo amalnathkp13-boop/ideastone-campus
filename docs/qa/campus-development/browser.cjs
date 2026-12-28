@@ -44,6 +44,15 @@ assert(password&&out,'Set ADVANCED_QA_PASSWORD and ADVANCED_QA_OUT. Use a dispos
       const v=await newPage(valuer);await v.goto(`${base}/web#action=ideastone_campus_advanced.action_script_evaluation&model=campus.script.evaluation&id=${ids.script}&view_type=form`);await v.locator('.o_form_view').waitFor();await v.screenshot({path:out+'/anonymous-evaluation.png'});
       assert.deepEqual(errors,[]);console.log('Updated desktop, mobile and evaluator captures.');return;
     }
+    const coe=await login('advanced.coe.qa');
+    const coeOverview=await rpc(coe,'campus.dashboard','get_overview');
+    assert.equal(coeOverview.faculty_modules.length,8);
+    assert(coeOverview.faculty_modules.find(module=>module.key==='coe-results').items.some(item=>item.label==='Script evaluation'));
+    const c=await newPage(coe);await c.goto(`${base}/web#action=ideastone_campus_advanced.action_script_evaluation&model=campus.script.evaluation&id=${ids.script}&view_type=form`);
+    await c.locator('.o_form_view .o_field_widget[name=redacted_pdf]').waitFor({state:'attached'});
+    await c.screenshot({path:out+'/controller-evaluation.png'});
+    checks.push('Controller retains eight workspace sections with authorized evaluation tools in results');
+    if(process.argv.includes('--coe-only')){assert.deepEqual(errors,[]);console.log('Controller navigation and evaluation form passed.');return;}
     await rpc(owner,'campus.schedule.plan','action_approve',[[ids.schedule]]);
     const official=await rpc(owner,'campus.schedule.slot','search_read',[[['plan_id','=',ids.schedule]]],{fields:['session_id']});
     assert.equal(official.length,3);assert(official.every(row=>row.session_id));
