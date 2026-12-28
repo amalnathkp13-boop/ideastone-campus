@@ -34,11 +34,10 @@ The existing profile and placement reference skins retain their specialist
 typography. The shared assertions check those explicit contracts as well as the
 new common tokens; their exceptions are not a reason to skip module checks.
 
-The approved dashboard layout now includes subtle pastel summary-card accents,
-as requested in review. Category colors do not change data or status meaning;
-dark text, quiet icons, chart panels and all other workspace styling stay intact.
-The refreshed desktop/mobile captures and filter-cancel check passed; metadata
-contrast on every pastel card is at least 5.31:1. Results are in
+The dashboard follows the supplied font and colour reference: bold numbers and
+section headings, white summary cards with pastel icon badges, and mint, amber,
+rose and blue fleet tiles. The compact layout and other workspace styling stay
+intact. Latest desktop/mobile and filter-cancel results are in
 `after/dashboard-verification.json`.
 
 ## Evidence

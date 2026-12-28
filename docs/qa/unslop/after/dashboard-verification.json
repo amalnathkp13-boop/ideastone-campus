@@ -45,44 +45,86 @@
   },
   "palette": [
     {
-      "background": "rgb(237, 245, 255)",
+      "background": "rgb(255, 255, 255)",
       "text": "rgb(86, 101, 119)",
+      "iconBackground": "rgb(239, 246, 255)",
+      "iconWidth": "32px",
+      "numberWeight": "700",
       "value": "2"
     },
     {
-      "background": "rgb(244, 240, 252)",
+      "background": "rgb(255, 255, 255)",
       "text": "rgb(86, 101, 119)",
+      "iconBackground": "rgb(245, 243, 255)",
+      "iconWidth": "32px",
+      "numberWeight": "700",
       "value": "0"
     },
     {
-      "background": "rgb(237, 248, 248)",
+      "background": "rgb(255, 255, 255)",
       "text": "rgb(86, 101, 119)",
+      "iconBackground": "rgb(240, 253, 250)",
+      "iconWidth": "32px",
+      "numberWeight": "700",
       "value": "—"
     },
     {
-      "background": "rgb(237, 248, 243)",
+      "background": "rgb(255, 255, 255)",
       "text": "rgb(86, 101, 119)",
+      "iconBackground": "rgb(240, 253, 244)",
+      "iconWidth": "32px",
+      "numberWeight": "700",
       "value": "₹ 1,000.00"
     },
     {
-      "background": "rgb(255, 247, 232)",
+      "background": "rgb(255, 255, 255)",
       "text": "rgb(86, 101, 119)",
+      "iconBackground": "rgb(255, 251, 235)",
+      "iconWidth": "32px",
+      "numberWeight": "700",
       "value": "₹ 4,000.00"
     },
     {
-      "background": "rgb(240, 242, 252)",
+      "background": "rgb(255, 255, 255)",
       "text": "rgb(86, 101, 119)",
+      "iconBackground": "rgb(238, 242, 255)",
+      "iconWidth": "32px",
+      "numberWeight": "700",
       "value": "1"
     },
     {
-      "background": "rgb(255, 243, 233)",
+      "background": "rgb(255, 255, 255)",
       "text": "rgb(86, 101, 119)",
+      "iconBackground": "rgb(255, 247, 237)",
+      "iconWidth": "32px",
+      "numberWeight": "700",
       "value": "0"
     },
     {
-      "background": "rgb(253, 240, 243)",
+      "background": "rgb(255, 255, 255)",
       "text": "rgb(86, 101, 119)",
+      "iconBackground": "rgb(255, 241, 242)",
+      "iconWidth": "32px",
+      "numberWeight": "700",
       "value": "0"
+    }
+  ],
+  "fleet": [
+    {
+      "background": "rgb(232, 246, 240)",
+      "text": "rgb(4, 120, 87)"
+    },
+    {
+      "background": "rgb(255, 244, 227)",
+      "text": "rgb(154, 91, 6)"
+    },
+    {
+      "background": "rgb(251, 239, 240)",
+      "text": "rgb(180, 35, 24)"
+    },
+    {
+      "background": "rgb(233, 242, 255)",
+      "text": "rgb(7, 92, 171)"
     }
   ],
   "errors": []

@@ -48,15 +48,23 @@ const out=path.join(__dirname,mode);
       const palette=await page.locator('.kpis > .kpi').evaluateAll(cards=>cards.map(card=>({
         background:getComputedStyle(card).backgroundColor,
         text:getComputedStyle(card.querySelector('.kpi-meta')).color,
+        iconBackground:getComputedStyle(card.querySelector('.kpi-icon')).backgroundColor,
+        iconWidth:getComputedStyle(card.querySelector('.kpi-icon')).width,
+        numberWeight:getComputedStyle(card.querySelector('.kpi-value')).fontWeight,
         value:card.querySelector('.kpi-value').textContent,
       })));
       assert.equal(palette.length,8);
-      assert(new Set(palette.map(card=>card.background)).size>=4,'Pastel category accents did not load');
+      assert(palette.every(card=>card.background==='rgb(255, 255, 255)'&&card.numberWeight==='700'&&card.iconWidth==='32px'),'Reference card typography or white surfaces did not load');
+      assert(new Set(palette.map(card=>card.iconBackground)).size>=4,'Pastel icon badges did not load');
+      const fleet=await page.locator('.fleet-owner-grid article').evaluateAll(tiles=>tiles.map(tile=>({background:getComputedStyle(tile).backgroundColor,text:getComputedStyle(tile).color})));
+      assert.equal(new Set(fleet.map(tile=>tile.background)).size,4,'Fleet tile colours did not load');
+      const region=await page.locator('.owner-performance-head').boundingBox();
+      await page.screenshot({path:path.join(out,'dashboard-details.png'),clip:{x:Math.floor(region.x),y:Math.floor(region.y),width:Math.floor(region.width),height:Math.floor(1000-region.y)}});
       await page.setViewportSize({width:390,height:900});
       await capture(page,'dashboard-mobile','.admin_overview .kpis');
       assert.deepEqual(errors,[]);
-      await fs.writeFile(path.join(out,'dashboard-verification.json'),JSON.stringify({passed:true,screens,metrics,palette,errors},null,2));
-      console.log('Pastel dashboard: desktop, mobile, filter cancel and rendered palette passed.');
+      await fs.writeFile(path.join(out,'dashboard-verification.json'),JSON.stringify({passed:true,screens,metrics,palette,fleet,errors},null,2));
+      console.log('Reference dashboard: typography, pastel badges, fleet colours, desktop, mobile and filter cancel passed.');
       return;
     }
     await page.goto(`${base}/web#action=ideastone_campus_advanced.action_internship&model=campus.internship&id=${ids.internship}&view_type=form`);

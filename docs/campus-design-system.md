@@ -39,9 +39,10 @@ retains actual data and receives more space than the admissions funnel. Quiet
 KPI icons leave attention on numbers. Unavailable attendance stays an em dash
 with its explanation instead of a fabricated zero.
 
-The owner dashboard summary cards use soft category tints at the user's request:
-blue, lavender, teal, mint, amber, indigo, peach and rose. Text remains dark and
-the chart panels stay white. These tints identify categories, not workflow state.
+The owner dashboard follows the supplied visual reference: white summary cards,
+32px pastel icon badges, 28px/700 summary numbers and bold section headings.
+Fleet tiles use soft mint, amber, rose and blue surfaces with dark matching text.
+The compact header, chart layout and other workspaces retain their approved design.
 
 Private development, mentoring and device pages share a campus header.
 Graduation progress uses verified credits and college policy. Internship steps

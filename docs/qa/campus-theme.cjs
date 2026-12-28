@@ -13,6 +13,7 @@ async function assertCampusTheme(page) {
             const profileHero = profile && !!el.closest('.profile_hero');
             let expectedSize = el.tagName === 'H1' ? (innerWidth < 768 ? '24px' : '28px') : el.tagName === 'H3' ? (panelTitle ? '17px' : '16px') : '18px';
             let expectedWeight = el.tagName === 'H3' && !panelTitle ? '500' : '600';
+            if (el.tagName === 'H3' && el.closest('.admin_overview')) expectedWeight = '700';
             if (el.matches('.h5')) expectedSize = '13px';
             let expectedColor = null;
             if (profile) {

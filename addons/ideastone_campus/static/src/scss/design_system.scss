@@ -562,16 +562,16 @@ $ui-pages: ".campus_development_workspace main, .campus_dashboard, .admin_overvi
     .actions { gap: 8px !important; flex-wrap: wrap !important; }
     .kpis { gap: 12px !important; }
     .kpi { padding: 16px 20px !important; box-shadow: none !important; min-height: 116px !important; }
-    .kpi-icon { width: 20px !important; height: 20px !important; border: 0 !important; border-radius: 0 !important; background: none !important; color: var(--ui-muted) !important; font-size: 17px !important; }
-    .kpi-value { margin: 12px 0 4px !important; font-size: 30px !important; font-weight: 500 !important; }
+    .kpi-icon { width: 32px !important; height: 32px !important; border: 1px solid color-mix(in srgb, var(--owner-icon-color) 14%, transparent) !important; border-radius: 9px !important; font-size: 17px !important; }
+    .kpi-value { margin: 8px 0 4px !important; font-size: 28px !important; font-weight: 700 !important; }
     .kpi-meta { line-height: 1.55 !important; }
     .panel { padding: 20px !important; box-shadow: none !important; }
+    h3, .section-head h3, .panel h3 { font-weight: 700 !important; }
     .content-grid { grid-template-columns: minmax(0,2fr) minmax(280px,1fr) !important; gap: 16px !important; }
     .campus_owner_charts .chart { min-height: 280px !important; }
-    .fleet-owner-grid { gap: 0 !important; border-top: 1px solid var(--ui-line) !important; padding-top: 16px !important; }
-    .fleet-owner-grid article { background: transparent !important; padding: 0 16px !important; border-radius: 0 !important; border-right: 1px solid var(--ui-line) !important; }
-    .fleet-owner-grid article:last-child { border-right: 0 !important; }
-    .fleet-owner-grid article strong { color: var(--ui-ink) !important; font-weight: 500 !important; }
+    .fleet-owner-grid { gap: 16px !important; border-top: 0 !important; padding-top: 0 !important; }
+    .fleet-owner-grid article { padding: 12px 16px !important; border-radius: 10px !important; border: 0 !important; }
+    .fleet-owner-grid article strong { color: inherit !important; font-weight: 600 !important; }
     .quick-grid { gap: 12px !important; }
     .quick-icon { background: none !important; color: var(--ui-muted) !important; width: 20px !important; height: 20px !important; margin-bottom: 12px !important; }
     .bar-fill { background: var(--ui-blue) !important; }
