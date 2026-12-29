@@ -196,11 +196,22 @@ font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif
   > .fa { color: inherit; font-size: inherit; line-height: 1; }
 }
 
-/* Match the shared theme's layer so its generic blue KPI rule cannot mask these colors. */
+/* Dashboard colors follow the user's reference: white cards and pastel badges. */
 @layer campus-theme {
   body.o_web_client .campus_dashboard .admin_overview .owner-icon {
     color: var(--owner-icon-color) !important;
     background: var(--owner-icon-background) !important;
+  }
+
+  @each $tone, $ink, $tint in (
+    green #047857 #e8f6f0, amber #9a5b06 #fff4e3,
+    rose #b42318 #fbeff0, blue #075cab #e9f2ff
+  ) {
+    body.o_web_client .campus_dashboard .admin_overview .fleet-owner-grid .fleet-tone-#{$tone} {
+      background: $tint !important;
+      color: $ink !important;
+      span { color: inherit !important; }
+    }
   }
 }
 .admin_overview {

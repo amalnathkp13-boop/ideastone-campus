@@ -1,0 +1,71 @@
+// Authenticated presentation and interaction checks against a disposable database.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const {assertCampusTheme}=require('../campus-theme.cjs');
+const base=process.env.UI_QA_URL, db=process.env.UI_QA_DB, password=process.env.UI_QA_PASSWORD;
+assert(base&&db?.endsWith('_unslop')&&password,'Configure the isolated UI QA database.');
+(async()=>{
+ const browser=await chromium.launch({headless:true});const errors=[],checks=[];
+ const login=async login=>{const c=await browser.newContext({viewport:{width:1440,height:1000},locale:'en-IN',timezoneId:'Asia/Kolkata',reducedMotion:'reduce'});
+  const r=await c.request.post(base+'/web/session/authenticate',{data:{jsonrpc:'2.0',method:'call',params:{db,login,password}}});assert((await r.json()).result?.uid,login);return c;};
+ const rpc=async(c,model,method,args=[],kwargs={})=>{const r=await c.request.post(base+'/web/dataset/call_kw',{data:{jsonrpc:'2.0',method:'call',params:{model,method,args,kwargs}}});const data=await r.json();if(data.error)throw Error(data.error.data?.message||data.error.message);return data.result;};
+ const page=async c=>{const p=await c.newPage();p.setDefaultTimeout(45000);p.on('pageerror',e=>errors.push(e.message));return p;};
+ const noOverflow=async p=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url()+' overflows');
+ try{
+  const owner=await login('advanced.owner.qa'), student=await login('services.student.qa'), peer=await login('services.peer.qa'), mentor=await login('advanced.mentor.qa');
+  const ids=JSON.parse(await rpc(owner,'ir.config_parameter','get_param',['campus_development.qa.ids']));
+  const read=()=>rpc(owner,'campus.internship','read',[[ids.internship],['state','required_hours','feedback_score','employer_feedback']]);
+  const original=await read();
+  const s=await page(student);await s.goto(base+'/my/campus/student/dashboard');await s.locator('.student_welcome').waitFor();
+  const routes=await s.locator('.student_sidebar a.student_nav_link').evaluateAll(links=>links.map(a=>a.getAttribute('href')).filter(h=>h?.includes('/student/')));
+  for(const route of [...new Set(routes)]){
+   console.log('Checking '+route);
+   assert.equal((await s.goto(base+route,{waitUntil:'domcontentloaded'})).status(),200,route);await s.locator('#student_main').waitFor();
+   if(new URL(route,base).pathname.endsWith('/lms')) await s.frameLocator('#student_learning_studio').locator('#student_main h1:visible').waitFor();
+   else assert((await s.locator('#student_main').innerText()).trim().length>25,route+' has no workspace content');
+   await s.evaluate(()=>document.fonts.ready);
+   await assertCampusTheme(s);await noOverflow(s);
+   await s.setViewportSize({width:319,height:900});await noOverflow(s);await assertCampusTheme(s);
+   await s.setViewportSize({width:1440,height:1000});checks.push('Student desktop and 319px: '+route);
+  }
+  await s.goto(base+'/my/campus/growth');await assertCampusTheme(s);
+  const log=s.locator('#internships form').first(),hours=log.locator('[name=hours]');
+  await hours.fill('81');await hours.evaluate(el=>el.reportValidity());
+  assert.equal(await hours.getAttribute('aria-invalid'),'true');
+  assert((await log.locator('.development_field_error').innerText()).length>0);
+  await hours.fill('40');assert.equal(await hours.getAttribute('aria-invalid'),null);
+  assert.equal(await log.locator('.development_field_error').innerText(),'');
+  await hours.fill('');checks.push('Native weekly-hours validation and nearby error recovery');
+  await s.setViewportSize({width:390,height:900});await s.locator('.development_log_table').scrollIntoViewIfNeeded();await noOverflow(s);
+  assert.equal(await s.locator('.development_log_table tbody td').first().getAttribute('data-label'),'Week');
+  const current=await s.locator('.internship_steps [aria-current=step]').innerText();assert.match(current,/Weekly evidence/);
+  await s.goto(base+'/my/campus/devices');assert.equal(await s.locator('header#top').count(),0);await noOverflow(s);
+  checks.push('Private devices header, state-derived internship steps and mobile labelled evidence rows');
+  const p=await page(peer);assert.equal((await p.goto(base+'/my/campus/growth')).status(),200);
+  assert(!(await p.locator('#internships').innerText()).includes('Synthetic Engineering Labs'));
+  const m=await page(mentor);assert.equal((await m.goto(base+'/my/campus/mentoring')).status(),200);
+  assert.equal(await m.locator('header#top').count(),0);assert.equal(await m.getByRole('heading',{name:'My alumni mentoring',exact:true}).count(),1);
+  checks.push('Peer record isolation and authenticated mentor workspace');
+  const o=await page(owner);await o.goto(base+'/web#action=ideastone_erp.action_dashboard');await o.locator('.kpi-value').first().waitFor();await assertCampusTheme(o);
+  const initial=await o.locator('.kpi-value').allTextContents();
+  await o.getByRole('button',{name:'Filters',exact:true}).click();await o.locator('.admin_filter_dialog').waitFor();
+  await Promise.all([o.waitForResponse(r=>r.url().endsWith('/campus.dashboard/get_owner_metrics')),o.getByRole('button',{name:'Apply filters',exact:true}).click()]);
+  await o.locator('.admin_filter_dialog').waitFor({state:'detached'});await o.locator('.loading-note').waitFor({state:'hidden'});
+  await o.locator('.kpi-value').first().waitFor();assert.deepEqual(await o.locator('.kpi-value').allTextContents(),initial);
+  await Promise.all([o.waitForResponse(r=>r.url().endsWith('/campus.dashboard/get_owner_metrics')),o.getByRole('button',{name:'Refresh',exact:true}).click()]);
+  await o.locator('.loading-note').waitFor({state:'hidden'});await o.locator('.kpi-value').first().waitFor();assert.deepEqual(await o.locator('.kpi-value').allTextContents(),initial);
+  assert(await o.locator('.campus_nav_link[aria-current=page]').count());
+  checks.push('Owner filter apply, refresh, data reconciliation and selected navigation');
+  await o.goto(`${base}/web#action=ideastone_campus_advanced.action_internship&model=campus.internship&id=${ids.internship}&view_type=form`);
+  await o.locator('.o_field_widget[name=employer]').waitFor();
+  assert.equal(await o.locator('.o_field_widget[name=employer] input').count(),0,'Approved placement became editable');
+  assert.equal(await o.getByRole('button',{name:'Approve internship',exact:true}).count(),0);
+  await o.setViewportSize({width:390,height:900});await noOverflow(o);
+  assert.deepEqual(await read(),original,'Presentation checks changed internship data');
+  checks.push('Native readonly/action guards and internship data unchanged');
+  assert.deepEqual(errors,[]);await fs.writeFile(path.join(__dirname,'regression.json'),JSON.stringify({passed:true,checks,errors},null,2));
+  console.log(JSON.stringify({passed:true,checks},null,2));
+ } finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

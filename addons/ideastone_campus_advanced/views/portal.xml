@@ -12,24 +12,42 @@
     <link rel="manifest" href="/my/campus/mobile.webmanifest" />
     <meta name="theme-color" content="#0b2c45" />
   </template>
+  <template id="private_layout" name="Campus private workspace">
+    <t t-call="web.frontend_layout">
+      <t t-set="no_header" t-value="True" />
+      <t t-set="no_footer" t-value="True" />
+      <t t-set="body_classname" t-value="'campus_development_body'" />
+      <div class="campus_development_workspace">
+        <header class="development_topbar">
+          <a href="/my/campus" class="development_brand" aria-label="My campus">
+            <img src="/ideastone_campus/static/src/img/ideastone-logo.png" alt="Ideastone" />
+          </a>
+          <nav aria-label="Campus workspace">
+            <a href="/my/campus">My campus</a>
+            <a href="/my/campus/devices">App &amp; devices</a>
+          </nav>
+          <span class="development_user" t-esc="request.env.user.name" />
+        </header>
+        <t t-out="0" />
+      </div>
+    </t>
+  </template>
   <template id="portal_growth" name="My campus development">
-    <t t-call="website.layout">
+    <t t-call="ideastone_campus_advanced.private_layout">
       <t t-set="head">
         <t t-call="ideastone_campus_advanced.mobile_head" />
       </t>
       <main class="container py-4" data-campus-mobile="true">
-        <a href="/my/campus">← My campus</a>
-        <header class="rounded-3 p-4 my-3 text-white" style="background:#0b2c45">
-          <p class="text-uppercase small mb-2">Your next chapter</p>
-          <h1 class="text-white">My development</h1>
+        <header class="development_heading">
+          <p class="development_context"><span t-esc="student.company_id.name" /> · Verified academic records</p>
+          <h1>My development</h1>
           <p class="mb-0">Credits, practical learning and alumni guidance in one place.</p>
-          <div class="d-flex gap-2 flex-wrap mt-3">
-            <a class="btn btn-light" href="#credits">Graduation progress</a>
-            <a class="btn btn-light" href="#internships">Internships</a>
-            <a class="btn btn-light" href="#mentors">Alumni mentoring</a>
-            <a class="btn btn-outline-light" href="/my/campus/devices">App &amp; devices</a>
+          <nav class="development_sections" aria-label="Development sections">
+            <a href="#credits">Graduation progress</a>
+            <a href="#internships">Internships</a>
+            <a href="#mentors">Alumni mentoring</a>
             <button id="campus-install" type="button" class="btn btn-light" hidden="hidden">Install campus app</button>
-          </div>
+          </nav>
           <p id="campus-mobile-status" role="status" class="mt-2 mb-0" />
         </header>
         <div t-if="error" class="alert alert-danger" role="alert" t-esc="error" />
@@ -42,6 +60,9 @@
             <p>
               <strong t-esc="entry[1]['earned']" /> / <span t-esc="entry[1]['required']" /> credits · Policy <span t-esc="entry[1]['policy']" />
             </p>
+            <div class="credit_progress" role="progressbar" aria-label="Verified graduation credits" aria-valuemin="0" t-att-aria-valuemax="entry[1]['required']" t-att-aria-valuenow="min(entry[1]['earned'], entry[1]['required'])" t-att-aria-valuetext="'%g of %g verified credits' % (entry[1]['earned'], entry[1]['required'])">
+              <span t-att-style="'width: ' + str(min(100, max(0, entry[1]['earned'] / entry[1]['required'] * 100)) if entry[1]['required'] else 0) + '%'" />
+            </div>
             <p t-if="entry[1]['eligible']" class="text-success fw-bold">Credit requirements met — college clearance required</p>
             <ul t-else="">
               <li t-foreach="entry[1]['reasons']" t-as="reason" t-esc="reason" />
@@ -57,24 +78,32 @@
             <p>
               <span t-field="internship.date_from" /> – <span t-field="internship.date_to" /> · <strong t-esc="dict(internship._fields['state'].selection)[internship.state]" />
             </p>
+            <ol class="internship_steps" aria-label="Internship progress">
+              <li t-att-class="'complete' if internship.state in ['active','completed'] else 'current'" t-att-aria-current="'step' if internship.state == 'draft' else None">
+                <span>1</span> College approval</li>
+              <li t-att-class="'complete' if internship.state == 'completed' else ('current' if internship.state == 'active' else '')" t-att-aria-current="'step' if internship.state == 'active' else None">
+                <span>2</span> Weekly evidence</li>
+              <li t-att-class="'current' if internship.state == 'completed' else ''" t-att-aria-current="'step' if internship.state == 'completed' else None">
+                <span>3</span> Verified completion</li>
+            </ol>
             <div class="table-responsive" t-if="internship.weekly_ids">
-              <table class="table">
+              <table class="table development_log_table">
                 <thead>
                   <tr>
-                    <th>Week</th>
-                    <th>Hours</th>
-                    <th>Review</th>
-                    <th>Mentor response</th>
+                    <th scope="col">Week</th>
+                    <th scope="col">Hours</th>
+                    <th scope="col">Review</th>
+                    <th scope="col">Mentor response</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr t-foreach="internship.weekly_ids" t-as="week">
-                    <td>
+                    <td data-label="Week">
                       <span t-field="week.week_start" />
                     </td>
-                    <td t-esc="week.hours" />
-                    <td t-esc="dict(week._fields['state'].selection)[week.state]" />
-                    <td t-esc="week.faculty_response or '—'" />
+                    <td t-esc="week.hours" data-label="Hours" />
+                    <td t-esc="dict(week._fields['state'].selection)[week.state]" data-label="Review" />
+                    <td t-esc="week.faculty_response or '—'" data-label="Mentor response" />
                   </tr>
                 </tbody>
               </table>
@@ -217,10 +246,10 @@
     </t>
   </template>
   <template id="portal_mentoring" name="My alumni mentoring">
-    <t t-call="website.layout">
+    <t t-call="ideastone_campus_advanced.private_layout">
       <main class="container py-4">
         <h1>My alumni mentoring</h1>
-        <p>Manage your college-approved availability and student appointments. Appointment times use your profile timezone: <span t-esc="request.env.user.tz or 'Asia/Kolkata'"/>.</p>
+        <p>Manage your college-approved availability and student appointments. Appointment times use your profile timezone: <span t-esc="request.env.user.tz or 'Asia/Kolkata'" />.</p>
         <div t-if="error" class="alert alert-danger" role="alert" t-esc="error" />
         <section class="card p-4 my-3">
           <h2>Add availability</h2>
@@ -299,7 +328,7 @@
     </t>
   </template>
   <template id="portal_devices" name="Campus app and devices">
-    <t t-call="website.layout">
+    <t t-call="ideastone_campus_advanced.private_layout">
       <t t-set="head">
         <t t-call="ideastone_campus_advanced.mobile_head" />
       </t>

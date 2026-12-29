@@ -64,7 +64,7 @@ async function markup(page) {
         if(await page.locator('.admin_overview .kpi').count()!==8) throw Error('Admin overview does not show eight indicators');
         if(await page.locator('.owner-calendar-panel .deadline').count()!==firstMetrics.overview_ui.calendar.rows.length)
             throw Error('Owner calendar rows do not match saved upcoming events');
-        if(await page.locator('.admin_overview .kpi-value').first().evaluate(el=>getComputedStyle(el).color)!=='rgb(19, 42, 68)') throw Error('Saved KPI text does not use the SOP color');
+        if(await page.locator('.admin_overview .kpi-value').first().evaluate(el=>getComputedStyle(el).color)!=='rgb(23, 43, 64)') throw Error('Saved KPI text does not use the SOP color');
         for(const width of [320,390,768,1440]) {
             await page.setViewportSize({width,height:1000});
             if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw Error(`Admin overview overflows at ${width}`);

@@ -6,12 +6,12 @@ const path = require('node:path');
 const base = 'http://127.0.0.1:18069';
 const out = process.env.FACULTY_QA_OUT;
 if (!out || !process.env.FACULTY_QA_PASSWORD) throw Error('Disposable QA configuration required');
-async function assertSopTheme(heading) {
+async function assertSopTheme(heading, titleColor = 'rgb(19, 42, 68)') {
     const actual = await heading.evaluate(el => {
         const style = getComputedStyle(el);
         return [style.fontFamily.split(',')[0], style.fontSize, style.fontWeight, style.color];
     });
-    const expected = ['Inter', '27px', '650', 'rgb(19, 42, 68)'];
+    const expected = ['Inter', '27px', '650', titleColor];
     if (actual.some((value, i) => value !== expected[i])) throw Error(`Faculty task-list title theme drifted: ${actual}`);
 }
 async function diagnosticMarkup(page) {
@@ -50,7 +50,7 @@ async function diagnosticMarkup(page) {
         // Count only the task tabs: the bar also holds scroll buttons and, with navigation customization, a customize button.
         if (await taskNav.locator('button:not(.campus_subnav_scroll):not(.campus_customize_navigation)').count() !== tabs.length) throw Error('Unexpected My Task List tabs');
         if(await page.locator('.campus_sidebar').getByRole('button',{name:'Subject-wise Attendance',exact:true}).count()) throw Error('Faculty attendance must stay under My Task List');
-        await assertSopTheme(teachingTitle);
+        await assertSopTheme(teachingTitle, 'rgb(23, 43, 64)');
         await page.screenshot({path:path.join(out,'faculty-module-1440.png')});
         await page.reload();
         await teachingTitle.waitFor();

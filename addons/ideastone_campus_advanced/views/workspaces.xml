@@ -498,19 +498,29 @@
         </header>
         <sheet>
           <group>
+            <group string="Placement">
             <field name="name" readonly="state != 'draft'" />
             <field name="student_id" readonly="state != 'draft'" />
             <field name="employer" readonly="state != 'draft'" />
-            <field name="supervisor" readonly="state != 'draft'" />
-            <field name="supervisor_email" readonly="state != 'draft'" />
             <field name="mentor_id" readonly="state != 'draft'" />
+            <field name="company_id" readonly="state != 'draft'" />
+            </group>
+            <group string="Dates and hours">
             <field name="date_from" readonly="state != 'draft'" />
             <field name="date_to" readonly="state != 'draft'" />
             <field name="required_hours" readonly="state != 'draft'" />
+            </group>
+          </group>
+          <group>
+            <group string="Employer contact">
+            <field name="supervisor" readonly="state != 'draft'" />
+            <field name="supervisor_email" readonly="state != 'draft'" />
+            <field name="feedback_url" widget="url" />
+            </group>
+            <group string="Employer review">
             <field name="feedback_score" />
             <field name="employer_feedback" />
-            <field name="feedback_url" widget="url" />
-            <field name="company_id" readonly="state != 'draft'" />
+            </group>
           </group>
           <notebook>
             <page string="Weekly evidence">
