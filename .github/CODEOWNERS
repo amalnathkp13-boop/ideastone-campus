@@ -1,3 +1,6 @@
 # Every pull request needs approval from a code owner before it can be merged.
-# Teammates open PRs; the maintainer reviews and merges.
-*    @amalnathkp13-boop
+# Teammates open PRs; a code owner reviews and merges.
+*    @amalnathkp13-boop @VishnuRV2004
+
+# Changes to who can approve stay with the repository owner.
+/.github/CODEOWNERS    @amalnathkp13-boop
