@@ -81,9 +81,11 @@ async function markup(page) {
         const aiPack=modules.includes('AI insights');
         const procurement=overview.faculty_modules.some(module=>module.key==='procurement');
         const services=overview.faculty_modules.some(module=>module.key==='campus_services');
-        if(modules.length!==16+Number(aiPack)+Number(procurement)+Number(services)
+        const development=overview.faculty_modules.some(module=>module.key==='campus_development');
+        if(modules.length!==16+Number(aiPack)+Number(procurement)+Number(services)+Number(development)
             || !['Accounts','Complaints','Campus Placements'].every(label=>modules.includes(label))
             || modules.includes('Campus services')!==services
+            || modules.includes('Campus development')!==development
             || modules.includes('Indent & Procurement')!==procurement)
             throw Error('Owner sidebar does not match the expected modules');
         let checkedViews=0;

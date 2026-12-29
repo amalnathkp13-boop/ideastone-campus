@@ -79,8 +79,12 @@ class TestQuestionPapers(TransactionCase):
         self.assertIn('complaints', [module['key'] for module in overview['faculty_modules']])
         for module in overview['faculty_modules']:
             for item in module['items']:
-                view = self.env.ref(item['action']).params
-                self.assertTrue(view)
+                action = self.env.ref(item['action'])
+                if action.type == 'ir.actions.client':
+                    self.assertTrue(action.params)
+                else:
+                    self.assertEqual(action.type, 'ir.actions.act_window')
+                    self.assertTrue(self.env[action.res_model].with_user(self.coe).check_access_rights('read'))
 
     def test_coe_operations_and_case_register(self):
         exam = self.coe_exam()

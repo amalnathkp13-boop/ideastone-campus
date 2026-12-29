@@ -1,0 +1,351 @@
+<odoo>
+  <template id="growth_link" inherit_id="ideastone_erp.student_workspace">
+    <xpath expr="//aside[@id='student_sidebar']/nav" position="inside">
+      <a class="student_nav_link" href="/my/campus/growth">
+        <i class="fa fa-graduation-cap" aria-hidden="true" /> My development</a>
+    </xpath>
+  </template>
+  <template id="csrf">
+    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+  </template>
+  <template id="mobile_head">
+    <link rel="manifest" href="/my/campus/mobile.webmanifest" />
+    <meta name="theme-color" content="#0b2c45" />
+  </template>
+  <template id="portal_growth" name="My campus development">
+    <t t-call="website.layout">
+      <t t-set="head">
+        <t t-call="ideastone_campus_advanced.mobile_head" />
+      </t>
+      <main class="container py-4" data-campus-mobile="true">
+        <a href="/my/campus">← My campus</a>
+        <header class="rounded-3 p-4 my-3 text-white" style="background:#0b2c45">
+          <p class="text-uppercase small mb-2">Your next chapter</p>
+          <h1 class="text-white">My development</h1>
+          <p class="mb-0">Credits, practical learning and alumni guidance in one place.</p>
+          <div class="d-flex gap-2 flex-wrap mt-3">
+            <a class="btn btn-light" href="#credits">Graduation progress</a>
+            <a class="btn btn-light" href="#internships">Internships</a>
+            <a class="btn btn-light" href="#mentors">Alumni mentoring</a>
+            <a class="btn btn-outline-light" href="/my/campus/devices">App &amp; devices</a>
+            <button id="campus-install" type="button" class="btn btn-light" hidden="hidden">Install campus app</button>
+          </div>
+          <p id="campus-mobile-status" role="status" class="mt-2 mb-0" />
+        </header>
+        <div t-if="error" class="alert alert-danger" role="alert" t-esc="error" />
+        <div t-if="saved" class="alert alert-success" role="status">Your request has been saved.</div>
+        <section id="credits" class="card rounded-3 p-4 my-3">
+          <h2>Graduation progress</h2>
+          <p class="text-muted">Your college's approved policy and verified credits determine this guidance. Final clearance stays with the college.</p>
+          <article t-foreach="progress" t-as="entry" class="border rounded-3 p-3 mb-2">
+            <h3 class="h5" t-esc="entry[0]" />
+            <p>
+              <strong t-esc="entry[1]['earned']" /> / <span t-esc="entry[1]['required']" /> credits · Policy <span t-esc="entry[1]['policy']" />
+            </p>
+            <p t-if="entry[1]['eligible']" class="text-success fw-bold">Credit requirements met — college clearance required</p>
+            <ul t-else="">
+              <li t-foreach="entry[1]['reasons']" t-as="reason" t-esc="reason" />
+            </ul>
+          </article>
+          <p t-if="not progress">Your college has not published a graduation policy for your course yet.</p>
+        </section>
+        <section id="internships" class="card rounded-3 p-4 my-3">
+          <h2>Internships</h2>
+          <p class="text-muted">Submit your placement for college approval. Your assigned faculty mentor reviews weekly logs; an employer review and verified hours are required for completion.</p>
+          <article t-foreach="internships" t-as="internship" class="border rounded-3 p-3 mb-3">
+            <h3 class="h5" t-esc="internship.employer" />
+            <p>
+              <span t-field="internship.date_from" /> – <span t-field="internship.date_to" /> · <strong t-esc="dict(internship._fields['state'].selection)[internship.state]" />
+            </p>
+            <div class="table-responsive" t-if="internship.weekly_ids">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Week</th>
+                    <th>Hours</th>
+                    <th>Review</th>
+                    <th>Mentor response</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr t-foreach="internship.weekly_ids" t-as="week">
+                    <td>
+                      <span t-field="week.week_start" />
+                    </td>
+                    <td t-esc="week.hours" />
+                    <td t-esc="dict(week._fields['state'].selection)[week.state]" />
+                    <td t-esc="week.faculty_response or '—'" />
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <form t-if="internship.state == 'active'" method="post" enctype="multipart/form-data" action="/my/campus/growth" class="row g-3">
+              <t t-call="ideastone_campus_advanced.csrf" />
+              <input type="hidden" name="action" value="log" />
+              <input type="hidden" name="internship_id" t-att-value="internship.id" />
+              <div class="col-sm-6">
+                <label class="form-label">Week starting Monday<input name="week" type="date" required="required" class="form-control" />
+                </label>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label">Hours<input name="hours" type="number" min="0" max="80" step="0.25" required="required" class="form-control" />
+                </label>
+              </div>
+              <div class="col-12">
+                <label class="form-label w-100">Work completed and skills practised<textarea name="work" minlength="10" maxlength="6000" required="required" class="form-control" />
+                </label>
+                <label class="form-label">Evidence PDF (optional, up to 5 MB)<input name="evidence" type="file" accept="application/pdf" class="form-control" />
+                </label>
+              </div>
+              <div>
+                <button class="btn btn-primary">Submit weekly log</button>
+              </div>
+            </form>
+          </article>
+          <details>
+            <summary class="fw-bold">Request internship approval</summary>
+            <form method="post" action="/my/campus/growth" class="row g-3 mt-1">
+              <t t-call="ideastone_campus_advanced.csrf" />
+              <input type="hidden" name="action" value="internship" />
+              <div class="col-md-6">
+                <label class="form-label w-100">Employer<input name="employer" minlength="3" maxlength="120" required="required" class="form-control" />
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label w-100">Supervisor<input name="supervisor" required="required" class="form-control" />
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label w-100">Supervisor email<input name="email" type="email" required="required" class="form-control" />
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label w-100">Required hours<input name="hours" type="number" min="1" max="5000" value="160" required="required" class="form-control" />
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label w-100">Start date<input name="date_from" type="date" required="required" class="form-control" />
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label w-100">End date<input name="date_to" type="date" required="required" class="form-control" />
+                </label>
+              </div>
+              <div>
+                <button class="btn btn-primary">Request college approval</button>
+              </div>
+            </form>
+          </details>
+        </section>
+        <section id="mentors" class="card rounded-3 p-4 my-3">
+          <h2>Alumni mentoring</h2>
+          <p class="text-muted">Choose a college-verified mentor. Your request reserves the appointment until the mentor responds.</p>
+          <p t-if="not slots">No mentor appointments are currently available.</p>
+          <article t-foreach="slots" t-as="slot" class="border rounded-3 p-3 mb-3">
+            <h3 class="h5" t-esc="slot.mentor_id.name" />
+            <p>
+              <span t-esc="slot.mentor_id.industry" /> · <span t-esc="slot.mentor_id.skills" />
+            </p>
+            <p t-esc="slot.mentor_id.bio" />
+            <p>
+              <span t-field="slot.date_from" /> – <span t-field="slot.date_to" />
+            </p>
+            <form action="/my/campus/growth" method="post">
+              <t t-call="ideastone_campus_advanced.csrf" />
+              <input name="action" value="book" type="hidden" />
+              <input name="slot_id" t-att-value="slot.id" type="hidden" />
+              <label class="form-label w-100">What would you like guidance on?<textarea name="goal" minlength="10" maxlength="3000" required="required" class="form-control" />
+              </label>
+              <button class="btn btn-primary">Request appointment</button>
+            </form>
+          </article>
+          <h3 class="h5 mt-3">My mentoring requests</h3>
+          <article t-foreach="bookings" t-as="booking" class="border rounded-3 p-3 mb-2">
+            <strong t-esc="booking.slot_id.mentor_id.name" />
+            <p>
+              <span t-field="booking.slot_id.date_from" /> · <span t-esc="dict(booking._fields['state'].selection)[booking.state]" />
+            </p>
+            <p t-if="booking.agreed_actions" t-esc="booking.agreed_actions" />
+            <form t-if="booking.state in ['draft','accepted']" method="post" action="/my/campus/growth">
+              <t t-call="ideastone_campus_advanced.csrf" />
+              <input name="action" value="cancel_booking" type="hidden" />
+              <input name="booking_id" t-att-value="booking.id" type="hidden" />
+              <button class="btn btn-outline-secondary btn-sm">Cancel future appointment</button>
+            </form>
+            <form t-if="booking.state == 'done' and not booking.feedback_score" method="post" action="/my/campus/growth">
+              <t t-call="ideastone_campus_advanced.csrf" />
+              <input name="action" value="mentor_feedback" type="hidden" />
+              <input name="booking_id" t-att-value="booking.id" type="hidden" />
+              <label>Session rating (1–5)<input name="score" type="number" min="1" max="5" required="required" class="form-control" />
+              </label>
+              <button class="btn btn-outline-primary btn-sm">Send feedback</button>
+            </form>
+          </article>
+        </section>
+        <section class="card rounded-3 p-4 my-3">
+          <h2>Result revaluation</h2>
+          <p>Requests are available for published results processed through script evaluation. The examination office assigns a different evaluator.</p>
+          <form t-foreach="scripts" t-as="script" method="post" action="/my/campus/growth" class="border rounded-3 p-3 mb-2">
+            <t t-call="ideastone_campus_advanced.csrf" />
+            <input name="action" value="recheck" type="hidden" />
+            <input name="script_id" t-att-value="script.id" type="hidden" />
+            <h3 class="h5" t-esc="script.exam_id.name" />
+            <label class="form-label w-100">Reason for revaluation<textarea name="reason" minlength="10" maxlength="3000" required="required" class="form-control" />
+            </label>
+            <button class="btn btn-outline-primary">Request revaluation</button>
+          </form>
+          <p t-if="not scripts">No eligible evaluated scripts are currently published.</p>
+          <p t-foreach="rechecks" t-as="check">Request recorded: <span t-esc="dict(check._fields['state'].selection)[check.state]" />
+          </p>
+        </section>
+        <section class="card rounded-3 p-4 my-3">
+          <h2>Campus inbox</h2>
+          <p t-if="not notices">You have no campus notifications.</p>
+          <article t-foreach="notices" t-as="notice" class="border rounded-3 p-3 mb-2">
+            <h3 class="h5" t-esc="notice.name" />
+            <p style="white-space:pre-wrap" t-esc="notice.body" />
+            <form t-if="notice.state == 'sent'" method="post" action="/my/campus/growth">
+              <t t-call="ideastone_campus_advanced.csrf" />
+              <input name="action" value="read" type="hidden" />
+              <input name="notice_id" t-att-value="notice.id" type="hidden" />
+              <button class="btn btn-outline-primary btn-sm">Mark as read</button>
+            </form>
+            <span t-else="" class="text-muted">Read</span>
+          </article>
+        </section>
+      </main>
+    </t>
+  </template>
+  <template id="portal_mentoring" name="My alumni mentoring">
+    <t t-call="website.layout">
+      <main class="container py-4">
+        <h1>My alumni mentoring</h1>
+        <p>Manage your college-approved availability and student appointments. Appointment times use your profile timezone: <span t-esc="request.env.user.tz or 'Asia/Kolkata'"/>.</p>
+        <div t-if="error" class="alert alert-danger" role="alert" t-esc="error" />
+        <section class="card p-4 my-3">
+          <h2>Add availability</h2>
+          <form method="post" action="/my/campus/mentoring" class="row g-3">
+            <t t-call="ideastone_campus_advanced.csrf" />
+            <input name="action" value="slot" type="hidden" />
+            <div>
+              <label>Profile<select name="profile_id" class="form-select">
+                  <option t-foreach="profiles" t-as="profile" t-att-value="profile.id" t-esc="profile.name" />
+                </select>
+              </label>
+            </div>
+            <div class="col-md-6">
+              <label>Start time<input name="date_from" type="datetime-local" required="required" class="form-control" />
+              </label>
+            </div>
+            <div class="col-md-6">
+              <label>End time<input name="date_to" type="datetime-local" required="required" class="form-control" />
+              </label>
+            </div>
+            <div>
+              <button class="btn btn-primary">Add appointment</button>
+            </div>
+          </form>
+        </section>
+        <section class="card p-4 my-3">
+          <h2>Student requests</h2>
+          <article t-foreach="bookings" t-as="booking" class="border rounded-3 p-3 mb-3">
+            <h3 class="h5" t-esc="booking.student_id.name" />
+            <p>
+              <span t-field="booking.slot_id.date_from" /> · <span t-esc="dict(booking._fields['state'].selection)[booking.state]" />
+            </p>
+            <p t-esc="booking.goal" />
+            <form method="post" action="/my/campus/mentoring">
+              <t t-call="ideastone_campus_advanced.csrf" />
+              <input name="booking_id" t-att-value="booking.id" type="hidden" />
+              <button t-if="booking.state == 'draft'" name="action" value="accept" class="btn btn-primary">Accept</button>
+              <button t-if="booking.state in ['draft','accepted']" name="action" value="decline" class="btn btn-outline-secondary">Decline / cancel</button>
+              <div t-if="booking.state == 'accepted'" class="mt-3">
+                <label class="w-100">Agreed next steps<textarea name="actions" class="form-control" />
+                </label>
+                <button name="action" value="complete" class="btn btn-primary mt-2">Complete attended session</button>
+              </div>
+            </form>
+            <p t-if="booking.agreed_actions" t-esc="booking.agreed_actions" />
+          </article>
+        </section>
+      </main>
+    </t>
+  </template>
+  <template id="employer_feedback" name="Internship employer feedback">
+    <t t-call="website.layout">
+      <main class="container py-5" style="max-width:720px">
+        <section class="card p-4">
+          <h1>Internship employer review</h1>
+          <p>This single-use link records your feedback for the college internship office.</p>
+          <p>Placement: <strong t-esc="internship.name" />
+          </p>
+          <div t-if="error" class="alert alert-danger" role="alert" t-esc="error" />
+          <form method="post">
+            <t t-call="ideastone_campus_advanced.csrf" />
+            <label class="form-label w-100">Overall performance<select name="score" class="form-select">
+                <option value="5">5 — Excellent</option>
+                <option value="4">4 — Good</option>
+                <option value="3">3 — Satisfactory</option>
+                <option value="2">2 — Needs improvement</option>
+                <option value="1">1 — Unsatisfactory</option>
+              </select>
+            </label>
+            <label class="form-label w-100">Work, professional conduct and skills<textarea name="feedback" minlength="10" maxlength="3000" required="required" class="form-control" />
+            </label>
+            <button class="btn btn-primary">Submit employer review</button>
+          </form>
+        </section>
+      </main>
+    </t>
+  </template>
+  <template id="portal_devices" name="Campus app and devices">
+    <t t-call="website.layout">
+      <t t-set="head">
+        <t t-call="ideastone_campus_advanced.mobile_head" />
+      </t>
+      <main class="container py-4" style="max-width:900px" data-campus-mobile="true" t-att-data-vapid="public_key">
+        <a href="/my/campus/growth">← My development</a>
+        <h1 class="mt-3">App &amp; devices</h1>
+        <p>Install the campus app from your browser menu. Notifications are optional and show no private records on your lock screen.</p>
+        <button id="campus-install" type="button" hidden="hidden" class="btn btn-primary">Install campus app</button>
+        <p id="campus-mobile-status" role="status" />
+        <div t-if="error" class="alert alert-danger" role="alert" t-esc="error" />
+        <section class="card p-4 my-3">
+          <h2>This browser</h2>
+          <p t-if="current">Approval: <strong t-esc="dict(current._fields['state'].selection)[current.state]" />
+          </p>
+          <form t-if="not current or current.state == 'revoked'" action="/my/campus/devices" method="post">
+            <t t-call="ideastone_campus_advanced.csrf" />
+            <input name="action" value="enroll" type="hidden" />
+            <label class="form-label w-100">Device name<input name="label" maxlength="80" required="required" class="form-control" placeholder="For example, my college laptop" />
+            </label>
+            <button class="btn btn-primary">Request browser approval</button>
+          </form>
+          <p t-if="current.state == 'draft'">Ask your college security reviewer to approve this browser. Approval is required when your account has a trusted-browser policy.</p>
+          <form t-if="current.state == 'approved'" id="campus-push-form" method="post" action="/my/campus/devices">
+            <t t-call="ideastone_campus_advanced.csrf" />
+            <input name="action" value="subscribe" type="hidden" />
+            <input name="subscription" type="hidden" />
+            <input name="public_key" t-att-value="public_key" type="hidden" />
+            <button id="campus-enable-push" class="btn btn-primary" type="button">Enable notifications on this browser</button>
+          </form>
+        </section>
+        <section class="card p-4 my-3">
+          <h2>My enrolled browsers</h2>
+          <article t-foreach="devices" t-as="device" class="d-flex justify-content-between gap-3 border-bottom py-3">
+            <div>
+              <strong t-esc="device.name" />
+              <p class="mb-0" t-esc="dict(device._fields['state'].selection)[device.state]" />
+            </div>
+            <form t-if="device.state != 'revoked'" method="post" action="/my/campus/devices">
+              <t t-call="ideastone_campus_advanced.csrf" />
+              <input name="action" value="revoke" type="hidden" />
+              <input name="device_id" t-att-value="device.id" type="hidden" />
+              <button class="btn btn-outline-danger">Revoke</button>
+            </form>
+          </article>
+        </section>
+      </main>
+    </t>
+  </template>
+</odoo>

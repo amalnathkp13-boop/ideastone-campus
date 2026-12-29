@@ -4,6 +4,10 @@
 FROM odoo:17.0
 
 USER root
+RUN /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends age postgresql-client-16 \
+ && rm -rf /var/lib/apt/lists/*
 COPY entrypoint-campus.sh /usr/local/bin/entrypoint-campus.sh
 RUN chmod +x /usr/local/bin/entrypoint-campus.sh \
  && mkdir -p /mnt/openeducat /mnt/ideastone-addons \

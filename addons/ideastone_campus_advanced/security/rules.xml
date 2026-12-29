@@ -1,0 +1,224 @@
+<odoo>
+  <record id="rule_schedule_plan_college" model="ir.rule">
+    <field name="name">schedule_plan college</field>
+    <field name="model_id" ref="model_campus_schedule_plan" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_schedule_requirement_college" model="ir.rule">
+    <field name="name">schedule_requirement college</field>
+    <field name="model_id" ref="model_campus_schedule_requirement" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_schedule_slot_college" model="ir.rule">
+    <field name="name">schedule_slot college</field>
+    <field name="model_id" ref="model_campus_schedule_slot" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_faculty_unavailable_college" model="ir.rule">
+    <field name="name">faculty_unavailable college</field>
+    <field name="model_id" ref="model_campus_faculty_unavailable" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_graduation_plan_college" model="ir.rule">
+    <field name="name">graduation_plan college</field>
+    <field name="model_id" ref="model_campus_graduation_plan" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_graduation_subject_college" model="ir.rule">
+    <field name="name">graduation_subject college</field>
+    <field name="model_id" ref="model_campus_graduation_subject" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_credit_award_college" model="ir.rule">
+    <field name="name">credit_award college</field>
+    <field name="model_id" ref="model_campus_credit_award" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_graduation_check_college" model="ir.rule">
+    <field name="name">graduation_check college</field>
+    <field name="model_id" ref="model_campus_graduation_check" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_course_outcome_college" model="ir.rule">
+    <field name="name">course_outcome college</field>
+    <field name="model_id" ref="model_campus_course_outcome" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_outcome_assessment_college" model="ir.rule">
+    <field name="name">outcome_assessment college</field>
+    <field name="model_id" ref="model_campus_outcome_assessment" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_outcome_question_college" model="ir.rule">
+    <field name="name">outcome_question college</field>
+    <field name="model_id" ref="model_campus_outcome_question" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_outcome_score_college" model="ir.rule">
+    <field name="name">outcome_score college</field>
+    <field name="model_id" ref="model_campus_outcome_score" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_script_evaluation_college" model="ir.rule">
+    <field name="name">script_evaluation college</field>
+    <field name="model_id" ref="model_campus_script_evaluation" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_script_recheck_college" model="ir.rule">
+    <field name="name">script_recheck college</field>
+    <field name="model_id" ref="model_campus_script_recheck" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_internship_college" model="ir.rule">
+    <field name="name">internship college</field>
+    <field name="model_id" ref="model_campus_internship" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_internship_week_college" model="ir.rule">
+    <field name="name">internship_week college</field>
+    <field name="model_id" ref="model_campus_internship_week" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_mentor_profile_college" model="ir.rule">
+    <field name="name">mentor_profile college</field>
+    <field name="model_id" ref="model_campus_mentor_profile" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_mentoring_slot_college" model="ir.rule">
+    <field name="name">mentoring_slot college</field>
+    <field name="model_id" ref="model_campus_mentoring_slot" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_mentoring_booking_college" model="ir.rule">
+    <field name="name">mentoring_booking college</field>
+    <field name="model_id" ref="model_campus_mentoring_booking" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_research_grant_college" model="ir.rule">
+    <field name="name">research_grant college</field>
+    <field name="model_id" ref="model_campus_research_grant" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_research_output_college" model="ir.rule">
+    <field name="name">research_output college</field>
+    <field name="model_id" ref="model_campus_research_output" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_access_review_college" model="ir.rule">
+    <field name="name">access_review college</field>
+    <field name="model_id" ref="model_campus_access_review" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_trusted_device_college" model="ir.rule">
+    <field name="name">trusted_device college</field>
+    <field name="model_id" ref="model_campus_trusted_device" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_mobile_notice_college" model="ir.rule">
+    <field name="name">mobile_notice college</field>
+    <field name="model_id" ref="model_campus_mobile_notice" />
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="rule_script_evaluation_assigned" model="ir.rule">
+    <field name="name">script_evaluation assigned</field>
+    <field name="model_id" ref="model_campus_script_evaluation" />
+    <field name="domain_force">[('evaluator_id','=',user.id),('state','!=','draft')]</field>
+    <field name="groups" eval="[(4,ref('ideastone_campus_advanced.group_valuer'))]" />
+  </record>
+  <record id="rule_script_evaluation_office" model="ir.rule">
+    <field name="name">script_evaluation office</field>
+    <field name="model_id" ref="model_campus_script_evaluation" />
+    <field name="domain_force">[(1,'=',1)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_erp.group_mvp_exams'))]" />
+  </record>
+  <record id="rule_internship_assigned" model="ir.rule">
+    <field name="name">internship assigned</field>
+    <field name="model_id" ref="model_campus_internship" />
+    <field name="domain_force">[('mentor_id.user_id','=',user.id)]</field>
+    <field name="groups" eval="[(4,ref('openeducat_core.group_op_faculty'))]" />
+  </record>
+  <record id="rule_internship_office" model="ir.rule">
+    <field name="name">internship office</field>
+    <field name="model_id" ref="model_campus_internship" />
+    <field name="domain_force">[(1,'=',1)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_erp.group_mvp_registrar'))]" />
+  </record>
+  <record id="rule_internship_week_assigned" model="ir.rule">
+    <field name="name">internship_week assigned</field>
+    <field name="model_id" ref="model_campus_internship_week" />
+    <field name="domain_force">[('internship_id.mentor_id.user_id','=',user.id)]</field>
+    <field name="groups" eval="[(4,ref('openeducat_core.group_op_faculty'))]" />
+  </record>
+  <record id="rule_internship_week_office" model="ir.rule">
+    <field name="name">internship_week office</field>
+    <field name="model_id" ref="model_campus_internship_week" />
+    <field name="domain_force">[(1,'=',1)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_erp.group_mvp_registrar'))]" />
+  </record>
+  <record id="rule_mentor_profile_assigned" model="ir.rule">
+    <field name="name">mentor_profile assigned</field>
+    <field name="model_id" ref="model_campus_mentor_profile" />
+    <field name="domain_force">[('user_id','=',user.id)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_campus_advanced.group_mentor'))]" />
+  </record>
+  <record id="rule_mentor_profile_office" model="ir.rule">
+    <field name="name">mentor_profile office</field>
+    <field name="model_id" ref="model_campus_mentor_profile" />
+    <field name="domain_force">[(1,'=',1)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_erp.group_mvp_registrar'))]" />
+  </record>
+  <record id="rule_mentoring_slot_assigned" model="ir.rule">
+    <field name="name">mentoring_slot assigned</field>
+    <field name="model_id" ref="model_campus_mentoring_slot" />
+    <field name="domain_force">[('mentor_id.user_id','=',user.id)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_campus_advanced.group_mentor'))]" />
+  </record>
+  <record id="rule_mentoring_slot_office" model="ir.rule">
+    <field name="name">mentoring_slot office</field>
+    <field name="model_id" ref="model_campus_mentoring_slot" />
+    <field name="domain_force">[(1,'=',1)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_erp.group_mvp_registrar'))]" />
+  </record>
+  <record id="rule_mentoring_booking_assigned" model="ir.rule">
+    <field name="name">mentoring_booking assigned</field>
+    <field name="model_id" ref="model_campus_mentoring_booking" />
+    <field name="domain_force">[('slot_id.mentor_id.user_id','=',user.id)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_campus_advanced.group_mentor'))]" />
+  </record>
+  <record id="rule_mentoring_booking_office" model="ir.rule">
+    <field name="name">mentoring_booking office</field>
+    <field name="model_id" ref="model_campus_mentoring_booking" />
+    <field name="domain_force">[(1,'=',1)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_erp.group_mvp_registrar'))]" />
+  </record>
+  <record id="rule_research_grant_assigned" model="ir.rule">
+    <field name="name">research_grant assigned</field>
+    <field name="model_id" ref="model_campus_research_grant" />
+    <field name="domain_force">[('principal_id','=',user.id)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_campus_advanced.group_research'))]" />
+  </record>
+  <record id="rule_research_grant_office" model="ir.rule">
+    <field name="name">research_grant office</field>
+    <field name="model_id" ref="model_campus_research_grant" />
+    <field name="domain_force">[(1,'=',1)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_erp.group_mvp_registrar'))]" />
+  </record>
+  <record id="rule_research_output_assigned" model="ir.rule">
+    <field name="name">research_output assigned</field>
+    <field name="model_id" ref="model_campus_research_output" />
+    <field name="domain_force">[('grant_id.principal_id','=',user.id)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_campus_advanced.group_research'))]" />
+  </record>
+  <record id="rule_research_output_office" model="ir.rule">
+    <field name="name">research_output office</field>
+    <field name="model_id" ref="model_campus_research_output" />
+    <field name="domain_force">[(1,'=',1)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_erp.group_mvp_registrar'))]" />
+  </record>
+  <record id="rule_research_grant_finance" model="ir.rule">
+    <field name="name">research_grant finance</field>
+    <field name="model_id" ref="model_campus_research_grant" />
+    <field name="domain_force">[(1,'=',1)]</field>
+    <field name="groups" eval="[(4,ref('ideastone_erp.group_mvp_accountant'))]" />
+  </record>
+</odoo>
