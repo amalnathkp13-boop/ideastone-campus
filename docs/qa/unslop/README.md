@@ -83,3 +83,16 @@ absent. No new service, npm runtime dependency or business model is introduced.
 
 The broader backend and role workflow suites remain in GitHub CI; these local
 results cover the presentation change and its affected interactions.
+
+## Merge validation
+
+The complete faculty, owner, student and parent browser suites also passed on an
+isolated `ci` database. Owner coverage included 45 views, admission conversion,
+payments, CSV exports and receipt PDFs. Student coverage included saved forms,
+CSRF/record isolation, retries and logout; parent coverage included 24 destinations,
+requests, receipts and child isolation. Evidence is stored locally under
+`%TEMP%/ideastone-merge-qa/`.
+
+The role assertions now use the approved theme values while preserving the
+faculty diary's specialist typography. Shared transitions apply only when the
+browser permits motion, so reduced-motion preferences retain immediate states.

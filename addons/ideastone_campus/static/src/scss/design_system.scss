@@ -498,10 +498,12 @@ $ui-pages: ".campus_development_workspace main, .campus_dashboard, .admin_overvi
         tbody tr:hover > td { background-color: #f7f9fc !important; }
         tbody tr:focus-within > td { background-color: #edf4fe !important; }
     }
-    :is(.btn,button,[role="button"],input,select,textarea) {
-        transition-property: color,background-color,border-color,box-shadow !important;
-        transition-duration: 140ms !important;
-        transition-timing-function: ease-out !important;
+    @media (prefers-reduced-motion: no-preference) {
+        :is(.btn,button,[role="button"],input,select,textarea) {
+            transition-property: color,background-color,border-color,box-shadow !important;
+            transition-duration: 140ms !important;
+            transition-timing-function: ease-out !important;
+        }
     }
     :is(.btn,.quick,.kpi,.student_stat):hover { transform: none !important; filter: none !important; }
     .campus_footer { font-size: 12px !important; color: var(--ui-muted) !important; }

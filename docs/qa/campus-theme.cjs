@@ -15,6 +15,9 @@ async function assertCampusTheme(page) {
             let expectedWeight = el.tagName === 'H3' && !panelTitle ? '500' : '600';
             if (el.tagName === 'H3' && el.closest('.admin_overview')) expectedWeight = '700';
             if (el.matches('.h5')) expectedSize = '13px';
+            if (el.matches('.title,.book-title,.notice-title,.student_notice_title,.exam-title,.result-title')) {
+                expectedSize = '15px'; expectedWeight = '500';
+            }
             let expectedColor = null;
             if (profile) {
                 // Profile retains its existing reference-specific typography.
