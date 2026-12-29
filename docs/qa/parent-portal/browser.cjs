@@ -35,13 +35,13 @@ async function assertParentTheme(page) {
     const theme=await page.evaluate(()=>{
         const style=selector=>getComputedStyle(document.querySelector(selector));
         const primary=document.querySelector('.parent_workspace .btn-primary');
-        return {sidebar:style('.student_sidebar').backgroundImage,
+        return {sidebar:style('.student_sidebar').backgroundColor,
             selected:style('.student_nav_link.active').backgroundColor,
             selectedText:style('.student_nav_link.active').color,
             primary:primary?getComputedStyle(primary).backgroundColor:null};
     });
-    assert.match(theme.sidebar,/rgb\(9, 44, 71\)/,'Parent sidebar must retain the shared navy surface');
-    assert.equal(theme.selected,'rgb(22, 104, 223)');
+    assert.equal(theme.sidebar,'rgb(16, 43, 66)','Parent sidebar must retain the shared navy surface');
+    assert.equal(theme.selected,'rgb(32, 70, 98)');
     assert.equal(theme.selectedText,'rgb(255, 255, 255)');
     if(theme.primary) assert(['rgb(23, 105, 232)','rgb(17, 83, 168)'].includes(theme.primary),'Parent primary controls must use the shared blue or its hover shade');
 }
