@@ -1,0 +1,15 @@
+.campus-offline {
+  padding:28px; max-width:1180px; margin:auto; color:#13344e; font-family:system-ui,sans-serif;
+  header {display:flex;justify-content:space-between;gap:24px;margin-bottom:20px;}
+  h1 {font-size:28px;font-weight:750;margin:4px 0 10px;} h2 {font-size:20px;}
+  header p:not(.eyebrow) {max-width:720px;color:#5c7184;line-height:1.7;}
+  .eyebrow {font-size:11px;letter-spacing:1.6px;color:#1769e8;font-weight:700;}
+  label {display:block;font-weight:650;margin-bottom:7px;}
+  select {min-height:44px;border:1px solid #cedbe8;border-radius:8px;background:white;color:#13344e;padding:8px 12px;max-width:100%;}
+  .offline-status {display:flex;justify-content:space-between;gap:12px;padding:14px 0;}
+  .connected {color:#087c5b;} .disconnected {color:#996100;}
+  .offline-card {background:white;border:1px solid #dce6f0;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 4px 16px #15395608;}
+  .offline-controls {display:flex;gap:12px;align-items:end;flex-wrap:wrap;>div {flex:1;min-width:200px;} select {width:100%;}.btn {min-height:44px;}}
+  .roster-row {display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #e6edf4;small {display:block;color:#6c8093;margin-top:4px;}}
+  @media(max-width:600px) {padding:16px;header {flex-direction:column;}.offline-card {padding:16px;}.offline-controls .btn {width:100%;}.roster-row {grid-template-columns:minmax(0,1fr) 125px;gap:8px;}}
+}

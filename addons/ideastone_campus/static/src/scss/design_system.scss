@@ -1,24 +1,25 @@
-/* Ideastone UI SOP v1.0. This layer is shared by backend actions and portal pages.
+/* Ideastone UI SOP v2.0. This layer is shared by backend actions and portal pages.
  * Keep it within the campus shell so other Odoo applications retain their
  * native appearance. Individual workflows own their layout and data states.
  */
 @layer campus-theme {
-$ui-roots: ".o_web_client:has(.campus_navigation), .campus_portal, .student_workspace, .parent_workspace, .campus_login, .qp-faculty, .qp-hod, .coe-workspace";
-$ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .student_profile_view, .student_academics_view, .student_timetable_view, .student_od_view, .account_view, .attendance_view, .exam_view, .fee_view, .help_view, .library_view, .notices_view, .requests_view, .campus_admissions_workspace, .campus_students_workspace, .campus_exams_workspace, .campus_appraisal, .campus_attendance_page, .campus_leave_page, .campus_staff_profile, .campus_payroll_history, .campus_staff_od_management, .campus_student_attendance, .campus_subject_attendance, .campus_ai_page, .coe-workspace, .qp-faculty, .qp-hod, .qp-faculty .content, .qp-hod .content, .o_ideastone_lms_frame, .campus_academics_workspace, .campus_academics_record, .campus_accountant_overview, .campus_accountant_collections, .accountant_spending, .campus_fee_circulars, .campus_transport_workspace, .campus_college_calendar, .campus_faculty_grievances, .campus_faculty_library, .campus_faculty_profile_workspace, .campus_task_list, .campus_owner_fees_workspace, .campus_owner_staff, .campus_faculty_home, .campus_services_dashboard, .campus_communication_dashboard, .owner_attendance, .owner-communication, .green_card";
+$ui-roots: ".o_web_client:has(.campus_navigation), .campus_portal, .campus_development_workspace, .student_workspace, .parent_workspace, .campus_login, .qp-faculty, .qp-hod, .coe-workspace";
+$ui-pages: ".campus_development_workspace main, .campus_dashboard, .admin_overview, .student_main, .parent_main, .student_profile_view, .student_academics_view, .student_timetable_view, .student_od_view, .account_view, .attendance_view, .exam_view, .fee_view, .help_view, .library_view, .notices_view, .requests_view, .campus_admissions_workspace, .campus_students_workspace, .campus_exams_workspace, .campus_appraisal, .campus_attendance_page, .campus_leave_page, .campus_staff_profile, .campus_payroll_history, .campus_staff_od_management, .campus_student_attendance, .campus_subject_attendance, .campus_ai_page, .coe-workspace, .qp-faculty, .qp-hod, .qp-faculty .content, .qp-hod .content, .o_ideastone_lms_frame, .campus_academics_workspace, .campus_academics_record, .campus_accountant_overview, .campus_accountant_collections, .accountant_spending, .campus_fee_circulars, .campus_transport_workspace, .campus_college_calendar, .campus_faculty_grievances, .campus_faculty_library, .campus_faculty_profile_workspace, .campus_task_list, .campus_owner_fees_workspace, .campus_owner_staff, .campus_faculty_home, .campus_services_dashboard, .campus_communication_dashboard, .owner_attendance, .owner-communication, .green_card";
 :is(#{$ui-roots}) {
-    --ui-font: Inter, "Segoe UI", Arial, sans-serif;
+    --ui-font: Inter, "Nirmala UI", "Noto Sans Tamil", "Noto Sans Devanagari", "Segoe UI", Arial, sans-serif;
+    --ui-theme-version: 2;
     --ui-font-compact: 12px;
     --ui-font-table-cell: 13px;
-    --ui-ink: #132a44;
-    --ui-title: #132a44;
-    --ui-muted: #556b82;
+    --ui-ink: #172b40;
+    --ui-title: #172b40;
+    --ui-muted: #566577;
     --ui-blue: #1769e8;
     --ui-primary: var(--ui-blue);
     --ui-secondary: var(--ui-muted);
     --ui-blue-soft: #eaf3ff;
-    --ui-canvas: #f4f7fb;
+    --ui-canvas: #f6f7f9;
     --ui-surface: #fff;
-    --ui-line: #e1e9f2;
+    --ui-line: #e3e7ec;
     --ui-border: var(--ui-line);
     --ui-table-head: #f3f7fb;
     --ui-green: #0e8664;
@@ -31,10 +32,10 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
     --ui-purple-soft: #e7f8f8;
     --ui-teal: #117c87;
     --ui-teal-soft: #e7f8f8;
-    --ui-radius: 15px;
-    --ui-shadow: 0 3px 18px rgba(21, 54, 91, .045);
-    --ui-hero: linear-gradient(110deg, #103958, #1c5b91);
-    --ui-sidebar: linear-gradient(180deg, #092c47, #06233b);
+    --ui-radius: 12px;
+    --ui-shadow: 0 1px 3px rgba(23, 43, 64, .035);
+    --ui-hero: #102e46;
+    --ui-sidebar: #102b42;
     --ui-space-1: 4px; --ui-space-2: 8px; --ui-space-3: 12px;
     --ui-space-4: 16px; --ui-space-5: 20px; --ui-space-6: 24px;
     --ui-control-radius: 8px;
@@ -58,7 +59,7 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
     font-family: var(--ui-font) !important;
     font-size: 14px !important;
     font-weight: 400;
-    line-height: 1.45;
+    line-height: 1.55;
     color: var(--ui-ink);
     background-color: var(--ui-canvas);
 
@@ -70,13 +71,13 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
         font-family: var(--ui-font) !important;
     }
 
-    h1 { font-size: 26px !important; font-weight: 780 !important; line-height: 1.2 !important; letter-spacing: -.6px !important; color: var(--ui-title) !important; overflow-wrap: anywhere; }
-    h2 { font-size: 17px !important; font-weight: 760 !important; line-height: 1.2 !important; letter-spacing: -.25px !important; color: var(--ui-ink) !important; }
-    h3 { font-size: 15px !important; font-weight: 650 !important; line-height: 1.3 !important; letter-spacing: -.15px !important; color: var(--ui-ink) !important; }
-    h4 { font-size: 14px !important; font-weight: 650 !important; line-height: 1.35 !important; color: var(--ui-ink) !important; }
-    h5 { font-size: 13px !important; font-weight: 650 !important; color: var(--ui-ink) !important; }
-    h6 { font-size: 12px !important; font-weight: 650 !important; color: var(--ui-ink) !important; }
-    p { font-size: 14px !important; line-height: 1.45 !important; color: var(--ui-muted) !important; }
+    h1 { font-size: 28px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: 0 !important; color: var(--ui-title) !important; overflow-wrap: anywhere; }
+    h2 { font-size: 18px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: 0 !important; color: var(--ui-ink) !important; }
+    h3 { font-size: 16px !important; font-weight: 500 !important; line-height: 1.3 !important; letter-spacing: 0 !important; color: var(--ui-ink) !important; }
+    h4 { font-size: 14px !important; font-weight: 500 !important; line-height: 1.35 !important; color: var(--ui-ink) !important; }
+    h5 { font-size: 13px !important; font-weight: 500 !important; color: var(--ui-ink) !important; }
+    h6 { font-size: 12px !important; font-weight: 500 !important; color: var(--ui-ink) !important; }
+    p { font-size: 14px !important; line-height: 1.55 !important; color: var(--ui-muted) !important; }
     strong, b { font-weight: 600 !important; }
     :is(h1, h2, h3, h4, h5, h6) :is(strong, b) { font-weight: inherit !important; }
     small, .small, .text-muted { font-size: var(--ui-font-compact) !important; color: var(--ui-muted) !important; }
@@ -93,7 +94,7 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
     button, .btn, [role="button"] { font-size: 14px !important; font-weight: 600 !important; }
     .btn-primary, .o_form_button_save, .o_list_button_add {
         color: white !important; background: var(--ui-blue) !important; border-color: var(--ui-blue) !important;
-        font-weight: 750 !important;
+        font-weight: 600 !important;
     }
     .btn-outline-primary { color: var(--ui-blue) !important; border-color: var(--ui-blue) !important; }
     .btn-outline-primary:hover, .btn-primary:hover { background: #1153a8 !important; border-color: #1153a8 !important; color: white !important; }
@@ -107,7 +108,7 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
         background: var(--ui-surface) !important; border-color: var(--ui-line) !important;
         border-radius: var(--ui-radius) !important; box-shadow: var(--ui-shadow);
     }
-    .modal-title { font-size: 17px !important; font-weight: 760 !important; color: var(--ui-ink) !important; }
+    .modal-title { font-size: 17px !important; font-weight: 600 !important; color: var(--ui-ink) !important; }
     .o_kanban_record:not([class*="o_kanban_color_"]) {
         background-color: var(--ui-surface) !important; border-color: var(--ui-line) !important;
         border-radius: var(--ui-radius) !important; box-shadow: var(--ui-shadow) !important;
@@ -124,12 +125,12 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
 :is(#{$ui-pages}) {
     // Bridge existing local variables to the common palette, including the
     // independently maintained exam workspaces. Values are semantic, not data.
-    --ui-font: Inter, "Segoe UI", Arial, sans-serif !important;
-    --ui-ink: #132a44 !important; --ui-title: #132a44 !important;
-    --ui-muted: #556b82 !important; --ui-blue: #1769e8 !important;
+    --ui-font: Inter, "Nirmala UI", "Noto Sans Tamil", "Noto Sans Devanagari", "Segoe UI", Arial, sans-serif !important;
+    --ui-ink: #172b40 !important; --ui-title: #172b40 !important;
+    --ui-muted: #566577 !important; --ui-blue: #1769e8 !important;
     --ui-primary: var(--ui-blue) !important; --ui-secondary: var(--ui-muted) !important;
-    --ui-canvas: #f4f7fb !important; --ui-surface: #fff !important;
-    --ui-line: #e1e9f2 !important; --ui-border: var(--ui-line) !important;
+    --ui-canvas: #f6f7f9 !important; --ui-surface: #fff !important;
+    --ui-line: #e3e7ec !important; --ui-border: var(--ui-line) !important;
     --navy: var(--ui-title) !important; --navy-2: #103958 !important; --navy2: #103958 !important;
     --text: var(--ui-ink) !important; --ink: var(--ui-ink) !important;
     --muted: var(--ui-muted) !important; --line: var(--ui-line) !important; --border: var(--ui-line) !important;
@@ -165,7 +166,7 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
     color: var(--ui-ink) !important;
     font-family: var(--ui-font) !important;
     font-size: 14px !important;
-    line-height: 1.45;
+    line-height: 1.55;
     min-width: 0;
     max-width: 100%;
 
@@ -239,17 +240,17 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
     .campus_admissions_workspace .lead { font-size: 14px !important; font-weight: 400 !important; }
     :is(.panel-head, .panelhead, .section-head, .sectionhead, .academic_card_head, .profile_card_head,
         .timetable_card_head, .attendance_panel_head, .exam_panel_head, .coe-panel-head) :is(h3, strong):first-child {
-        font-size: 17px !important; font-weight: 760 !important; color: var(--ui-ink) !important;
+        font-size: 17px !important; font-weight: 600 !important; color: var(--ui-ink) !important;
     }
     button:is(.kpi, .stat, .campus_stat, .student_stat, .workspace-card, .coe-browse-card, .dept) { font-weight: 400 !important; }
     :is(.kpi-value, .kpi .value, .stat-num, .stat-value, .coe-stat > b, .stat > .num, .student_stat strong,
         .attendance_kpi strong, .attendance_metric strong, .od_token strong, .staff_profile_metric strong, .payroll_metric strong,
         .sa_metric strong, .academic_metric > strong, .profile_metric strong, .timetable_stat strong) {
-        font-size: 28px !important; line-height: 1.2 !important; font-weight: 780 !important;
-        letter-spacing: -.6px !important; color: var(--ui-ink) !important;
+        font-size: 28px !important; line-height: 1.2 !important; font-weight: 600 !important;
+        letter-spacing: 0 !important; color: var(--ui-ink) !important;
     }
     // Long programme/subject names are values, but are not numeric KPIs.
-    .academic_metric > .academic_metric_text { font-size: 17px !important; letter-spacing: -.25px !important; }
+    .academic_metric > .academic_metric_text { font-size: 17px !important; letter-spacing: 0 !important; }
     :is(.muted, .subtitle, .subtext, .sub, .label, .foot, .stat-foot, .kpi-label, .kpi-note, .kpi-foot,
         .student_subtitle, .academic_metric_label, .academic_metric small, .profile_metric small,
         .staff_profile_subtitle, .notice-body > span, .coe-crumb, .coe-eyebrow) {
@@ -266,7 +267,7 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
         .attendance_button.primary, .exam_button.primary, .staff_profile_button.primary,
         .od_primary_button, .coe-btn.primary, .ai_button, .payroll_export, .sa_primary, .swa_primary) {
         background: var(--ui-blue) !important; border-color: var(--ui-blue) !important; color: white !important;
-        font-weight: 700 !important; border-radius: var(--ui-control-radius) !important;
+        font-weight: 600 !important; border-radius: var(--ui-control-radius) !important;
     }
     :is(.academic_link, .profile_outline_button, .academic_outline_button, .coe-link) { color: var(--ui-blue) !important; }
     a:not(.btn):not([role="button"]):not([class*="button"]) { color: var(--ui-blue) !important; }
@@ -275,7 +276,7 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
     :is(.badge, .pill, .status, .campus_badge, .student_status, .student_chip, .academic_status, .profile_status,
         .timetable_status, .attendance_status, .exam_badge, .exam_grade, .leave_status,
         .attendance_pill, .staff_profile_status, .mentor_status, .swa_status, .swa_badge, .coe-badge, .paper-status, .status-badge) {
-        font-size: 11px !important; font-weight: 700 !important;
+        font-size: 11px !important; font-weight: 600 !important;
         color: var(--ui-muted) !important; background-color: #f0f4f8 !important;
         &.good, &.green, &.present, &.approved, &.published, &.paid, &.done, &.verified, &.completed, &.submitted,
         &.available, &.ready, &.event, &.elective, &.tone-good, &.bg-success, &.text-bg-success, &.text-success {
@@ -307,18 +308,18 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
     .feedback-receipt .saved-comments { color: var(--ui-green) !important; }
     .event-category { color: var(--ui-purple) !important; }
     :is(.title, .book-title, .notice-title, .student_notice_title, .exam-title, .result-title) {
-        color: var(--ui-ink) !important; font-size: 15px !important; font-weight: 650 !important;
+        color: var(--ui-ink) !important; font-size: 15px !important; font-weight: 500 !important;
     }
 }
 
-/* The two reference banners share a navy/blue gradient and white headings. */
+/* Shared solid banners; compact dashboard headers override them below. */
 :is(#{$ui-roots}) :is(.student_welcome, .academic_hero, .profile_hero, .timetable_hero, .campus_faculty_welcome,
     .mentor_hero, .parent_welcome, .admin_overview .hero, .campus_admissions_workspace .hero,
     .campus_students_workspace .hero, .campus_students_workspace .detailhero, .fee_view .balance-card,
     .campus_faculty_home .welcome) {
     background: var(--ui-hero) !important; color: white !important; border-radius: var(--ui-radius) !important;
     :is(h1, h2, h3) { color: white !important; }
-    h2 { font-size: 21px !important; font-weight: 760 !important; }
+    h2 { font-size: 21px !important; font-weight: 600 !important; }
     p { color: #d7eaff !important; font-size: 12px !important; }
     small { color: #c7e2ff !important; }
     .label, [class$="_meta"], [class$="-meta"] { color: #d7eaff !important; }
@@ -326,29 +327,29 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
 :is(#{$ui-roots}) :is(.campus_sidebar, .student_sidebar, .parent_sidebar, .qp-faculty .sidebar, .qp-hod .sidebar) {
     background: var(--ui-sidebar) !important; color: white !important;
     a, button { color: #e9f2fb; }
-    :is(.campus_nav_link, .student_nav_link, .nav-link) { font-size: 13px !important; font-weight: 650 !important; }
+    :is(.campus_nav_link, .student_nav_link, .nav-link) { font-size: 13px !important; font-weight: 500 !important; }
     :is(.campus_nav_link, .student_nav_link, .nav-link).active { background: #1668df !important; color: white !important; border-radius: 9px !important; }
 }
 :is(#{$ui-roots}) :is(.student_header, .student_subnav, .campus_subnav, .campus_faculty_subnav, .o_main_navbar) {
     background-color: var(--ui-surface) !important; border-color: var(--ui-line) !important;
 }
 :is(#{$ui-roots}) :is(.student_subnav, .campus_faculty_subnav) {
-    > strong { font-size: 13px !important; font-weight: 700 !important; color: var(--ui-title) !important; }
+    > strong { font-size: 13px !important; font-weight: 600 !important; color: var(--ui-title) !important; }
     a, button:not(.campus_subnav_scroll) { font-size: 12px !important; font-weight: 400 !important; color: #425d78 !important; }
-    .active { font-weight: 650 !important; color: var(--ui-blue) !important; }
-    [aria-current="page"] {font-weight:650 !important;color:#1769e8 !important;background:#f0f6ff !important;border-bottom:3px solid #1769e8 !important}
+    .active { font-weight: 500 !important; color: var(--ui-blue) !important; }
+    [aria-current="page"] {font-weight:500 !important;color:#1769e8 !important;background:#f0f6ff !important;border-bottom:3px solid #1769e8 !important}
 }
 /* Module pages keep saved facts in plain panels; only dashboards use welcome banners. */
 :is(#{$ui-roots}) :is(.academic_hero, .profile_hero, .timetable_hero, .staff_profile_hero,
     .payroll_hero, .campus_students_workspace .detailhero, .campus_owner_staff .detailhero,
     .fee_view .balance-card, .hero-search) {
-    background:#fff !important;color:#132a44 !important;border:1px solid #e1e9f2 !important;
-    border-radius:15px !important;box-shadow:var(--ui-shadow) !important;
-    :is(h1,h2,h3) {color:#132a44 !important}
-    p,small,.label,[class$="_meta"],[class$="-meta"] {color:#556b82 !important}
+    background:#fff !important;color:#172b40 !important;border:1px solid #e3e7ec !important;
+    border-radius:12px !important;box-shadow:var(--ui-shadow) !important;
+    :is(h1,h2,h3) {color:#172b40 !important}
+    p,small,.label,[class$="_meta"],[class$="-meta"] {color:#566577 !important}
     :is([class$="_icon"],[class$="-icon"],[class$="_tag"],[class$="-tag"]) {color:#1769e8 !important;background:#eaf3ff !important;border-color:#d8e6f8 !important}
 }
-:is(#{$ui-roots}) .student_header_title { font-size: 15px !important; font-weight: 650 !important; }
+:is(#{$ui-roots}) .student_header_title { font-size: 15px !important; font-weight: 500 !important; }
 :is(#{$ui-roots}) .academic_placement_select button { white-space: nowrap; flex: none; }
 :is(#{$ui-roots}) .campus_login_visual {
     :is(h1, h2, h3) { color: white !important; }
@@ -399,15 +400,15 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
         .attendance_kpi strong, .od_token strong, .kpi .value, .kpi .kvalue,
         .green_card .metric-val, .campus_complaints_cards strong,
         .student_fee_amount, .profile_completeness strong) {
-        font-size: 24px !important; font-weight: 650 !important;
-        line-height: 1.25 !important; letter-spacing: -.3px !important;
+        font-size: 24px !important; font-weight: 500 !important;
+        line-height: 1.25 !important; letter-spacing: 0 !important;
         overflow-wrap: anywhere;
     }
     .exam_kpi strong { font-size: 20px !important; font-weight: 600 !important; }
     :is(.academic_metric > .academic_metric_text, .profile_metric strong,
         .attendance_kpi .attendance_good_value, .attendance_kpi .attendance_bad_value) {
         font-size: 17px !important; font-weight: 600 !important;
-        line-height: 1.35 !important; letter-spacing: -.2px !important;
+        line-height: 1.35 !important; letter-spacing: 0 !important;
         overflow-wrap: anywhere;
     }
     :is(.student_stat > span:not(.student_stat_top), .academic_metric_label,
@@ -469,5 +470,141 @@ $ui-pages: ".campus_dashboard, .admin_overview, .student_main, .parent_main, .st
 
 @media (prefers-reduced-motion: reduce) {
     :is(#{$ui-roots}) *, :is(#{$ui-roots}) *::before, :is(#{$ui-roots}) *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+
+/* Unslop polish, adapted from Damir Sokolovsky's Unslop (CC BY 4.0).
+ * https://heydamir.design/unslop — quiet chrome, academic context, real data.
+ */
+:is(#{$ui-roots}) {
+    font-variant-numeric: tabular-nums !important;
+    :is(h1,h2,h3,h4,h5,h6) { letter-spacing: 0 !important; }
+    :is(.eyebrow,.hero-kicker,.campus_nav_heading,.student_nav_heading,.coe-eyebrow,
+        .academic_metric_label,.student_welcome > div > span,.ai-tag,.datebox small) {
+        text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important;
+    }
+    .o_form_view .o_form_sheet { padding: 24px !important; }
+    .o_form_view .o_group { row-gap: 16px !important; }
+    .o_form_view .o_field_widget:not(.o_field_boolean) { min-width: 0 !important; }
+    .o_form_view .o_field_invalid :is(input,textarea,select,.o_input) {
+        border-color: var(--ui-red) !important;
+    }
+    :is(.o_form_view,.modal-content) :is(.o_form_label,label) { line-height: 1.55 !important; }
+    :is(.o_control_panel,.o_notebook_headers) { border-color: var(--ui-line) !important; }
+    :is(.o_list_table,.data-table,.student_dash_table) {
+        font-variant-numeric: tabular-nums !important;
+        th,td { padding: 12px 16px !important; }
+        .o_list_number, .o_field_monetary, .o_field_float, .o_field_integer { text-align: right !important; }
+        tbody tr:hover > td { background-color: #f7f9fc !important; }
+        tbody tr:focus-within > td { background-color: #edf4fe !important; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        :is(.btn,button,[role="button"],input,select,textarea) {
+            transition-property: color,background-color,border-color,box-shadow !important;
+            transition-duration: 140ms !important;
+            transition-timing-function: ease-out !important;
+        }
+    }
+    :is(.btn,.quick,.kpi,.student_stat):hover { transform: none !important; filter: none !important; }
+    .campus_footer { font-size: 12px !important; color: var(--ui-muted) !important; }
+}
+
+:is(#{$ui-roots}) :is(.campus_sidebar,.student_sidebar,.parent_sidebar) {
+    background: #102b42 !important;
+    .campus_brand,.student_brand { padding: 20px 16px 16px !important; }
+    .campus_brand img,.student_brand img { width: 164px !important; max-width: 100% !important; }
+    .campus_nav_heading,.student_nav_heading { padding: 16px 16px 8px !important; margin: 0 !important; color: #afc3d5 !important; font-size: 12px !important; }
+    nav { padding: 0 12px !important; gap: 4px !important; }
+    :is(.campus_nav_link,.student_nav_link) {
+        min-height: 36px !important; padding: 8px 12px !important; margin: 0 !important;
+        font-size: 13px !important; font-weight: 500 !important; line-height: 20px !important;
+        border: 1px solid transparent !important; border-radius: 8px !important; gap: 12px !important;
+        color: #dce5ee !important;
+        i { width: 20px !important; flex: 0 0 20px !important; font-size: 18px !important; text-align: center !important; color: inherit !important; }
+    }
+    :is(.campus_nav_link,.student_nav_link):hover { background: #1a3a53 !important; }
+    :is(.campus_nav_link,.student_nav_link).active[aria-current="page"] {
+        background: #204662 !important; border-color: #365a74 !important;
+        box-shadow: inset 3px 0 #75aef5 !important; border-radius: 8px !important; color: #fff !important;
+    }
+    .campus_nav_footer,.student_sidebar_footer { padding: 16px !important; font-size: 12px !important; }
+}
+
+:is(#{$ui-roots}) :is(.campus_faculty_subnav,.student_subnav) {
+    min-height: 52px !important;
+    a,button:not(.campus_subnav_scroll) { font-size: 13px !important; font-weight: 500 !important; }
+    [aria-current="page"] { border-bottom-width: 2px !important; }
+}
+
+:is(#{$ui-roots}) :is(.admin_overview .hero,.student_welcome) {
+    min-height: 0 !important;
+    background: transparent !important; color: var(--ui-ink) !important;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    padding: 0 0 20px !important; margin: 0 0 20px !important;
+    display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 20px !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    &::after,&::before { display: none !important; }
+    h1,h2 { color: var(--ui-title) !important; margin: 4px 0 8px !important; }
+    h2 { font-size: 24px !important; font-weight: 600 !important; }
+    p,small { color: var(--ui-muted) !important; font-size: 13px !important; margin: 0 !important; }
+    .hero-kicker,.student_welcome > div > span { color: var(--ui-muted) !important; font-size: 12px !important; }
+}
+:is(#{$ui-roots}) .student_welcome > div > span {
+    color: var(--ui-muted) !important; font-size: 12px !important;
+    text-transform: none !important; letter-spacing: 0 !important;
+}
+:is(#{$ui-roots}) .o_form_view .o_horizontal_separator {
+    font-family: var(--ui-font) !important; text-transform: none !important;
+    font-size: 14px !important; font-weight: 600 !important; color: var(--ui-ink) !important;
+}
+:is(#{$ui-roots}) .admin_overview {
+    .owner-period-context { display: flex !important; align-items: center !important; gap: 12px !important; color: var(--ui-muted) !important; font-size: 13px !important; white-space: nowrap !important; }
+    .owner-period-context i { color: var(--ui-blue) !important; font-size: 18px !important; }
+    .owner-performance-head { align-items: center !important; margin: 0 0 16px !important; }
+    .actions { gap: 8px !important; flex-wrap: wrap !important; }
+    .kpis { gap: 12px !important; }
+    .kpi { padding: 16px 20px !important; box-shadow: none !important; min-height: 116px !important; }
+    .kpi-icon { width: 32px !important; height: 32px !important; border: 1px solid color-mix(in srgb, var(--owner-icon-color) 14%, transparent) !important; border-radius: 9px !important; font-size: 17px !important; }
+    .kpi-value { margin: 8px 0 4px !important; font-size: 28px !important; font-weight: 700 !important; }
+    .kpi-meta { line-height: 1.55 !important; }
+    .panel { padding: 20px !important; box-shadow: none !important; }
+    h3, .section-head h3, .panel h3 { font-weight: 700 !important; }
+    .content-grid { grid-template-columns: minmax(0,2fr) minmax(280px,1fr) !important; gap: 16px !important; }
+    .campus_owner_charts .chart { min-height: 280px !important; }
+    .fleet-owner-grid { gap: 16px !important; border-top: 0 !important; padding-top: 0 !important; }
+    .fleet-owner-grid article { padding: 12px 16px !important; border-radius: 10px !important; border: 0 !important; }
+    .fleet-owner-grid article strong { color: inherit !important; font-weight: 600 !important; }
+    .quick-grid { gap: 12px !important; }
+    .quick-icon { background: none !important; color: var(--ui-muted) !important; width: 20px !important; height: 20px !important; margin-bottom: 12px !important; }
+    .bar-fill { background: var(--ui-blue) !important; }
+    .bar-fill.green,.bar-fill.amber { background: #8da0b4 !important; }
+    .ai-panel { background: var(--ui-surface) !important; border-color: var(--ui-line) !important; }
+    .chart .gridline { stroke: #e8edf2 !important; }
+    .chart text { font-size: 11px !important; }
+}
+:is(#{$ui-roots}) .student_main {
+    .student_stats { gap: 12px !important; }
+    .student_stat { padding: 20px !important; box-shadow: none !important; }
+    .student_stat_top > i { background: none !important; color: var(--ui-muted) !important; width: 20px !important; height: 20px !important; font-size: 18px !important; }
+    .student_stat_pill { background: none !important; border-radius: 4px !important; color: var(--ui-muted) !important; font-weight: 400 !important; }
+    .student_panel { box-shadow: none !important; padding: 20px !important; }
+    .student_panel_heading h2 > i { font-size: 16px !important; color: var(--ui-muted) !important; }
+    .student_welcome .student_context_action { flex-shrink: 0 !important; font-size: 13px !important; }
+}
+
+@media(max-width:1023px) {
+    .admin_overview .content-grid { grid-template-columns: minmax(0,1fr) !important; }
+    .admin_overview .owner-performance-head { align-items: flex-start !important; flex-direction: column !important; gap: 16px !important; }
+}
+@media(max-width:767px) {
+    :is(#{$ui-roots}) :is(.btn,button[role="tab"],.student_nav_link,.campus_nav_link) { min-height: 44px !important; }
+    :is(#{$ui-roots}) :is(.admin_overview .hero,.student_welcome) { flex-direction: column !important; align-items: flex-start !important; gap: 12px !important; }
+    .admin_overview .owner-period-context { white-space: normal !important; font-size: 12px !important; }
+    .admin_overview .owner-performance-head .actions { width: 100% !important; }
+    .admin_overview .period { flex: 1 1 100% !important; justify-content: space-between !important; }
+    .admin_overview .fleet-owner-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; row-gap: 16px !important; }
+    .admin_overview .fleet-owner-grid article:nth-child(2n) { border-right: 0 !important; }
+    .admin_overview .kpi { min-height: 108px !important; }
+    :is(#{$ui-roots}) .o_form_view .o_form_sheet { padding: 16px !important; }
 }
 }

@@ -67,9 +67,11 @@ class CampusApproval(models.AbstractModel):
             business = set(vals) - {"message_follower_ids", "message_ids", "activity_ids", "active"}
             if business:
                 raise ValidationError(_("Approved records are locked. Cancel and create a revised record."))
+        # A retry, including a mixed batch, must retain the original decision.
+        approvals = self.filtered(lambda rec: rec.state != "approved") if vals.get("state") == "approved" else self.browse()
         result = super().write(vals)
-        if vals.get("state") == "approved":
-            super().write({"approved_by": self.env.uid, "approved_on": fields.Datetime.now()})
+        if approvals:
+            super(CampusApproval, approvals).write({"approved_by": self.env.uid, "approved_on": fields.Datetime.now()})
         return result
 
     def _validate_transition(self, target):

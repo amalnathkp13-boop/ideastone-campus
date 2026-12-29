@@ -299,8 +299,11 @@ class AdminOverviewUI(models.AbstractModel):
                 "venue": event.address_id.name or _("Venue not assigned"), "organizer": event.organizer_id.name or _("Organizer not assigned"),
                 "category": event.event_type_id.name or _("Campus event"),
                 "description": shorten(html2plaintext(event.description or ""), width=120, placeholder="…")})
-        current_terms = self._mvp_records("op.academic.term", [("company_id", "=", self.env.company.id),
-            ("term_start_date", "<=", today), ("term_end_date", ">=", today)] + ([("academic_year_id", "=", f["year_id"])] if f["year_id"] else []))
+        terms = self._mvp_records("op.academic.term", [("company_id", "=", self.env.company.id),
+            ("parent_term", "=", False), ("term_start_date", "<=", today)]).sorted(
+                lambda term: (term.term_start_date, term.id), reverse=True)
+        current_terms = terms.filtered(lambda term: term.term_end_date >= today and
+            (not f["year_id"] or term.academic_year_id.id == f["year_id"]))
         term_ranges = {(term.term_start_date, term.term_end_date) for term in current_terms}
         semester = next(iter(term_ranges)) if len(term_ranges) == 1 else None
         stats = {card["kind"]: dict(card) for card in data["stats"]}
@@ -373,6 +376,8 @@ class AdminOverviewUI(models.AbstractModel):
             "event_create": self._admin_events_allowed() and self.env["event.event"].check_access_rights("create", raise_exception=False),
             "insights": insights[:1], "watchlist": watches, "updated": fields.Datetime.context_timestamp(self, now).strftime("%d %b %Y, %H:%M"),
             "greeting": _("Good morning") if fields.Datetime.context_timestamp(self, now).hour < 12 else _("Good afternoon") if fields.Datetime.context_timestamp(self, now).hour < 17 else _("Good evening"),
+            "semesters": [{"id": term.id, "name": term.name, "year_id": term.academic_year_id.id,
+                "start": str(term.term_start_date), "end": str(min(term.term_end_date, today))} for term in terms],
             "semester": {"start": str(semester[0]), "end": str(min(semester[1], today))} if semester else None}
         # Use stored decision codes, independent of translated stage labels.
         others = set(dict(self.env["op.admission"]._fields["campus_stage"].selection)) - {"submitted", "documents", "review", "approved"}

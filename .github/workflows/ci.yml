@@ -45,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
       - name: Campus session navigation checks
-        run: node --test docs/qa/session-sync/session-sync.test.cjs docs/qa/faculty-od/ui.test.cjs docs/qa/currency-display.test.cjs
+        run: node --test docs/qa/session-sync/session-sync.test.cjs docs/qa/faculty-od/ui.test.cjs docs/qa/currency-display.test.cjs docs/qa/owner-semester.test.cjs docs/qa/campus-services/queue.test.cjs
 
   install:
     name: install
@@ -67,6 +67,8 @@ jobs:
           git -C vendor/openeducat_erp fetch --depth 1 origin 17.0
           git -C vendor/openeducat_erp checkout -q FETCH_HEAD
           echo "Testing against OpenEduCat $(git -C vendor/openeducat_erp rev-parse --short HEAD)"
+      - name: Build runtime with encrypted recovery tools
+        run: docker build -t ideastone-campus/odoo:ci ./odoo
       - name: Install all campus modules and run tests on Odoo 17
         shell: bash
         run: |
@@ -75,10 +77,10 @@ jobs:
             -v faculty-ci-data:/var/lib/odoo \
             -v "$PWD/addons:/mnt/ideastone-addons:ro" \
             -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
-            odoo:17.0 \
+            ideastone-campus/odoo:ci \
             --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
                  --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
-                 -i ideastone_campus,ideastone_lms,ideastone_erp,ideastone_ai,ideastone_principal --test-enable --test-tags=/ideastone_erp,/ideastone_ai,/ideastone_principal \
+                 -i ideastone_campus,ideastone_lms,ideastone_erp,ideastone_ai,ideastone_principal,ideastone_campus_services,ideastone_campus_advanced --test-enable --test-tags=/ideastone_erp,/ideastone_ai,/ideastone_principal,/ideastone_campus_services,/ideastone_campus_advanced \
                  --stop-after-init --workers=0 --max-cron-threads=0 --log-level=test 2>&1 | tee install.log
           ! grep -E "^[0-9-]+ [0-9:,]+ [0-9]+ (ERROR|CRITICAL)" install.log
       - name: Upgrade existing campus indents to the procurement workflow and test
@@ -89,7 +91,7 @@ jobs:
             -v faculty-ci-data:/var/lib/odoo \
             -v "$PWD/addons:/mnt/ideastone-addons:ro" \
             -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
-            odoo:17.0 \
+            ideastone-campus/odoo:ci \
             --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
             --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
             -i ideastone_procurement --test-enable --test-tags=/ideastone_procurement \
@@ -111,8 +113,8 @@ jobs:
           mkdir -p "$FACULTY_QA_OUT"
           mounts=(-v faculty-ci-data:/var/lib/odoo -v "$PWD/addons:/mnt/ideastone-addons:ro" -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro")
           odoo_args=(--db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons --workers=0 --max-cron-threads=0)
-          docker run --rm -i --network host --entrypoint odoo "${mounts[@]}" -e FACULTY_QA_PASSWORD odoo:17.0 shell "${odoo_args[@]}" --no-http < docs/qa/faculty-workspace/seed.py
-          docker run -d --name faculty-ui-ci --network host --entrypoint odoo "${mounts[@]}" odoo:17.0 "${odoo_args[@]}" --http-port=18069 --db-filter='^ci$'
+          docker run --rm -i --network host --entrypoint odoo "${mounts[@]}" -e FACULTY_QA_PASSWORD ideastone-campus/odoo:ci shell "${odoo_args[@]}" --no-http < docs/qa/faculty-workspace/seed.py
+          docker run -d --name faculty-ui-ci --network host --entrypoint odoo "${mounts[@]}" ideastone-campus/odoo:ci "${odoo_args[@]}" --http-port=18069 --db-filter='^ci$'
           for i in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:18069/web/login >/dev/null; then break; fi
             sleep 2
@@ -133,7 +135,7 @@ jobs:
             -v faculty-ci-data:/var/lib/odoo \
             -v "$PWD/addons:/mnt/ideastone-addons:ro" \
             -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
-            -e FACULTY_QA_PASSWORD odoo:17.0 shell \
+            -e FACULTY_QA_PASSWORD ideastone-campus/odoo:ci shell \
             --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
             --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
             --workers=0 --max-cron-threads=0 --no-http < docs/qa/owner-mvp/seed.py
@@ -150,7 +152,7 @@ jobs:
             -v faculty-ci-data:/var/lib/odoo \
             -v "$PWD/addons:/mnt/ideastone-addons:ro" \
             -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
-            -e STUDENT_QA_PASSWORD odoo:17.0 shell \
+            -e STUDENT_QA_PASSWORD ideastone-campus/odoo:ci shell \
             --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
             --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
             --workers=0 --max-cron-threads=0 --no-http < docs/qa/student-portal/seed.py
@@ -167,7 +169,7 @@ jobs:
             -v faculty-ci-data:/var/lib/odoo \
             -v "$PWD/addons:/mnt/ideastone-addons:ro" \
             -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
-            -e PARENT_QA_PASSWORD odoo:17.0 shell \
+            -e PARENT_QA_PASSWORD ideastone-campus/odoo:ci shell \
             --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
             --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
             --workers=0 --max-cron-threads=0 --no-http < docs/qa/parent-portal/seed.py
@@ -192,7 +194,7 @@ jobs:
             -v faculty-ci-data:/var/lib/odoo \
             -v "$PWD/addons:/mnt/ideastone-addons:ro" \
             -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
-            -e MVP_QA_PASSWORD odoo:17.0 shell \
+            -e MVP_QA_PASSWORD ideastone-campus/odoo:ci shell \
             --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
             --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
             --workers=0 --max-cron-threads=0 --no-http < docs/qa/finance-learning/seed.py
@@ -217,7 +219,7 @@ jobs:
             -v faculty-ci-data:/var/lib/odoo \
             -v "$PWD/addons:/mnt/ideastone-addons:ro" \
             -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
-            -e AI_QA_PASSWORD -e AI_QA_ENDPOINT odoo:17.0 shell \
+            -e AI_QA_PASSWORD -e AI_QA_ENDPOINT ideastone-campus/odoo:ci shell \
             --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
             --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
             --workers=0 --max-cron-threads=0 --no-http < docs/qa/ai-audit/seed.py
@@ -230,6 +232,70 @@ jobs:
           name: ai-audit-proof
           path: ${{ runner.temp }}/ai-audit-proof
           retention-days: 14
+      - name: Campus services workflows and offline attendance
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SERVICES_QA_PASSWORD=$(openssl rand -hex 20)
+          export SERVICES_QA_URL=http://127.0.0.1:18069
+          export SERVICES_QA_DB=ci
+          export SERVICES_QA_OUT="$RUNNER_TEMP/campus-services-proof"
+          mkdir -p "$SERVICES_QA_OUT"
+          docker run --rm -i --network host --entrypoint odoo \
+            -v faculty-ci-data:/var/lib/odoo \
+            -v "$PWD/addons:/mnt/ideastone-addons:ro" \
+            -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
+            -e SERVICES_QA_PASSWORD -e SERVICES_QA_URL ideastone-campus/odoo:ci shell \
+            --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
+            --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
+            --workers=0 --max-cron-threads=0 --no-http < docs/qa/campus-services/seed.py
+          export NODE_PATH="$RUNNER_TEMP/faculty-ui-tools/node_modules"
+          node docs/qa/campus-services/browser.cjs
+      - name: Preserve campus services evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-services-proof
+          path: ${{ runner.temp }}/campus-services-proof
+          retention-days: 14
+      - name: Campus development workflows, permissions and mobile UI
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ADVANCED_QA_PASSWORD=$(openssl rand -hex 20)
+          export ADVANCED_QA_URL=http://127.0.0.1:18069
+          export ADVANCED_QA_DB=ci
+          export ADVANCED_QA_OUT="$RUNNER_TEMP/campus-development-proof"
+          mkdir -p "$ADVANCED_QA_OUT"
+          docker run --rm -i --network host --entrypoint odoo \
+            -v faculty-ci-data:/var/lib/odoo \
+            -v "$PWD/addons:/mnt/ideastone-addons:ro" \
+            -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
+            -e ADVANCED_QA_PASSWORD ideastone-campus/odoo:ci shell \
+            --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
+            --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
+            --workers=0 --max-cron-threads=0 --no-http < docs/qa/campus-development/seed.py
+          export NODE_PATH="$RUNNER_TEMP/faculty-ui-tools/node_modules"
+          node docs/qa/campus-development/browser.cjs
+      - name: Verify encrypted database and filestore recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -i --network host --entrypoint odoo \
+            -v faculty-ci-data:/var/lib/odoo \
+            -v "$PWD/addons:/mnt/ideastone-addons:ro" \
+            -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
+            ideastone-campus/odoo:ci shell \
+            --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
+            --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
+            --workers=0 --max-cron-threads=0 --no-http < docs/qa/campus-development/recovery.py 2>&1 | tee "$RUNNER_TEMP/campus-development-proof/recovery.log"
+      - name: Preserve campus development evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-development-proof
+          path: ${{ runner.temp }}/campus-development-proof
+          retention-days: 14
       - name: Upgrade installed campus modules
         shell: bash
         run: |
@@ -239,9 +305,9 @@ jobs:
             -v faculty-ci-data:/var/lib/odoo \
             -v "$PWD/addons:/mnt/ideastone-addons:ro" \
             -v "$PWD/vendor/openeducat_erp:/mnt/openeducat:ro" \
-            odoo:17.0 --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
+            ideastone-campus/odoo:ci --db_host=127.0.0.1 --db_user=odoo --db_password=odoo -d ci \
             --addons-path=/mnt/ideastone-addons,/mnt/openeducat,/usr/lib/python3/dist-packages/odoo/addons \
-            -u ideastone_campus,ideastone_lms,ideastone_erp,ideastone_ai,ideastone_principal --stop-after-init --workers=0 --max-cron-threads=0 2>&1 | tee upgrade.log
+            -u ideastone_campus,ideastone_lms,ideastone_erp,ideastone_ai,ideastone_principal,ideastone_campus_services,ideastone_campus_advanced --stop-after-init --workers=0 --max-cron-threads=0 2>&1 | tee upgrade.log
           ! grep -E "^[0-9-]+ [0-9:,]+ [0-9]+ (ERROR|CRITICAL)" upgrade.log
       - name: Faculty UI diagnostics and teardown
         if: always()

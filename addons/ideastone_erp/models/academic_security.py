@@ -44,6 +44,15 @@ class Exam(models.Model):
     ], required=True, default="unclassified", string="Examination category",
         help="Classify the examination explicitly before using category-specific reports.")
 
+    @api.constrains("total_marks")
+    def _check_existing_mark_boundary(self):
+        # Editing the exam does not trigger constraints on its existing results.
+        for rec in self:
+            if self.env["op.result.line"].sudo().search_count([
+                ("exam_id", "=", rec.id), ("marks", ">", rec.total_marks),
+            ]):
+                raise ValidationError(_("The examination maximum cannot be lower than marks already recorded."))
+
     @api.model_create_multi
     def create(self, vals_list):
         if any(v.get("state") == "done" for v in vals_list) and not self.env.su and not (self.env.user.has_group("openeducat_exam.group_op_exam_admin") or self.env.user.has_group("ideastone_erp.group_mvp_exams")):

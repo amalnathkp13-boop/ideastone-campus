@@ -1,0 +1,12 @@
+<odoo>
+  <record id="action_offline_attendance" model="ir.actions.client"><field name="name">Offline Attendance</field><field name="tag">ideastone_campus_services.offline_attendance</field></record>
+  <menuitem id="menu_services" name="Campus Services" sequence="35" web_icon="ideastone_campus,static/description/icon.png"/>
+  <menuitem id="menu_evidence" parent="menu_services" name="Accreditation &amp; Evidence" action="action_evidence" sequence="10"/>
+  <menuitem id="menu_scholarships" parent="menu_services" name="Scholarships &amp; Concessions" action="action_scholarships" sequence="20"/>
+  <menuitem id="menu_schemes" parent="menu_services" name="Scholarship Schemes" action="action_schemes" sequence="21"/>
+  <menuitem id="menu_bank" parent="menu_services" name="Bank / UPI Reconciliation" action="action_bank" sequence="30"/>
+  <menuitem id="menu_bank_import" parent="menu_services" name="Import Bank CSV" action="action_bank_import" sequence="31"/>
+  <menuitem id="menu_documents" parent="menu_services" name="Verified Student Documents" action="action_documents" sequence="40"/>
+  <menuitem id="menu_requests" parent="menu_services" name="Student Document Requests" action="ideastone_erp.mvp_student_requests" sequence="41" groups="ideastone_erp.group_mvp_registrar"/>
+  <menuitem id="menu_offline" parent="menu_services" name="Offline Attendance" action="action_offline_attendance" sequence="50" groups="openeducat_attendance.group_op_attendance_user"/>
+</odoo>

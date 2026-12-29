@@ -59,6 +59,28 @@ class TestCampusWorkflows(TransactionCase):
         with self.assertRaises(ValidationError):
             rec.unlink()
 
+    def test_approval_retry_retains_original_approval_evidence(self):
+        request = self.env["campus.service.request"].with_user(self.operator).create({
+            "name": "Approval retry", "description": "Retain the manager's decision",
+        })
+        self._approve(request)
+        original = (request.approved_by, request.approved_on)
+        request.action_approve()
+        self.assertEqual((request.approved_by, request.approved_on), original)
+
+    def test_batch_approval_retains_previously_approved_records(self):
+        requests = self.env["campus.service.request"].create([
+            {"name": "Previously approved", "description": "Existing approval"},
+            {"name": "New approval", "description": "Pending approval"},
+        ])
+        self._approve(requests[0])
+        original = (requests[0].approved_by, requests[0].approved_on)
+        requests[1].action_submit()
+        second_manager = new_test_user(self.env, login="qa_second_approver", groups="ideastone_erp.group_manager")
+        requests.with_user(second_manager).action_approve()
+        self.assertEqual((requests[0].approved_by, requests[0].approved_on), original)
+        self.assertEqual(requests[1].approved_by, second_manager)
+
     def test_room_capacity_and_residence_dates(self):
         room = self.env["campus.hostel.room"].create({"name": "QA-1", "building": "Fixture", "capacity": 1})
         model = self.env["campus.hostel.allocation"]
@@ -281,10 +303,18 @@ class TestCampusWorkflows(TransactionCase):
         dept = self.env["op.department"].search([], limit=1)
         product = self.env["product.product"].create({"name": "Fixture equipment", "purchase_ok": True})
         vendor = self.env["res.partner"].create({"name": "Fixture supplier"})
-        indent = self.env["campus.purchase.request"].with_user(self.manager).create({
+        model = self.env["campus.purchase.request"].with_user(self.manager)
+        values = {
             "name": "QA indent", "department_id": dept.id, "product_id": product.id, "vendor_id": vendor.id,
             "quantity": 2, "unit_price": 100, "required_on": fields.Date.today(), "justification": "Workflow fixture", "comparative_quote": "Fixture quotations",
-        })
+        }
+        if "procurement_workflow" in model._fields:
+            # The optional procurement module intentionally closes legacy intake.
+            # Its own lifecycle tests exercise the replacement approval route.
+            with self.assertRaises(AccessError):
+                model.create(values)
+            return
+        indent = model.create(values)
         with self.assertRaises(ValidationError):
             indent.action_purchase()
         indent.action_submit()

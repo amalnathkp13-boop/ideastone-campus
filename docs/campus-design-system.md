@@ -1,44 +1,59 @@
-# Campus visual system
+# Campus visual system · version 2
 
-Student Dashboard supplies the navy sidebar, blue actions, pale canvas and white
-surfaces. Academics supplies the common heading scale, table treatment, borders,
-radius and shadow. Both references render their headings in bundled Roboto; that
-font now also covers body text and controls, replacing individual Inter/Segoe skins.
+A calm daily workspace for campus staff and students. Preserve Ideastone's logo,
+navy navigation and blue actions. Give recorded academic progress visual emphasis.
 
-The shared file is `ideastone_campus/static/src/scss/design_system.scss`, registered
-in both frontend and backend bundles. Every ERP addon depends on this base addon.
-It covers student/parent portals, faculty and owner workspaces, native Odoo record
-views and dialogs, AI/LMS screens, login, and faculty/HOD/COE question-paper roots.
-Role navigation, content, data, permissions and workflows remain module owned.
+The shared stylesheet is `ideastone_campus/static/src/scss/design_system.scss`,
+registered in frontend and backend bundles. Visual overrides belong in its
+existing `campus-theme` layer. Module templates own permissions, field guards,
+routes, data and actions; those contracts must survive visual changes.
 
-| Role | Size | Weight | Color |
-| --- | --- | --- | --- |
-| Page heading (H1) | 31px; 28px below 768px | 760 | `#0e3151` |
-| Section heading (H2 / panel heading) | 17px | 760 | `#102d49` |
-| Item heading (H3) | 15px | 650 | `#102d49` |
-| H4 / H5 / H6 | 14 / 13 / 12px | 650 | `#102d49` |
-| Banner heading | 21px | 760 | White |
-| Body / paragraph | 14 / 13px | 400 | Navy; muted descriptions `#617b96` |
-| Table heading / cell | 12px | 750 / 400 | `#526f8f` / navy |
-| Definition label / value | 12px | 400 / 600 | Muted / navy |
-| Button / primary button / status chip | 12 / 12 / 11px | 650 / 750 / 700 | Semantic palette |
-| Subnavigation title / tab | 13 / 12px | 700 / 400 (650 active) | Navy / `#425d78` |
-| KPI number | 27px | 760 | Navy |
+| Token | Value |
+| --- | --- |
+| Text font | Inter, Nirmala UI, Noto Sans Tamil/Devanagari, Segoe UI, Arial |
+| Page heading | 28px / 600; 24px below 768px |
+| Section heading | 18px / 600; dashboard context heading 24px |
+| Item / panel heading | 16px / 500; established panel titles 17px / 600 |
+| Body / table cell / metadata | 14px / 13px / 12px; body weight 400 |
+| Text / secondary text | #172b40 / #566577 |
+| Canvas / card / border | #f6f7f9 / white / #e3e7ec |
+| Action / sidebar / selected navigation | #1769e8 / #102b42 / #204662 |
+| Card / control radius | 12px / 8px |
+| Spacing | 4px grid; 24px page gutters, 16–24px panel padding |
+| Controls | At least 40px; navigation 36px desktop, 44px touch |
 
-Canvas is `#f4f7fb`; cards are white with a 15px radius, `#dfe8f2` border and
-`0 5px 18px rgba(19,48,78,.035)` shadow. Banners use the Academics
-`#103958` to `#1c5b91` gradient. Primary actions use `#1769d2`; selected sidebar
-items retain Dashboard's `#1668df`. Focus outlines remain visible. Reduced motion
-preferences disable decorative transitions.
+Headings use sentence case and normal tracking. Numbers use tabular figures;
+owned dashboard displays use Indian grouping. Native locale-aware accounting
+inputs and stored values retain their existing handling. Tamil/Hindi fallbacks
+use installed fonts; this change does not translate existing page content.
+The existing profile and placement reference skins keep their own typography
+and card treatments, covered by explicit assertions in the shared theme checker.
 
-Success, pending, error, forwarded and informational states retain their meaning
-through common green, amber, red, purple and blue foreground/background pairs.
-Charts retain categorical colors so multiple series stay distinguishable.
-FontAwesome/Odoo glyph fonts are excluded from text-font overrides.
+Use neutral surfaces and a single blue action accent. Semantic success, warning
+and error colors must have adjacent text. Keep chart series distinguishable.
+FontAwesome/Odoo glyph fonts are excluded from text-font overrides. Preserve
+visible focus and reduced motion. Transitions name their affected properties.
 
-The existing student, parent, faculty and owner browser suites call
-`docs/qa/campus-theme.cjs` on their screenshots/navigation checkpoints. It checks
-computed font family, heading sizes/weights/colors, theme loading and icon fonts.
-Responsive layout checks in those suites remain enabled. New screens should use
-semantic heading elements and the existing panel/button/status classes, rather
-than introducing another local palette.
+Owner and student dashboards have compact context headers. The activity chart
+retains actual data and receives more space than the admissions funnel. Quiet
+KPI icons leave attention on numbers. Unavailable attendance stays an em dash
+with its explanation instead of a fabricated zero.
+
+The owner dashboard follows the supplied visual reference: white summary cards,
+32px pastel icon badges, 28px/700 summary numbers and bold section headings.
+Fleet tiles use soft mint, amber, rose and blue surfaces with dark matching text.
+The compact header, chart layout and other workspaces retain their approved design.
+
+Private development, mentoring and device pages share a campus header.
+Graduation progress uses verified credits and college policy. Internship steps
+reflect saved state; evidence, faculty feedback and next action stay together.
+Local field hints supplement native validation. Narrow weekly-log tables become
+labelled rows; native editable Odoo grids retain scrolling behavior.
+
+Rendered theme assertions are in `docs/qa/campus-theme.cjs`. Real before/after
+screenshots, capture instructions and scope notes are in `docs/qa/unslop/`.
+
+Adapted from **Unslop by Damir Sokolovsky**, https://heydamir.design/unslop,
+licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. This adaptation
+applies its spacing, color, icons, copy, type, layout, details, visuals and motion
+passes to the existing Ideastone/Odoo interface.
